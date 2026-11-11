@@ -87,7 +87,8 @@
 //
 // Registration. It is open from plugin load until the game presents its first
 // frame. A call marked "registration only" returns REGISTRATION_CLOSED after
-// that. Nothing registered can be removed except an action.
+// that. Actions are the exception: they register and unregister at any time.
+// Nothing else registered can be removed.
 //
 // Threads. Every callback in this header runs on the render thread. The UI
 // table (CUIAPI.h) is callable only inside a DMUI_PageDrawCallback. Each host
@@ -593,7 +594,10 @@ typedef uint32_t DMUI_ActionSource;
 typedef uint32_t DMUI_ActionContextPolicy;
 
 #define DMUI_ACTION_CONTEXT_ALWAYS 0u
+// Only while the menu is closed, no overlay holds focus, and no host dialog
+// shows.
 #define DMUI_ACTION_CONTEXT_HOST_INPUT_INACTIVE 1u
+// As HOST_INPUT_INACTIVE, and only while the game has no menu of its own open.
 #define DMUI_ACTION_CONTEXT_GAMEPLAY_UNOBSTRUCTED 2u
 
 typedef uint32_t DMUI_ActionBindingState;
@@ -2039,8 +2043,9 @@ typedef DMUI_Result (DMUI_CALL *DMUI_RegisterPageFn)(
 // maps to: OK only when the host is READY.
 typedef DMUI_Result (DMUI_CALL *DMUI_GetStateFn)(
 	DMUI_HostStateInfo* state) DMUI_NOEXCEPT;
-// Host callback. Opens the menu on one of the client's SETTINGS pages and ends
-// any overlay focus. PAGE_NOT_FOUND; INVALID_PAGE_KIND for an overlay page.
+// Any thread; it takes effect on the next frame. Opens the menu on one of the
+// client's SETTINGS pages and ends any overlay focus. PAGE_NOT_FOUND;
+// INVALID_PAGE_KIND for an overlay page.
 typedef DMUI_Result (DMUI_CALL *DMUI_SelectPageFn)(
 	DMUI_ClientHandle client,
 	DMUI_PageHandle page) DMUI_NOEXCEPT;
@@ -2078,8 +2083,8 @@ typedef DMUI_Result (DMUI_CALL *DMUI_RevealFieldFn)(
 	DMUI_ClientHandle client,
 	DMUI_PageHandle page,
 	const char* fieldId) DMUI_NOEXCEPT;
-// Any thread; registration only. DUPLICATE_ACTION_ID for an id any client
-// holds; MALFORMED_ACTION_ID; UNKNOWN_CHORD.
+// Any thread, any time. DUPLICATE_ACTION_ID for an id any client holds;
+// MALFORMED_ACTION_ID; UNKNOWN_CHORD.
 typedef DMUI_Result (DMUI_CALL *DMUI_RegisterActionFn)(
 	DMUI_ClientHandle client,
 	const DMUI_ActionDescriptor* descriptor,
