@@ -2002,7 +2002,8 @@
         "uint32_t held",
         "uint32_t focused",
         "DMUI_Vec2 min",
-        "DMUI_Vec2 max"
+        "DMUI_Vec2 max",
+        "DMUI_Vec2 pointer"
       ],
       "DMUI_DrawCommand": [
         "DMUI_DrawCommandKind kind",

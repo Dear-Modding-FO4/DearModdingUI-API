@@ -71,7 +71,7 @@ static_assert(offsetof(DMUI_ThemeTokens, windowBackground) + sizeof(DMUI_ThemeTo
 static_assert(offsetof(DMUI_PointerState, wheel) + sizeof(DMUI_PointerState::wheel) == sizeof(DMUI_PointerState));
 static_assert(offsetof(DMUI_TimeInfo, seconds) + sizeof(DMUI_TimeInfo::seconds) == sizeof(DMUI_TimeInfo));
 static_assert(offsetof(DMUI_CanvasDescriptor, id) + sizeof(DMUI_CanvasDescriptor::id) == sizeof(DMUI_CanvasDescriptor));
-static_assert(offsetof(DMUI_CanvasResult, max) + sizeof(DMUI_CanvasResult::max) == sizeof(DMUI_CanvasResult));
+static_assert(offsetof(DMUI_CanvasResult, pointer) + sizeof(DMUI_CanvasResult::pointer) == sizeof(DMUI_CanvasResult));
 static_assert(offsetof(DMUI_ImGuiRequest, commit) + sizeof(DMUI_ImGuiRequest::commit) == sizeof(DMUI_ImGuiRequest));
 static_assert(offsetof(DMUI_ImGuiAccess, allocatorUserData) + sizeof(DMUI_ImGuiAccess::allocatorUserData) == sizeof(DMUI_ImGuiAccess));
 static_assert(offsetof(DMUI_DiagnosticDescriptor, detail) + sizeof(DMUI_DiagnosticDescriptor::detail) == sizeof(DMUI_DiagnosticDescriptor));

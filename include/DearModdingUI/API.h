@@ -1173,7 +1173,8 @@ typedef struct DMUI_FieldResult
 	uint32_t structSize;
 	uint32_t changed;
 	uint32_t completed;
-	// The row's Reset wrote the default into the value.
+	// The row's Reset wrote the default into the value; changed and completed
+	// are set too.
 	uint32_t reset;
 } DMUI_FieldResult;
 
@@ -1700,6 +1701,8 @@ typedef struct DMUI_CanvasResult
 	// The reserved rectangle, in screen pixels.
 	DMUI_Vec2 min;
 	DMUI_Vec2 max;
+	// The pointer, in screen pixels, while hovered or held; zero otherwise.
+	DMUI_Vec2 pointer;
 } DMUI_CanvasResult;
 
 // The header every draw() command starts with. Commands lie end to end in one
@@ -2094,9 +2097,10 @@ typedef DMUI_Result (DMUI_CALL *DMUI_RegisterActionFn)(
 	DMUI_ClientHandle client,
 	const DMUI_ActionDescriptor* descriptor,
 	DMUI_ActionHandle* action) DMUI_NOEXCEPT;
-// Host callback, the action's own included. No callback for the action runs
-// after it returns. A saved binding is kept and applies again when the id is
-// registered again. ACTION_NOT_FOUND.
+// Any thread. No callback for the action starts after it returns. Called off
+// the render thread, one already running may still be finishing, so keep
+// userData valid until the next frame. A saved binding is kept and applies
+// again when the id is registered again. ACTION_NOT_FOUND.
 typedef DMUI_Result (DMUI_CALL *DMUI_UnregisterActionFn)(
 	DMUI_ClientHandle client,
 	DMUI_ActionHandle action) DMUI_NOEXCEPT;
