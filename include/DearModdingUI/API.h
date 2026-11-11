@@ -2097,10 +2097,11 @@ typedef DMUI_Result (DMUI_CALL *DMUI_RegisterActionFn)(
 	DMUI_ClientHandle client,
 	const DMUI_ActionDescriptor* descriptor,
 	DMUI_ActionHandle* action) DMUI_NOEXCEPT;
-// Any thread. No callback for the action starts after it returns. Called off
-// the render thread, one already running may still be finishing, so keep
-// userData valid until the next frame. A saved binding is kept and applies
-// again when the id is registered again. ACTION_NOT_FOUND.
+// Any thread, the action's own callback included. No callback for the action
+// starts after it returns. One already running may still be finishing, so keep
+// userData valid until a frame callback that starts after this call returns. A
+// saved binding is kept and applies again when the id is registered again.
+// ACTION_NOT_FOUND.
 typedef DMUI_Result (DMUI_CALL *DMUI_UnregisterActionFn)(
 	DMUI_ClientHandle client,
 	DMUI_ActionHandle action) DMUI_NOEXCEPT;

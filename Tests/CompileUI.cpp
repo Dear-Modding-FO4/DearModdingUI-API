@@ -5,8 +5,8 @@
 #include <string>
 #include <vector>
 
-// Compiles pages written the way the kit is meant to be used, so a change that
-// breaks an author's code breaks here first.
+// Pages written the way the kit is meant to be used, so a change that breaks
+// an author's code breaks here first. Tests/runtime checks what they do.
 namespace
 {
 	namespace ui = dmui::ui;
@@ -45,9 +45,9 @@ namespace
 
 	[[maybe_unused]] void DrawTools()
 	{
-		if (ui::Section section{ { .id = "quality", .title = "Quality", .count = 2u, .collapsible = true } })
+		if (ui::Section section{ "quality", { .title = "Quality", .count = 2u, .collapsible = true } })
 		{
-			if (ui::Field field{ { .id = "debug", .label = "Debug view",
+			if (ui::Field field{ "debug", { .label = "Debug view",
 					.changed = g_debugMode != DebugMode::kOff, .onReset = [] { g_debugMode = DebugMode::kOff; } } })
 			{
 				if (ui::Layout line{ "debug", { ui::Fill(), ui::Fit() } })
@@ -61,7 +61,7 @@ namespace
 				}
 			}
 
-			if (ui::Field field{ { .id = "values", .label = "Values" } })
+			if (ui::Field field{ "values", { .label = "Values" } })
 			{
 				ui::Toggle("enabled", g_enabled, { .label = "Enabled" });
 				const ui::Disabled disabled{ !g_enabled };
@@ -69,13 +69,13 @@ namespace
 					g_slices = 4;
 				ui::Numeric("slices", g_slices, { .min = 1, .max = 16, .step = 1, .clamp = true });
 				ui::ColorEdit("tint", g_tint, { .alpha = true });
-				ui::Vector("direction", g_direction, { .min = -1.0f, .max = 1.0f });
+				ui::Vector("direction", g_direction, { .min = -1, .max = 1 });
 				ui::KeyCapture("chord", g_chord, { .allowClear = true });
 				ui::StringList("names", g_names, { .addHint = "Add a name" });
 			}
 		}
 
-		if (ui::Panel panel{ { .id = "notes", .heightUnits = 6, .scrollable = true } })
+		if (ui::Panel panel{ "notes", { .heightUnits = 6, .scrollable = true } })
 		{
 			const ui::Font heading{ dmui::FontRole::kHeading };
 			ui::Text("Notes", { .tone = ui::Tone::kAccent });
@@ -87,17 +87,17 @@ namespace
 			}
 			const std::string text{ "Error: not found" };
 			const std::array spans{ ui::MakeSpan(0, 6, { .tone = ui::Tone::kError, .bold = true }) };
-			ui::Text(text, spans, { .wrap = true });
+			ui::Text(text, { .wrap = true, .spans = spans });
 			ui::Text("New", { .tone = ui::Tone::kSuccess, .badge = true });
 		}
-		if (ui::Popup popup{ { .id = "details" }, g_popupOpen })
+		if (ui::Popup popup{ "details", g_popupOpen })
 		{
 			ui::Text("Details");
 			if (ui::Shortcut("Escape"))
 				g_popupOpen = false;
 		}
 
-		ui::Spinner({ .id = "busy" });
+		ui::Spinner("busy");
 		ui::ProgressBar(0.5f, { .overlayText = "Half", .tone = ui::Tone::kWarning });
 		ui::Plot("frames", g_samples, { .scaleMax = 33.3f, .heightUnits = 5 });
 		ui::Separator();
@@ -109,8 +109,27 @@ namespace
 		ui::Faq("faq", entries);
 		if (ui::IsHovered())
 			ui::SetDefaultFocus();
-		static_cast<void>(ui::Time().deltaSeconds + ui::Metrics().unit + ui::MeasureText("x").x + ui::Pointer().wheel.y);
-		static_cast<void>(ui::LastResult());
+		if (ui::Time().deltaSeconds > ui::Metrics().unit || ui::Pointer().wheel.y > ui::MeasureText("x").x)
+			g_enabled = ui::LastResult() == DMUI_RESULT_OK;
+	}
+
+	// The cells of a layout and the columns of a table can be built at run time.
+	[[maybe_unused]] void DrawBuiltAtRunTime()
+	{
+		std::vector<DMUI_LayoutCell> cells(g_names.size(), ui::Fill());
+		if (ui::Layout line{ "names", cells })
+		{
+			for (const auto& name : g_names)
+			{
+				line.Next();
+				ui::Text(name);
+			}
+		}
+		std::vector<ui::Column> columns;
+		for (const auto& name : g_names)
+			columns.push_back({ .label = name });
+		if (ui::Table table{ "names", { .noHeader = true, .columns = columns } })
+			table.Next();
 	}
 
 	[[maybe_unused]] void DrawProfiler()
@@ -118,18 +137,18 @@ namespace
 		if (ui::Layout page{ "page", ui::kVertical, { ui::Fill(), ui::Fit() } })
 		{
 			page.Next();
-			if (ui::Table table{ { .id = "passes",
+			if (ui::Table table{ "passes", { .rowCount = g_passes.size(), .sortable = true,
 					.columns = {
 						{ .label = "Pass" },
 						{ .label = "GPU ms", .cell = ui::Units(6), .defaultSort = true, .descending = true },
-						{ .label = "Share", .cell = ui::Units(8) } },
-					.rowCount = g_passes.size(),
-					.sortable = true } })
+						{ .label = "Share", .cell = ui::Units(8) } } } })
 			{
-				static_cast<void>(table.SortColumn().value_or(0u) + (table.SortDescending() ? 1u : 0u));
+				if (table.SortColumn() == 1u && table.SortDescending())
+					g_passes.clear();
 				for (const auto index : table.Rows())
 				{
 					const auto& pass = g_passes[index];
+					const ui::Id id{ index };
 					table.Next();
 					ui::Text(pass.name);
 					table.Next({ .background = 0x80000040u });
@@ -145,7 +164,7 @@ namespace
 
 	[[maybe_unused]] void DrawGraph()
 	{
-		const auto canvas = ui::Canvas({ .id = "frametimes", .heightUnits = 8 });
+		const auto canvas = ui::Canvas("frametimes", { .heightUnits = 8 });
 		const auto theme = ui::Theme();
 
 		ui::Draw([&](ui::Shapes& a_shapes) {
@@ -167,7 +186,4 @@ namespace
 		}
 		ui::Draw([&](ui::Shapes& a_shapes) { a_shapes.Circle(canvas.pointer, 4, theme.warning); }, ui::DrawTarget::kForeground);
 	}
-
-	// The shapes a draw call sends are whole commands on 8-byte boundaries.
-	static_assert(sizeof(DMUI_DrawLine) % 8 == 0 && sizeof(DMUI_DrawPath) % 8 == 0);
 }

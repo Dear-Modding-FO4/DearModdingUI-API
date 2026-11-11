@@ -61,6 +61,11 @@ jobs:
     - name: Build header checks
       run: xmake build --yes -vD api-header-checks
 
+    - name: Run kit behavior tests
+      run: |
+        xmake build --yes kit-tests
+        xmake run kit-tests
+
     - name: Build example plugin
       run: xmake build --yes example-plugin
 

@@ -18,21 +18,32 @@
 #include <utility>
 #include <vector>
 
-// The drawing kit: C++ over the UI table in CUIAPI.h, whose comments state each
-// call's contract. A comment here says only what the wrapper adds.
+// The drawing kit: C++ over the UI table in CUIAPI.h, which holds each call's
+// full contract. A comment here says what an author needs at that call: what
+// an empty or zero option means, and what the wrapper does for them.
 //
 // - Call these only from inside a page function given to Client::AddPage.
 // - A scope (Section, Panel, Layout, Table, Field, Popup, Tooltip) is written
-//   `if (ui::Section section{ ... }) { ... }`. It ends at the closing brace.
-// - A control takes an id, the variable it edits in place, then options.
-// - Options are a struct, always last, filled with designated initializers.
+//   `if (ui::Section section{ "id", { ... } }) { ... }`. It ends at the closing
+//   brace. The body runs only while it is visible.
+// - An id comes first wherever one is required. A control then takes the
+//   variable it edits in place. Options are a struct, always last.
 // - A wrapper returns the useful value, never a result code. The first failure
 //   in a page function is kept, named in the log, and disables the page.
 
+#if defined(__clang__)
+#define DMUI_LIFETIMEBOUND [[clang::lifetimebound]]
+#elif defined(_MSC_VER)
+#define DMUI_LIFETIMEBOUND [[msvc::lifetimebound]]
+#else
+#define DMUI_LIFETIMEBOUND
+#endif
+
 namespace dmui
 {
-	// Text for one call: a literal or a std::string, never copied. It must be
-	// NUL-terminated and outlive the call, which a temporary std::string does.
+	// Text for one call: a literal or a std::string, never copied. It must
+	// outlive the call. Build options inside the call, or from strings that
+	// stay alive; options kept from a temporary string dangle.
 	class CStr
 	{
 	public:
@@ -40,7 +51,7 @@ namespace dmui
 		constexpr CStr(std::nullptr_t) noexcept {}
 		constexpr CStr(const char* a_text) noexcept :
 			m_text(a_text) {}
-		CStr(const std::string& a_text) noexcept :
+		CStr(const std::string& a_text DMUI_LIFETIMEBOUND) noexcept :
 			m_text(a_text.c_str()) {}
 
 		[[nodiscard]] constexpr const char* c_str() const noexcept { return m_text; }
@@ -48,6 +59,30 @@ namespace dmui
 
 	private:
 		const char* m_text{};
+	};
+
+	// A list for one call: braces in the source, or anything contiguous built
+	// at run time. Like CStr, it only points at the caller's elements.
+	template <class T>
+	class View
+	{
+	public:
+		constexpr View() noexcept = default;
+		constexpr View(std::initializer_list<T> a_list DMUI_LIFETIMEBOUND) noexcept :
+			m_data(a_list.begin()), m_size(a_list.size()) {}
+		template <class Range>
+			requires std::convertible_to<const Range&, std::span<const T>>
+		constexpr View(const Range& a_range DMUI_LIFETIMEBOUND) noexcept :
+			m_data(std::span<const T>{ a_range }.data()), m_size(std::span<const T>{ a_range }.size()) {}
+
+		[[nodiscard]] constexpr const T* data() const noexcept { return m_data; }
+		[[nodiscard]] constexpr size_t size() const noexcept { return m_size; }
+		[[nodiscard]] constexpr const T* begin() const noexcept { return m_data; }
+		[[nodiscard]] constexpr const T* end() const noexcept { return m_data + m_size; }
+
+	private:
+		const T* m_data{};
+		size_t m_size{};
 	};
 
 	struct ImageHandle
@@ -78,7 +113,8 @@ namespace dmui
 		kMonospace = DMUI_FONT_ROLE_MONOSPACE
 	};
 
-	// What a link opens. With no application, the OS handler opens target.
+	// What a link or Client::OpenExternal opens. With no application, the OS
+	// handler for the target opens it.
 	struct ExternalOpen
 	{
 		DMUI_ExternalTargetKind kind{ DMUI_EXTERNAL_TARGET_URI };
@@ -90,7 +126,7 @@ namespace dmui
 
 	namespace detail
 	{
-		// A C struct with its structSize filled in and every other field zero.
+		// A C struct with structSize filled in and every other field zero.
 		template <class T>
 		[[nodiscard]] constexpr T Sized() noexcept
 		{
@@ -111,8 +147,7 @@ namespace dmui
 			return native;
 		}
 
-		// A short array on the stack that moves to the heap only when it is
-		// long.
+		// Keeps the usual short conversion off the heap.
 		template <class T, size_t N>
 		class SmallArray
 		{
@@ -133,11 +168,15 @@ namespace dmui
 			std::array<T, N> m_inline{};
 			std::vector<T> m_heap;
 		};
+
+		template <class T>
+		concept Scalar = std::is_arithmetic_v<T> && !std::same_as<T, bool> && !std::same_as<T, char>;
 	}
 }
 
 namespace dmui::ui::detail
 {
+	using dmui::detail::Scalar;
 	using dmui::detail::Sized;
 	using dmui::detail::SmallArray;
 
@@ -150,14 +189,13 @@ namespace dmui::ui::detail
 		DMUI_Result lastResult{ DMUI_RESULT_OK };
 		// The call that produced result, for the log.
 		const char* failedCall{};
-		// Scopes open in this page function, so a misplaced Next() is caught
-		// here.
-		uint32_t scopeDepth{};
+		// Containers open in this page function; see Scope::Innermost.
+		uint32_t containerDepth{};
 	};
 
 	inline thread_local Context* currentContext{};
 
-	// Makes the UI table callable for one page function.
+	// Makes the UI table callable for the length of one page function.
 	class ScopedContext
 	{
 	public:
@@ -244,11 +282,20 @@ namespace dmui::ui
 		kDisabled = DMUI_TONE_DISABLED
 	};
 
+	// Where a floating window opens: its pivot (0..1 of its size) sits at
+	// position, in screen pixels.
+	using Placement = DMUI_Placement;
+
 	// ---- Cells ----
 
+	// As large as its content.
 	[[nodiscard]] constexpr DMUI_LayoutCell Fit() noexcept { return { DMUI_LAYOUT_CELL_FIT, 0.0f }; }
+	// A share of the space left over.
 	[[nodiscard]] constexpr DMUI_LayoutCell Fill(float a_weight = 1.0f) noexcept { return { DMUI_LAYOUT_CELL_FILL, a_weight }; }
+	// A fixed size; one unit is the body font's height.
 	[[nodiscard]] constexpr DMUI_LayoutCell Units(float a_units) noexcept { return { DMUI_LAYOUT_CELL_UNITS, a_units }; }
+
+	using Cells = View<DMUI_LayoutCell>;
 
 	enum class Direction : uint32_t
 	{
@@ -258,16 +305,9 @@ namespace dmui::ui
 	inline constexpr auto kHorizontal = Direction::kHorizontal;
 	inline constexpr auto kVertical = Direction::kVertical;
 
-	struct Placement
-	{
-		Vec2 position{};
-		Vec2 pivot{};
-	};
-
 	namespace detail
 	{
-		// What every scope shares: it opens in its constructor and ends in its
-		// destructor, innermost first, and knows whether it is the innermost.
+		// Opens in a constructor, ends in the destructor, innermost first.
 		class Scope
 		{
 		public:
@@ -275,39 +315,74 @@ namespace dmui::ui
 			Scope& operator=(const Scope&) = delete;
 
 		protected:
+			enum class Nesting
+			{
+				// Holds content: Next() must be called on the innermost one.
+				kContainer,
+				// Changes how what follows draws, inside whatever is open.
+				kModifier
+			};
+
 			Scope() noexcept = default;
 
-			// A begin that got past the thread check opened a scope, visible or
-			// not.
-			void Opened(DMUI_Result a_result, uint32_t a_visible, const char* a_call) noexcept
+			// The host opened a scope unless it never ran the begin.
+			void Opened(DMUI_Result a_result, const char* a_call, Nesting a_nesting = Nesting::kContainer) noexcept
 			{
 				Record(a_result, a_call);
-				m_open = a_result != DMUI_RESULT_WRONG_THREAD;
-				m_visible = a_result == DMUI_RESULT_OK && a_visible != 0;
-				if (m_open && currentContext)
-					m_depth = ++currentContext->scopeDepth;
+				m_open = a_result != DMUI_RESULT_WRONG_THREAD && a_result != DMUI_RESULT_UNSUPPORTED_ABI;
+				m_container = a_nesting == Nesting::kContainer;
+				if (m_open && m_container && currentContext)
+					m_depth = ++currentContext->containerDepth;
+			}
+
+			// True once, for a scope that was open: the caller then sends its
+			// end.
+			[[nodiscard]] bool Leave() noexcept
+			{
+				if (!std::exchange(m_open, false))
+					return false;
+				if (m_container && currentContext)
+					--currentContext->containerDepth;
+				return true;
 			}
 
 			void Close(DMUI_UIScopeKind a_kind) noexcept
 			{
-				if (!std::exchange(m_open, false))
-					return;
-				if (currentContext)
-					--currentContext->scopeDepth;
-				Record(checked::End(a_kind), "end");
+				if (Leave())
+					Record(checked::End(a_kind), "end");
 			}
 
 			[[nodiscard]] bool Innermost(const char* a_call) const noexcept
 			{
-				if (m_open && currentContext && currentContext->scopeDepth == m_depth)
+				if (m_open && currentContext && currentContext->containerDepth == m_depth)
 					return true;
 				Record(DMUI_RESULT_UNBALANCED_SCOPE, a_call);
 				return false;
 			}
 
+		private:
 			bool m_open{};
-			bool m_visible{};
+			bool m_container{};
 			uint32_t m_depth{};
+		};
+
+		// A scope with a body: `if (ui::X name{ ... }) { ... }`.
+		class Container : public Scope
+		{
+		public:
+			[[nodiscard]] explicit operator bool() const& noexcept { return m_visible; }
+			// An unnamed scope would end before its body ran.
+			explicit operator bool() const&& = delete;
+
+		protected:
+			void Opened(DMUI_Result a_result, uint32_t a_visible, const char* a_call) noexcept
+			{
+				Scope::Opened(a_result, a_call);
+				m_visible = a_result == DMUI_RESULT_OK && a_visible != 0;
+			}
+
+		private:
+			bool m_visible{};
 		};
 	}
 
@@ -315,8 +390,9 @@ namespace dmui::ui
 
 	struct SectionOptions
 	{
-		CStr id;
+		// With no title and no icon the section is a plain rule.
 		CStr title;
+		// Empty lets the host pick one from the title; "none" draws none.
 		CStr icon;
 		// Appended to the title as "(count)".
 		std::optional<uint32_t> count;
@@ -325,13 +401,13 @@ namespace dmui::ui
 		bool collapsed{};
 	};
 
-	class Section : public detail::Scope
+	class Section : public detail::Container
 	{
 	public:
-		[[nodiscard]] explicit Section(const SectionOptions& a_options) noexcept
+		[[nodiscard]] explicit Section(CStr a_id, const SectionOptions& a_options = {}) noexcept
 		{
 			auto native = detail::Sized<DMUI_SectionDescriptor>();
-			native.id = a_options.id.c_str();
+			native.id = a_id.c_str();
 			native.title = a_options.title.c_str();
 			native.icon = a_options.icon.c_str();
 			native.count = a_options.count.value_or(0u);
@@ -340,61 +416,61 @@ namespace dmui::ui
 				(a_options.collapsible ? DMUI_SECTION_COLLAPSIBLE : 0u) |
 				(a_options.collapsed ? DMUI_SECTION_COLLAPSED : 0u);
 			uint32_t visible{};
-			Opened(checked::BeginSection(&native, &visible), visible, "beginSection");
+			const auto result = checked::BeginSection(&native, &visible);
+			Opened(result, visible, "beginSection");
 		}
 		~Section() noexcept { Close(DMUI_UI_SCOPE_KIND_SECTION); }
-
-		[[nodiscard]] explicit operator bool() const noexcept { return m_visible; }
 	};
 
 	struct PanelOptions
 	{
-		CStr id;
 		// Zero fits the content, or fills a Fill cell of a vertical layout.
 		float heightUnits{};
 		bool noBackground{};
 		bool scrollable{};
 	};
 
-	class Panel : public detail::Scope
+	// A boxed region as wide as its cell.
+	class Panel : public detail::Container
 	{
 	public:
-		[[nodiscard]] explicit Panel(const PanelOptions& a_options) noexcept
+		[[nodiscard]] explicit Panel(CStr a_id, const PanelOptions& a_options = {}) noexcept
 		{
 			auto native = detail::Sized<DMUI_PanelDescriptor>();
-			native.id = a_options.id.c_str();
+			native.id = a_id.c_str();
 			native.heightUnits = a_options.heightUnits;
 			native.flags =
 				(a_options.noBackground ? DMUI_PANEL_NO_BACKGROUND : 0u) |
 				(a_options.scrollable ? DMUI_PANEL_SCROLLABLE : 0u);
 			uint32_t visible{};
-			Opened(checked::BeginPanel(&native, &visible), visible, "beginPanel");
+			const auto result = checked::BeginPanel(&native, &visible);
+			Opened(result, visible, "beginPanel");
 		}
 		~Panel() noexcept { Close(DMUI_UI_SCOPE_KIND_PANEL); }
-
-		[[nodiscard]] explicit operator bool() const noexcept { return m_visible; }
 	};
 
-	// Call Next() before each cell's content.
-	class Layout : public detail::Scope
+	// Cells side by side, or stacked with kVertical. Call Next() before each
+	// cell's content.
+	class Layout : public detail::Container
 	{
 	public:
-		[[nodiscard]] Layout(CStr a_id, Direction a_direction, std::initializer_list<DMUI_LayoutCell> a_cells) noexcept
+		[[nodiscard]] Layout(CStr a_id, Direction a_direction, Cells a_cells) noexcept
 		{
 			auto native = detail::Sized<DMUI_LayoutDescriptor>();
 			native.id = a_id.c_str();
 			native.direction = static_cast<DMUI_LayoutDirection>(a_direction);
-			native.cells = a_cells.begin();
+			native.cells = a_cells.data();
 			native.cellCount = static_cast<uint32_t>(a_cells.size());
 			uint32_t visible{};
-			Opened(checked::BeginLayout(&native, &visible), visible, "beginLayout");
+			const auto result = checked::BeginLayout(&native, &visible);
+			Opened(result, visible, "beginLayout");
 		}
-		[[nodiscard]] Layout(CStr a_id, std::initializer_list<DMUI_LayoutCell> a_cells) noexcept :
+		[[nodiscard]] Layout(CStr a_id, Cells a_cells) noexcept :
 			Layout(a_id, Direction::kHorizontal, a_cells) {}
 		~Layout() noexcept { Close(DMUI_UI_SCOPE_KIND_LAYOUT); }
 
-		[[nodiscard]] explicit operator bool() const noexcept { return m_visible; }
-
+		// Reported, and not sent, when another container is open inside this
+		// one.
 		void Next() const noexcept
 		{
 			if (Innermost("Layout::Next"))
@@ -412,12 +488,12 @@ namespace dmui::ui
 		bool descending{};
 	};
 
+	using Columns = View<Column>;
+
 	struct TableOptions
 	{
-		CStr id;
-		std::initializer_list<Column> columns;
-		// The number of rows the client has. Zero means it draws every row
-		// itself.
+		// How many rows the client has; Rows() then says which to draw. Zero
+		// means the client draws every row itself.
 		size_t rowCount{};
 		// Zero shows every row, or fills a Fill cell of a vertical layout.
 		float heightUnits{};
@@ -425,6 +501,7 @@ namespace dmui::ui
 		// A third header click returns the table to unsorted.
 		bool sortClearable{};
 		bool noHeader{};
+		Columns columns;
 	};
 
 	struct CellOptions
@@ -434,10 +511,9 @@ namespace dmui::ui
 	};
 
 	// Call Next() before each cell's content, column by column.
-	class Table : public detail::Scope
+	class Table : public detail::Container
 	{
 	public:
-		// The rows to draw this frame, as indexes.
 		class RowRange
 		{
 		public:
@@ -468,7 +544,7 @@ namespace dmui::ui
 			size_t m_last;
 		};
 
-		[[nodiscard]] explicit Table(const TableOptions& a_options) noexcept
+		[[nodiscard]] explicit Table(CStr a_id, const TableOptions& a_options) noexcept
 		{
 			detail::SmallArray<DMUI_TableColumn, DMUI_LAYOUT_MAX_CELLS> columns{ a_options.columns.size() };
 			size_t index{};
@@ -483,11 +559,11 @@ namespace dmui::ui
 					(column.descending ? DMUI_TABLE_COLUMN_DESCENDING : 0u);
 			}
 			auto native = detail::Sized<DMUI_TableDescriptor>();
-			native.id = a_options.id.c_str();
+			native.id = a_id.c_str();
 			native.columns = columns.data();
 			native.columnCount = static_cast<uint32_t>(columns.size());
-			// A count the host cannot hold is rejected there, not truncated
-			// here.
+			// The contract's count is 32-bit; more rows than that cannot be
+			// reported.
 			native.rowCount = a_options.rowCount > UINT32_MAX ? UINT32_MAX : static_cast<uint32_t>(a_options.rowCount);
 			native.heightUnits = a_options.heightUnits;
 			native.flags =
@@ -495,12 +571,13 @@ namespace dmui::ui
 				(a_options.sortClearable ? DMUI_TABLE_SORT_CLEARABLE : 0u) |
 				(a_options.noHeader ? DMUI_TABLE_NO_HEADER : 0u);
 			uint32_t visible{};
-			Opened(checked::BeginTable(&native, &m_result, &visible), visible, "beginTable");
+			const auto result = checked::BeginTable(&native, &m_result, &visible);
+			Opened(result, visible, "beginTable");
 		}
 		~Table() noexcept { Close(DMUI_UI_SCOPE_KIND_TABLE); }
 
-		[[nodiscard]] explicit operator bool() const noexcept { return m_visible; }
-
+		// Reported, and not sent, when another container is open inside this
+		// one.
 		void Next(const CellOptions& a_options = {}) const noexcept
 		{
 			if (!Innermost("Table::Next"))
@@ -510,6 +587,7 @@ namespace dmui::ui
 			detail::Record(checked::NextCell(a_options.background ? &native : nullptr), "nextCell");
 		}
 
+		// The indexes of the rows to draw this frame.
 		[[nodiscard]] RowRange Rows() const noexcept { return { m_result.firstRow, m_result.lastRow }; }
 		// Empty while the table is unsorted.
 		[[nodiscard]] std::optional<uint32_t> SortColumn() const noexcept
@@ -517,6 +595,7 @@ namespace dmui::ui
 			return m_result.sortColumn == DMUI_TABLE_NO_SORT ? std::nullopt : std::optional{ m_result.sortColumn };
 		}
 		[[nodiscard]] bool SortDescending() const noexcept { return m_result.sortDescending != 0; }
+		// True on the frame the order changes.
 		[[nodiscard]] bool SortChanged() const noexcept { return m_result.sortChanged != 0; }
 
 	private:
@@ -525,7 +604,6 @@ namespace dmui::ui
 
 	struct FieldOptions
 	{
-		CStr id;
 		// Required unless fullSpan gives the client the whole row.
 		CStr label;
 		CStr help;
@@ -538,14 +616,14 @@ namespace dmui::ui
 	};
 
 	// A hand-written row: the host draws the label, the client the controls.
-	class Field : public detail::Scope
+	class Field : public detail::Container
 	{
 	public:
-		[[nodiscard]] explicit Field(FieldOptions a_options) noexcept :
+		[[nodiscard]] explicit Field(CStr a_id, FieldOptions a_options) noexcept :
 			m_onReset(std::move(a_options.onReset))
 		{
 			auto native = detail::Sized<DMUI_FieldDescriptor>();
-			native.id = a_options.id.c_str();
+			native.id = a_id.c_str();
 			native.label = a_options.label.c_str();
 			native.help = a_options.help.c_str();
 			native.layout = a_options.fullSpan ? DMUI_FIELD_LAYOUT_FULL_SPAN : DMUI_FIELD_LAYOUT_LABEL_VALUE;
@@ -553,33 +631,28 @@ namespace dmui::ui
 				(a_options.changed ? DMUI_FIELD_CHANGED : 0u) |
 				(a_options.restartRequired ? DMUI_FIELD_RESTART_REQUIRED : 0u);
 			uint32_t visible{};
-			Opened(checked::BeginField(&native, &visible), visible, "beginField");
+			const auto result = checked::BeginField(&native, &visible);
+			Opened(result, visible, "beginField");
 		}
 
 		~Field() noexcept
 		{
-			if (!std::exchange(m_open, false))
+			if (!Leave())
 				return;
-			if (detail::currentContext)
-				--detail::currentContext->scopeDepth;
 			uint32_t reset{};
 			detail::Record(checked::EndField(&reset), "endField");
-			if (reset != 0 && m_onReset)
+			if (reset == 0 || !m_onReset)
+				return;
+			// An exception here is the page's failure, not a crash.
+			try
 			{
-				// A page function's exceptions are the page's failure, not a
-				// crash.
-				try
-				{
-					m_onReset();
-				}
-				catch (...)
-				{
-					detail::Record(DMUI_RESULT_CALLBACK_FAILED, "Field::onReset");
-				}
+				m_onReset();
+			}
+			catch (...)
+			{
+				detail::Record(DMUI_RESULT_CALLBACK_FAILED, "Field::onReset");
 			}
 		}
-
-		[[nodiscard]] explicit operator bool() const noexcept { return m_visible; }
 
 		// A message shown with this row until it ends. Empty text clears it.
 		void Feedback(Severity a_severity, CStr a_message) const noexcept
@@ -596,72 +669,62 @@ namespace dmui::ui
 
 	struct PopupOptions
 	{
-		CStr id;
 		// Empty opens under the last piece drawn.
 		std::optional<Placement> placement;
 	};
 
-	// Shown while a_open is true; the host sets it false when the player
-	// dismisses it.
-	class Popup : public detail::Scope
+	// Shown while a_open is true. The host sets it false when the player
+	// dismisses the popup.
+	class Popup : public detail::Container
 	{
 	public:
-		[[nodiscard]] Popup(const PopupOptions& a_options, bool& a_open) noexcept
+		[[nodiscard]] Popup(CStr a_id, bool& a_open, const PopupOptions& a_options = {}) noexcept
 		{
 			auto native = detail::Sized<DMUI_PopupDescriptor>();
-			native.id = a_options.id.c_str();
-			DMUI_Placement placement{};
-			if (a_options.placement)
-			{
-				placement = { a_options.placement->position, a_options.placement->pivot };
-				native.placement = &placement;
-			}
+			native.id = a_id.c_str();
+			native.placement = a_options.placement ? &*a_options.placement : nullptr;
 			uint32_t open = a_open ? 1u : 0u;
 			uint32_t visible{};
-			Opened(checked::BeginPopup(&native, &open, &visible), visible, "beginPopup");
+			const auto result = checked::BeginPopup(&native, &open, &visible);
+			Opened(result, visible, "beginPopup");
 			a_open = open != 0;
 		}
 		~Popup() noexcept { Close(DMUI_UI_SCOPE_KIND_POPUP); }
-
-		[[nodiscard]] explicit operator bool() const noexcept { return m_visible; }
 	};
 
 	struct TooltipOptions
 	{
-		// Empty shows the tooltip for the last piece drawn, while it is
-		// hovered.
+		// Empty is a tooltip for the last piece drawn, shown while it is
+		// hovered. A placement shows it there at once.
 		std::optional<Placement> placement;
 	};
 
-	class Tooltip : public detail::Scope
+	class Tooltip : public detail::Container
 	{
 	public:
 		[[nodiscard]] explicit Tooltip(const TooltipOptions& a_options = {}) noexcept
 		{
 			auto native = detail::Sized<DMUI_TooltipOptions>();
-			DMUI_Placement placement{};
-			if (a_options.placement)
-			{
-				placement = { a_options.placement->position, a_options.placement->pivot };
-				native.placement = &placement;
-			}
+			native.placement = a_options.placement ? &*a_options.placement : nullptr;
 			uint32_t visible{};
-			Opened(checked::BeginTooltip(&native, &visible), visible, "beginTooltip");
+			const auto result = checked::BeginTooltip(&native, &visible);
+			Opened(result, visible, "beginTooltip");
 		}
 		~Tooltip() noexcept { Close(DMUI_UI_SCOPE_KIND_TOOLTIP); }
-
-		[[nodiscard]] explicit operator bool() const noexcept { return m_visible; }
 	};
 
-	// The three below have nothing to report, so they are plain objects in an
-	// existing block: `ui::Disabled disabled{ busy };`.
+	// The three below have no body of their own. Declare one inside an existing
+	// block and it applies to the rest of that block:
+	// `const ui::Disabled disabled{ busy };`.
 
+	// Greys out and blocks what follows. False changes nothing, so a condition
+	// can be passed as is.
 	class Disabled : public detail::Scope
 	{
 	public:
 		[[nodiscard]] explicit Disabled(bool a_disabled = true) noexcept
 		{
-			Opened(checked::BeginDisabled(a_disabled ? 1u : 0u), 1u, "beginDisabled");
+			Opened(checked::BeginDisabled(a_disabled ? 1u : 0u), "beginDisabled", Nesting::kModifier);
 		}
 		~Disabled() noexcept { Close(DMUI_UI_SCOPE_KIND_DISABLED); }
 	};
@@ -671,7 +734,7 @@ namespace dmui::ui
 	public:
 		[[nodiscard]] explicit Font(FontRole a_role) noexcept
 		{
-			Opened(checked::PushFont(static_cast<DMUI_FontRole>(a_role)), 1u, "pushFont");
+			Opened(checked::PushFont(static_cast<DMUI_FontRole>(a_role)), "pushFont", Nesting::kModifier);
 		}
 		~Font() noexcept { Close(DMUI_UI_SCOPE_KIND_FONT); }
 	};
@@ -682,16 +745,15 @@ namespace dmui::ui
 	public:
 		[[nodiscard]] explicit Id(std::string_view a_text) noexcept
 		{
-			Opened(checked::PushID(a_text.data(), a_text.size()), 1u, "pushID");
+			Opened(checked::PushID(a_text.data(), a_text.size()), "pushID", Nesting::kModifier);
 		}
-		// A number, an enum, or an object's address; text takes the overload
-		// above.
+		// A number, an enum, or an object's address; text takes the one above.
 		template <class T>
 			requires(std::integral<T> || std::is_pointer_v<T> || std::is_enum_v<T>) &&
 				(!std::convertible_to<T, std::string_view>)
 		[[nodiscard]] explicit Id(T a_value) noexcept
 		{
-			Opened(checked::PushID(&a_value, sizeof(a_value)), 1u, "pushID");
+			Opened(checked::PushID(&a_value, sizeof(a_value)), "pushID", Nesting::kModifier);
 		}
 		~Id() noexcept { Close(DMUI_UI_SCOPE_KIND_ID); }
 	};
@@ -727,6 +789,21 @@ namespace dmui::ui
 		return { result.changed != 0, result.completed != 0 };
 	}
 
+	// An optional number a literal can set: `.max = 100` on a float. A fraction
+	// for a whole-number type does not compile.
+	template <detail::Scalar T>
+	struct Bound
+	{
+		constexpr Bound() noexcept = default;
+		template <detail::Scalar U>
+			requires std::floating_point<T> || std::integral<U>
+		constexpr Bound(U a_value) noexcept :
+			value(static_cast<T>(a_value)), set(true) {}
+
+		T value{};
+		bool set{};
+	};
+
 	enum class NumericStyle : uint32_t
 	{
 		// A slider when both bounds are given, otherwise a typed input.
@@ -736,24 +813,7 @@ namespace dmui::ui
 		kInput
 	};
 
-	template <class T>
-	concept Number = std::is_arithmetic_v<T> && !std::same_as<T, bool> && !std::same_as<T, char>;
-
-	// An optional number that any numeric literal can set: `.max = 100` on a
-	// float.
-	template <Number T>
-	struct Bound
-	{
-		constexpr Bound() noexcept = default;
-		template <Number U>
-		constexpr Bound(U a_value) noexcept :
-			value(static_cast<T>(a_value)), set(true) {}
-
-		T value{};
-		bool set{};
-	};
-
-	template <Number T>
+	template <detail::Scalar T>
 	struct NumericOptions
 	{
 		Bound<T> min;
@@ -761,22 +821,36 @@ namespace dmui::ui
 		// Every edit snaps to stepOrigin + n * step.
 		Bound<T> step;
 		T stepOrigin{};
-		// printf-style with one conversion, such as "%.2f"; empty is the type's
-		// default.
+		// printf-style with one conversion, such as "%.2f"; empty is the
+		// type's default.
 		CStr format;
 		// Appended as written, such as "m".
 		CStr unit;
 		NumericStyle style{ NumericStyle::kAuto };
 		// Keeps typed values inside the bounds too.
 		bool clamp{};
+		// A slider that covers its range by powers.
 		bool logarithmic{};
 		// For kDrag. Zero is the host default.
 		float dragSpeed{};
 	};
 
+	// The bounds and format of every component of a Vector.
+	template <detail::Scalar T>
+	struct VectorOptions
+	{
+		Bound<T> min;
+		Bound<T> max;
+		Bound<T> step;
+		T stepOrigin{};
+		CStr format;
+		CStr unit;
+		bool clamp{};
+	};
+
 	namespace detail
 	{
-		template <Number T>
+		template <Scalar T>
 		[[nodiscard]] constexpr DMUI_NumericType NumericTypeOf() noexcept
 		{
 			if (std::floating_point<T>)
@@ -794,7 +868,7 @@ namespace dmui::ui
 			}
 		}
 
-		template <Number T>
+		template <Scalar T>
 		[[nodiscard]] constexpr DMUI_NumericValue ToNumeric(T a_value) noexcept
 		{
 			DMUI_NumericValue value{};
@@ -807,7 +881,7 @@ namespace dmui::ui
 			return value;
 		}
 
-		template <Number T>
+		template <Scalar T>
 		[[nodiscard]] constexpr T FromNumeric(DMUI_NumericValue a_value) noexcept
 		{
 			if (std::floating_point<T>)
@@ -815,17 +889,18 @@ namespace dmui::ui
 			return std::is_signed_v<T> ? static_cast<T>(a_value.i) : static_cast<T>(a_value.u);
 		}
 
-		template <Number T>
-		[[nodiscard]] constexpr DMUI_NumericFlags NumericFlags(const NumericOptions<T>& a_options) noexcept
+		// Options is NumericOptions or VectorOptions, which share these
+		// members.
+		template <class Options>
+		[[nodiscard]] constexpr DMUI_NumericFlags BoundFlags(const Options& a_options) noexcept
 		{
 			return (a_options.min.set ? DMUI_NUMERIC_HAS_MINIMUM : 0u) |
 				(a_options.max.set ? DMUI_NUMERIC_HAS_MAXIMUM : 0u) |
 				(a_options.step.set ? DMUI_NUMERIC_HAS_STEP : 0u) |
-				(a_options.clamp ? DMUI_NUMERIC_CLAMP : 0u) |
-				(a_options.logarithmic ? DMUI_NUMERIC_LOGARITHMIC : 0u);
+				(a_options.clamp ? DMUI_NUMERIC_CLAMP : 0u);
 		}
 
-		template <Number T>
+		template <Scalar T>
 		[[nodiscard]] constexpr DMUI_NumericPresentation Presentation(const NumericOptions<T>& a_options) noexcept
 		{
 			switch (a_options.style)
@@ -843,14 +918,14 @@ namespace dmui::ui
 		}
 	}
 
-	template <Number T>
+	template <detail::Scalar T>
 	Edit Numeric(CStr a_id, T& a_value, const NumericOptions<std::type_identity_t<T>>& a_options = {}) noexcept
 	{
 		auto native = detail::Sized<DMUI_NumericDescriptor>();
 		native.id = a_id.c_str();
 		native.type = detail::NumericTypeOf<T>();
 		native.presentation = detail::Presentation(a_options);
-		native.flags = detail::NumericFlags(a_options);
+		native.flags = detail::BoundFlags(a_options) | (a_options.logarithmic ? DMUI_NUMERIC_LOGARITHMIC : 0u);
 		native.dragSpeed = a_options.dragSpeed;
 		native.format = a_options.format.c_str();
 		native.unit = a_options.unit.c_str();
@@ -867,14 +942,14 @@ namespace dmui::ui
 	}
 
 	// Two to four numbers of one type, in equal cells.
-	template <Number T, size_t N>
+	template <detail::Scalar T, size_t N>
 		requires(N >= 2 && N <= 4)
-	Edit Vector(CStr a_id, std::array<T, N>& a_values, const NumericOptions<std::type_identity_t<T>>& a_options = {}) noexcept
+	Edit Vector(CStr a_id, std::array<T, N>& a_values, const VectorOptions<std::type_identity_t<T>>& a_options = {}) noexcept
 	{
 		auto native = detail::Sized<DMUI_VectorDescriptor>();
 		native.id = a_id.c_str();
 		native.type = detail::NumericTypeOf<T>();
-		native.flags = detail::NumericFlags(a_options);
+		native.flags = detail::BoundFlags(a_options);
 		native.componentCount = static_cast<uint32_t>(N);
 		native.format = a_options.format.c_str();
 		native.unit = a_options.unit.c_str();
@@ -919,7 +994,8 @@ namespace dmui::ui
 		CStr unmatchedLabel;
 	};
 
-	// A value that matches no option is left alone and shows unmatchedLabel.
+	// Stores the picked option's value. A variable that matches no option is
+	// left alone.
 	template <class V, class Range>
 		requires std::equality_comparable<V> && std::convertible_to<const Range&, std::span<const ChoiceOption<V>>>
 	Edit Choice(CStr a_id, V& a_value, const Range& a_choices, const ChoiceOptions& a_options = {})
@@ -963,6 +1039,7 @@ namespace dmui::ui
 	{
 		// Edit the alpha byte too; without it alpha passes through unchanged.
 		bool alpha{};
+		// Swatches under the edit, at most 64.
 		std::span<const ColorPreset> presets;
 		CStr presetsLabel;
 	};
@@ -1078,7 +1155,7 @@ namespace dmui::ui
 		bool strikethrough{};
 	};
 
-	// a_offset and a_length are bytes of the text the span will be drawn with.
+	// a_offset and a_length are bytes of the text the span is drawn with.
 	[[nodiscard]] constexpr TextSpan MakeSpan(size_t a_offset, size_t a_length, const SpanStyle& a_style) noexcept
 	{
 		auto span = detail::Sized<DMUI_TextSpan>();
@@ -1119,10 +1196,12 @@ namespace dmui::ui
 		bool bullet{};
 		// A short label on a filled pill.
 		bool badge{};
+		// Styled stretches, sorted and not overlapping.
+		std::span<const TextSpan> spans;
 	};
 
 	// Drawn as written: nothing in the text is a format.
-	inline void Text(std::string_view a_text, std::span<const TextSpan> a_spans, const TextOptions& a_options = {}) noexcept
+	inline void Text(std::string_view a_text, const TextOptions& a_options = {}) noexcept
 	{
 		auto native = detail::Sized<DMUI_TextOptions>();
 		native.tone = static_cast<DMUI_Tone>(a_options.tone);
@@ -1132,14 +1211,9 @@ namespace dmui::ui
 			(a_options.wrap ? DMUI_TEXT_OPTION_WRAP : 0u) |
 			(a_options.bullet ? DMUI_TEXT_OPTION_BULLET : 0u);
 		detail::Record(
-			checked::Text(a_text.empty() ? "" : a_text.data(), a_text.size(), a_spans.data(),
-				static_cast<uint32_t>(a_spans.size()), &native),
+			checked::Text(a_text.empty() ? "" : a_text.data(), a_text.size(), a_options.spans.data(),
+				static_cast<uint32_t>(a_options.spans.size()), &native),
 			"text");
-	}
-
-	inline void Text(std::string_view a_text, const TextOptions& a_options = {}) noexcept
-	{
-		Text(a_text, {}, a_options);
 	}
 
 	enum class ButtonStyle : uint32_t
@@ -1177,7 +1251,7 @@ namespace dmui::ui
 	}
 
 	// A row the player can click, highlighted while a_selected. True when
-	// clicked.
+	// clicked; the client changes the selection.
 	inline bool Selectable(CStr a_label, bool a_selected = false) noexcept
 	{
 		uint32_t pressed{};
@@ -1203,23 +1277,22 @@ namespace dmui::ui
 
 	struct SpinnerOptions
 	{
-		CStr id;
 		// Zero is the line height.
 		float sizeUnits{};
 	};
 
-	inline void Spinner(const SpinnerOptions& a_options) noexcept
+	// A busy indicator with no progress value.
+	inline void Spinner(CStr a_id, const SpinnerOptions& a_options = {}) noexcept
 	{
 		auto native = detail::Sized<DMUI_SpinnerDescriptor>();
-		native.id = a_options.id.c_str();
+		native.id = a_id.c_str();
 		native.sizeUnits = a_options.sizeUnits;
 		detail::Record(checked::Spinner(&native), "spinner");
 	}
 
 	struct ImageOptions
 	{
-		// Zero is the image's own height. The image keeps its shape and fits
-		// its cell.
+		// Zero is the image's own height. It keeps its shape and fits its cell.
 		float heightUnits{};
 		// The part of the image to show, as fractions of it.
 		Vec2 uv0{ 0.0f, 0.0f };
@@ -1350,7 +1423,6 @@ namespace dmui::ui
 
 	struct CanvasOptions
 	{
-		CStr id;
 		float heightUnits{ 4.0f };
 		// Takes keyboard and controller focus like a control.
 		bool focusable{};
@@ -1389,10 +1461,10 @@ namespace dmui::ui
 	};
 
 	// Reserves a box as wide as the cell; draw into it with ui::Draw (Draw.h).
-	inline CanvasArea Canvas(const CanvasOptions& a_options) noexcept
+	inline CanvasArea Canvas(CStr a_id, const CanvasOptions& a_options = {}) noexcept
 	{
 		auto native = detail::Sized<DMUI_CanvasDescriptor>();
-		native.id = a_options.id.c_str();
+		native.id = a_id.c_str();
 		native.heightUnits = a_options.heightUnits;
 		native.flags = a_options.focusable ? DMUI_CANVAS_FOCUSABLE : 0u;
 		auto result = detail::Sized<DMUI_CanvasResult>();
@@ -1417,12 +1489,19 @@ namespace dmui::ui
 		detail::Record(checked::SetDefaultFocus(), "setDefaultFocus");
 	}
 
+	struct ShortcutOptions
+	{
+		// Keeps reporting while the chord is held.
+		bool repeat{};
+	};
+
 	// True on the frame a_chord, such as "Ctrl+L", is pressed on this page.
-	[[nodiscard]] inline bool Shortcut(CStr a_chord, bool a_repeat = false) noexcept
+	[[nodiscard]] inline bool Shortcut(CStr a_chord, const ShortcutOptions& a_options = {}) noexcept
 	{
 		uint32_t pressed{};
 		detail::Record(
-			checked::Shortcut(a_chord.c_str(), a_repeat ? DMUI_UI_SHORTCUT_FLAGS_REPEAT : DMUI_UI_SHORTCUT_FLAGS_NONE, &pressed),
+			checked::Shortcut(a_chord.c_str(),
+				a_options.repeat ? DMUI_UI_SHORTCUT_FLAGS_REPEAT : DMUI_UI_SHORTCUT_FLAGS_NONE, &pressed),
 			"shortcut");
 		return pressed != 0;
 	}
@@ -1434,9 +1513,11 @@ namespace dmui::ui
 
 	// ---- Questions ----
 
+	// Each returns the C struct, with structSize filled in.
 	using StyleMetrics = DMUI_StyleMetrics;
 	using ThemeTokens = DMUI_ThemeTokens;
 	using PointerState = DMUI_PointerState;
+	using TimeInfo = DMUI_TimeInfo;
 
 	// Pixel sizes of the current style, for drawing.
 	[[nodiscard]] inline StyleMetrics Metrics() noexcept
@@ -1454,8 +1535,8 @@ namespace dmui::ui
 		return tokens;
 	}
 
-	// Pointer input the host did not take; all zero unless this page holds
-	// overlay focus.
+	// All zero unless this page holds overlay focus; a canvas reports its own
+	// pointer.
 	[[nodiscard]] inline PointerState Pointer() noexcept
 	{
 		auto state = detail::Sized<DMUI_PointerState>();
@@ -1463,18 +1544,12 @@ namespace dmui::ui
 		return state;
 	}
 
-	struct FrameTime
-	{
-		// The host's frame clock, for animation.
-		double seconds{};
-		float deltaSeconds{};
-	};
-
-	[[nodiscard]] inline FrameTime Time() noexcept
+	// The host's frame clock, for animation.
+	[[nodiscard]] inline TimeInfo Time() noexcept
 	{
 		auto time = detail::Sized<DMUI_TimeInfo>();
 		detail::Record(checked::GetTime(&time), "getTime");
-		return { time.seconds, time.deltaSeconds };
+		return time;
 	}
 
 	// Pixels, in the current font. A wrap width of zero does not wrap.

@@ -4,7 +4,7 @@
 
 namespace dmui::detail
 {
-	// The minor that introduced a table slot; specialized as minors append slots.
+	// The minor that introduced a table slot; specialized as minors append.
 	template <auto Slot>
 	inline constexpr uint32_t SlotAbiMinor{ 0u };
 

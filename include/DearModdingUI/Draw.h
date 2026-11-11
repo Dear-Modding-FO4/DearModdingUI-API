@@ -23,6 +23,9 @@ namespace dmui::ui
 	namespace detail
 	{
 		struct ShapesAccess;
+
+		// Kept between Draw calls so drawing every frame does not allocate.
+		inline thread_local std::vector<uint64_t> spareShapeWords;
 	}
 
 	struct ShapeImageOptions
@@ -231,11 +234,9 @@ namespace dmui::ui
 	template <class Fill>
 	void Draw(Fill&& a_fill, DrawTarget a_target = DrawTarget::kWindow)
 	{
-		// Reused between calls so drawing every frame does not allocate.
-		static thread_local std::vector<uint64_t> spare;
 		Shapes shapes;
 		auto& words = detail::ShapesAccess::Words(shapes);
-		words = std::move(spare);
+		words = std::move(detail::spareShapeWords);
 		words.clear();
 		std::forward<Fill>(a_fill)(shapes);
 		if (!words.empty())
@@ -244,6 +245,6 @@ namespace dmui::ui
 				checked::Draw(static_cast<DMUI_DrawTarget>(a_target), words.data(), words.size() * 8u),
 				"draw");
 		}
-		spare = std::move(words);
+		detail::spareShapeWords = std::move(words);
 	}
 }

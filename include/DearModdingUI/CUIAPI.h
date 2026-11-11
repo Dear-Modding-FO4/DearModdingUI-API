@@ -13,8 +13,9 @@
 //   close innermost first. The host closes any left open when the callback
 //   returns and reports the page once; the page keeps running.
 // - Inside a scope that reported not visible, every call still succeeds and
-//   draws nothing, and a control reports no change and writes nothing back. So
-//   skipping the scope's contents only saves work.
+//   draws nothing: a control reports its input value with changed and completed
+//   zero, and a begin reports not visible. So skipping the scope's contents
+//   only saves work.
 // - A control result holds the value after this frame's edit. Where it has
 //   them, changed is set on a frame the value differs from the input, and
 //   completed on the frame an edit ends.
