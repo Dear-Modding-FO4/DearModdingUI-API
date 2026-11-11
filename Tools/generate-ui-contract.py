@@ -15,7 +15,7 @@ def load_schema(path: Path) -> dict:
         schema = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise GenerationError(f"cannot read {path}: {error}") from error
-    required = {"contract", "enums", "signatures", "operations", "operationMinors"}
+    required = {"contract", "docs", "enums", "signatures", "operations", "operationMinors"}
     if not isinstance(schema, dict) or set(schema) != required:
         raise GenerationError(f"schema must contain exactly {sorted(required)}")
     operations = schema["operations"]
@@ -26,6 +26,9 @@ def load_schema(path: Path) -> dict:
     names = [operation[1] for operation in operations]
     if len(names) != len(set(names)) or set(names) != set(schema["signatures"]):
         raise GenerationError("operation names and signatures must match exactly")
+    docs = schema["docs"]
+    if set(docs) != {"header", "operations"} or not set(docs["operations"]) <= set(names):
+        raise GenerationError("docs must hold a header and comments for known operations")
     boundaries = schema["operationMinors"]
     if (
         not isinstance(boundaries, dict)
@@ -89,15 +92,22 @@ def declaration(type_name: str, name: str) -> str:
     return f"{type_name} {name}"
 
 
+def comment_lines(text: list) -> list:
+    return [f"// {line}".rstrip() for line in text]
+
+
 def render_c_header(schema: dict) -> str:
     operations = schema["operations"]
     signatures = schema["signatures"]
+    docs = schema["docs"]
     lines = [
         "#pragma once",
         "",
         "// Generated from schema/ui-contract.json; do not edit.",
         "",
         "#include <DearModdingUI/API.h>",
+        "",
+        *comment_lines(docs["header"]),
         "",
     ]
     for enum in schema["enums"]:
@@ -117,6 +127,7 @@ def render_c_header(schema: dict) -> str:
         )
         lines.extend(
             [
+                *comment_lines(docs["operations"].get(name, [])),
                 f"typedef DMUI_Result (DMUI_CALL *DMUI_UI{name}Fn)(",
                 f"\t{parameters}) DMUI_NOEXCEPT;",
             ]
