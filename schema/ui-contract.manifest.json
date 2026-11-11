@@ -601,7 +601,7 @@
           "links"
         ],
         [
-          "size_t",
+          "uint32_t",
           "count"
         ]
       ]
@@ -626,7 +626,7 @@
           "entries"
         ],
         [
-          "size_t",
+          "uint32_t",
           "count"
         ]
       ]
@@ -1344,7 +1344,7 @@
       "DMUI_DIALOG_KIND_TEXT_ENTRY": "1u",
       "DMUI_DIALOG_EVENT_PENDING": "0u",
       "DMUI_DIALOG_EVENT_SUBMITTED": "1u",
-      "DMUI_DIALOG_EVENT_CANCELLED": "2u",
+      "DMUI_DIALOG_EVENT_CANCELED": "2u",
       "DMUI_DIALOG_EVENT_COMPLETED": "3u",
       "DMUI_EXTERNAL_TARGET_NONE": "0u",
       "DMUI_EXTERNAL_TARGET_URI": "1u",
@@ -1429,7 +1429,7 @@
       "DMUI_FrameCallback": "void (void* userData)",
       "DMUI_ActionCallback": "DMUI_Result (const DMUI_ActionEvent* event, void* userData)",
       "DMUI_ResizeTextBufferFn": "DMUI_Result (void* userData, size_t minimumCapacity, char** data, size_t* capacity) DMUI_NOEXCEPT",
-      "DMUI_TextStyleFn": "DMUI_Result (void* userData, const char* text, size_t length, const DMUI_TextSpan** spans, size_t* count) DMUI_NOEXCEPT",
+      "DMUI_TextStyleFn": "DMUI_Result (void* userData, const char* text, size_t length, const DMUI_TextSpan** spans, uint32_t* count) DMUI_NOEXCEPT",
       "DMUI_ImGuiAllocateFn": "void* (size_t size, void* userData)",
       "DMUI_ImGuiFreeFn": "void (void* pointer, void* userData)",
       "DMUI_RegisterClientFn": "DMUI_Result (const DMUI_ClientDescriptor* descriptor, DMUI_ClientHandle* client) DMUI_NOEXCEPT",
@@ -1497,8 +1497,8 @@
       "DMUI_ActionEvent": [
         "uint32_t structSize",
         "DMUI_ActionEventKind kind",
-        "DMUI_ActionHandle action",
-        "DMUI_ActionSource source"
+        "DMUI_ActionSource source",
+        "DMUI_ActionHandle action"
       ],
       "DMUI_ClientDescriptor": [
         "uint32_t structSize",
@@ -1523,14 +1523,14 @@
       "DMUI_PageDescriptor": [
         "uint32_t structSize",
         "DMUI_PageKind kind",
+        "int32_t sortKey",
         "const char* id",
         "const char* displayName",
         "const char* categoryId",
         "const char* summary",
         "const char* icon",
         "DMUI_PageDrawCallback draw",
-        "void* userData",
-        "int32_t sortKey"
+        "void* userData"
       ],
       "DMUI_ActionDescriptor": [
         "uint32_t structSize",
@@ -1624,16 +1624,16 @@
         "const char* text",
         "size_t textLength",
         "const size_t* lineOffsets",
-        "size_t lineCount",
         "const size_t* matchByteOffsets",
-        "size_t matchCount",
         "size_t matchByteLength",
         "const DMUI_TextSpan* spans",
-        "size_t spanCount",
         "uint64_t contentRevision",
         "uint64_t matchRevision",
         "uint64_t spanRevision",
         "uint64_t firstLineNumber",
+        "uint32_t lineCount",
+        "uint32_t matchCount",
+        "uint32_t spanCount",
         "float heightUnits"
       ],
       "DMUI_TextViewState": [
@@ -1651,10 +1651,10 @@
       "DMUI_FieldDescriptor": [
         "uint32_t structSize",
         "DMUI_FieldLayout layout",
+        "DMUI_FieldFlags flags",
         "const char* id",
         "const char* label",
-        "const char* description",
-        "DMUI_FieldFlags flags"
+        "const char* help"
       ],
       "DMUI_FieldFeedback": [
         "uint32_t structSize",
@@ -1698,10 +1698,10 @@
       "DMUI_SectionDescriptor": [
         "uint32_t structSize",
         "DMUI_SectionFlags flags",
+        "uint32_t count",
         "const char* id",
         "const char* title",
-        "const char* icon",
-        "uint32_t count"
+        "const char* icon"
       ],
       "DMUI_ToggleDescriptor": [
         "uint32_t structSize",
@@ -1718,17 +1718,17 @@
       "DMUI_NumericDescriptor": [
         "uint32_t structSize",
         "DMUI_NumericType type",
+        "DMUI_NumericPresentation presentation",
+        "DMUI_NumericFlags flags",
+        "float dragSpeed",
         "const char* id",
         "const char* format",
         "const char* unit",
-        "DMUI_NumericPresentation presentation",
-        "DMUI_NumericFlags flags",
         "DMUI_NumericValue value",
         "DMUI_NumericValue minimum",
         "DMUI_NumericValue maximum",
         "DMUI_NumericValue step",
-        "DMUI_NumericValue stepOrigin",
-        "float dragSpeed"
+        "DMUI_NumericValue stepOrigin"
       ],
       "DMUI_NumericResult": [
         "uint32_t structSize",
@@ -1760,7 +1760,7 @@
         "uint32_t structSize",
         "uint32_t enabled",
         "const char* label",
-        "const char* description"
+        "const char* tooltip"
       ],
       "DMUI_ChoiceDescriptor": [
         "uint32_t structSize",
@@ -1781,7 +1781,7 @@
         "uint32_t structSize",
         "uint32_t rgba",
         "const char* name",
-        "const char* description"
+        "const char* tooltip"
       ],
       "DMUI_ColorEditDescriptor": [
         "uint32_t structSize",
@@ -1801,12 +1801,12 @@
       "DMUI_KeyCaptureDescriptor": [
         "uint32_t structSize",
         "DMUI_KeyCaptureSlot slot",
+        "DMUI_KeyCaptureFlags flags",
         "const char* id",
         "const char* binding",
         "const char* displayText",
-        "const char* details",
-        "const char* warning",
-        "DMUI_KeyCaptureFlags flags"
+        "const char* tooltip",
+        "const char* warning"
       ],
       "DMUI_KeyCaptureResult": [
         "uint32_t structSize",
@@ -1817,25 +1817,25 @@
       "DMUI_StringListDescriptor": [
         "uint32_t structSize",
         "uint32_t itemCount",
+        "uint32_t maxBytes",
         "const char* id",
         "const char* const* items",
-        "const char* addHint",
-        "uint32_t maxBytes"
+        "const char* addHint"
       ],
       "DMUI_StringListResult": [
         "uint32_t structSize",
         "DMUI_StringListEvent event",
-        "const char* added",
-        "uint32_t index"
+        "uint32_t index",
+        "const char* added"
       ],
       "DMUI_ButtonDescriptor": [
         "uint32_t structSize",
         "uint32_t enabled",
+        "DMUI_ButtonStyle style",
         "const char* id",
         "const char* label",
         "const char* icon",
-        "const char* tooltip",
-        "DMUI_ButtonStyle style"
+        "const char* tooltip"
       ],
       "DMUI_SelectableOptions": [
         "uint32_t structSize"
@@ -1878,20 +1878,20 @@
       "DMUI_ExternalOpenDescriptor": [
         "uint32_t structSize",
         "DMUI_ExternalTargetKind targetKind",
+        "uint32_t argumentCount",
         "const char* target",
         "const char* application",
         "const char* const* arguments",
-        "const char* workingDirectory",
-        "uint32_t argumentCount"
+        "const char* workingDirectory"
       ],
       "DMUI_LinkDescriptor": [
         "uint32_t structSize",
         "uint32_t enabled",
+        "DMUI_LinkAction action",
         "const char* label",
-        "const char* note",
+        "const char* tooltip",
         "const char* icon",
-        "const DMUI_ExternalOpenDescriptor* external",
-        "DMUI_LinkAction action"
+        "const DMUI_ExternalOpenDescriptor* external"
       ],
       "DMUI_FaqEntry": [
         "uint32_t structSize",
@@ -1902,15 +1902,15 @@
       "DMUI_PanelDescriptor": [
         "uint32_t structSize",
         "DMUI_PanelFlags flags",
-        "const char* id",
-        "float heightUnits"
+        "float heightUnits",
+        "const char* id"
       ],
       "DMUI_LayoutDescriptor": [
         "uint32_t structSize",
         "DMUI_LayoutDirection direction",
+        "uint32_t cellCount",
         "const char* id",
-        "const DMUI_LayoutCell* cells",
-        "uint32_t cellCount"
+        "const DMUI_LayoutCell* cells"
       ],
       "DMUI_TableColumn": [
         "uint32_t structSize",
@@ -1921,11 +1921,11 @@
       "DMUI_TableDescriptor": [
         "uint32_t structSize",
         "DMUI_TableFlags flags",
-        "const char* id",
-        "const DMUI_TableColumn* columns",
         "uint32_t columnCount",
         "uint32_t rowCount",
-        "float heightUnits"
+        "float heightUnits",
+        "const char* id",
+        "const DMUI_TableColumn* columns"
       ],
       "DMUI_TableResult": [
         "uint32_t structSize",
@@ -1992,8 +1992,8 @@
       "DMUI_CanvasDescriptor": [
         "uint32_t structSize",
         "DMUI_CanvasFlags flags",
-        "const char* id",
-        "float heightUnits"
+        "float heightUnits",
+        "const char* id"
       ],
       "DMUI_CanvasResult": [
         "uint32_t structSize",
@@ -2081,13 +2081,13 @@
       "DMUI_ImGuiRequest": [
         "uint32_t structSize",
         "uint32_t ioSize",
-        "const char* version",
-        "const char* commit",
         "uint32_t styleSize",
         "uint32_t vec2Size",
         "uint32_t vec4Size",
         "uint32_t drawVertSize",
-        "uint32_t drawIdxSize"
+        "uint32_t drawIdxSize",
+        "const char* version",
+        "const char* commit"
       ],
       "DMUI_ImGuiAccess": [
         "uint32_t structSize",
@@ -2106,26 +2106,26 @@
       "DMUI_NotificationDescriptor": [
         "uint32_t structSize",
         "DMUI_Severity severity",
+        "uint32_t durationMilliseconds",
         "const char* message",
-        "const char* title",
-        "uint32_t durationMilliseconds"
+        "const char* title"
       ],
       "DMUI_DialogDescriptor": [
         "uint32_t structSize",
         "DMUI_DialogKind kind",
+        "uint32_t maximumTextBytes",
         "const char* title",
         "const char* body",
         "const char* acceptLabel",
         "const char* cancelLabel",
         "const char* hint",
-        "const char* initialText",
-        "uint32_t maximumTextBytes"
+        "const char* initialText"
       ],
       "DMUI_DialogEvent": [
         "uint32_t structSize",
         "DMUI_DialogEventKind kind",
-        "uint64_t submissionId",
-        "uint32_t requiredTextCapacity"
+        "uint32_t requiredTextCapacity",
+        "uint64_t submissionId"
       ],
       "DMUI_ImageDescriptor": [
         "uint32_t structSize",

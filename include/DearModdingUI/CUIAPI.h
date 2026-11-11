@@ -12,12 +12,12 @@
 //   by endField; every other begin by end() with the matching kind. Scopes
 //   close innermost first. The host closes any left open when the callback
 //   returns and reports the page once; the page keeps running.
-// - A control draws no label; a field does. Each control result holds the value
-//   after this frame's edit, sets changed on a frame it differs from the input,
-//   and sets completed on the frame an edit ends.
+// - A control result holds the value after this frame's edit. Where it has
+//   them, changed is set on a frame the value differs from the input, and
+//   completed on the frame an edit ends.
 // - While the page is filtered by search or "changed only", or a reveal is
-//   pending, every begin reports visible and the host hides what does not
-//   match.
+//   pending, beginSection, beginPanel, beginLayout, and beginTable report
+//   visible whatever their state, and the host hides what does not match.
 
 typedef uint32_t DMUI_DrawTarget;
 #define DMUI_DRAW_TARGET_NONE 0u
@@ -168,13 +168,13 @@ typedef DMUI_Result (DMUI_CALL *DMUI_UILinkRowFn)(
 	DMUI_ClientHandle client,
 	const char* id,
 	const DMUI_LinkDescriptor* links,
-	size_t count) DMUI_NOEXCEPT;
+	uint32_t count) DMUI_NOEXCEPT;
 // A zero count draws nothing.
 typedef DMUI_Result (DMUI_CALL *DMUI_UIFaqFn)(
 	DMUI_ClientHandle client,
 	const char* id,
 	const DMUI_FaqEntry* entries,
-	size_t count) DMUI_NOEXCEPT;
+	uint32_t count) DMUI_NOEXCEPT;
 typedef DMUI_Result (DMUI_CALL *DMUI_UIBeginPanelFn)(
 	DMUI_ClientHandle client,
 	const DMUI_PanelDescriptor* panel,
@@ -271,11 +271,11 @@ typedef DMUI_Result (DMUI_CALL *DMUI_UICanvasFn)(
 	DMUI_ClientHandle client,
 	const DMUI_CanvasDescriptor* canvas,
 	DMUI_CanvasResult* result) DMUI_NOEXCEPT;
-// commands is byteCount bytes of DMUI_Draw* commands, at most
-// DMUI_DRAW_MAX_BYTES. WINDOW draws in the current window and is clipped to it;
-// FOREGROUND and BACKGROUND draw over and under everything on screen. The whole
-// buffer is checked before anything draws, and every clip pushed in a call is
-// popped in it.
+// commands is byteCount bytes of DMUI_Draw* commands on an 8-byte boundary, at
+// most DMUI_DRAW_MAX_BYTES. WINDOW draws in the current window and is clipped
+// to it; FOREGROUND and BACKGROUND draw over and under everything on screen.
+// The whole buffer is checked before anything draws, and every clip pushed in a
+// call is popped in it.
 typedef DMUI_Result (DMUI_CALL *DMUI_UIDrawFn)(
 	DMUI_ClientHandle client,
 	DMUI_DrawTarget target,

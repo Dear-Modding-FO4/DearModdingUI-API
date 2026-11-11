@@ -22,15 +22,3 @@ DMUI_UIImageFn CompileImagePointer(void)
 {
 	return &CompileImage;
 }
-
-// A C client fills a descriptor by naming its size first.
-DMUI_ButtonDescriptor CompileButtonDescriptor(void)
-{
-	const DMUI_ButtonDescriptor button = {
-		.structSize = sizeof(DMUI_ButtonDescriptor),
-		.enabled = 1u,
-		.label = "Apply",
-		.icon = "floppy-disk"
-	};
-	return button;
-}

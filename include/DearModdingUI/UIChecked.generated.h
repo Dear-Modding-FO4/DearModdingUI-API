@@ -259,7 +259,7 @@ namespace dmui::ui
 		[[nodiscard]] inline DMUI_Result LinkRow(
 			const char* id,
 		const DMUI_LinkDescriptor* links,
-		size_t count) noexcept
+		uint32_t count) noexcept
 		{
 			return detail::Invoke<&DMUI_UIAPI::linkRow>(
 				id, links, count);
@@ -268,7 +268,7 @@ namespace dmui::ui
 		[[nodiscard]] inline DMUI_Result Faq(
 			const char* id,
 		const DMUI_FaqEntry* entries,
-		size_t count) noexcept
+		uint32_t count) noexcept
 		{
 			return detail::Invoke<&DMUI_UIAPI::faq>(
 				id, entries, count);

@@ -380,14 +380,13 @@ def abi_version(manifest: dict) -> tuple[int, int]:
     return contract["abiMajor"], contract["abiMinor"]
 
 
-# Passed by value, so their layout can never grow.
-UNSIZED_STRUCTS = {
+# Frozen layouts with no structSize. DMUI_HostAPI is absent: it grows by slot.
+FROZEN_STRUCTS = {
     "DMUI_Vec2",
     "DMUI_LayoutCell",
     "DMUI_Placement",
     "DMUI_NumericValue",
     "DMUI_DrawCommand",
-    "DMUI_HostAPI",
 }
 
 
@@ -395,12 +394,18 @@ def is_sized(fields: list) -> bool:
     return bool(fields) and fields[0] == "uint32_t structSize"
 
 
+def field_name(field: str) -> str:
+    return re.sub(r"\[.*\]", "", field.split()[-1]).lstrip("*")
+
+
 def validate_sized_structs(manifest: dict) -> None:
+    structs = manifest["host"]["structs"]
     # A draw command is sized by the header it starts with.
     unsized = sorted(
         name
-        for name, fields in manifest["host"]["structs"].items()
-        if name not in UNSIZED_STRUCTS
+        for name, fields in structs.items()
+        if name not in FROZEN_STRUCTS
+        and name != "DMUI_HostAPI"
         and not is_sized(fields)
         and fields[:1] != ["DMUI_DrawCommand command"]
     )
@@ -408,6 +413,38 @@ def validate_sized_structs(manifest: dict) -> None:
         raise GenerationError(
             f"structs must start with uint32_t structSize: {', '.join(unsized)}"
         )
+    # A sized struct held by value would move its owner's fields when it grows.
+    embedded = sorted(
+        f"{name}.{field_name(field)}"
+        for name, fields in structs.items()
+        for field in fields
+        if "*" not in field and is_sized(structs.get(field.split()[0], []))
+    )
+    if embedded:
+        raise GenerationError(
+            f"sized structs must be held by pointer: {', '.join(embedded)}"
+        )
+
+
+def render_layout_checks(manifest: dict) -> str:
+    lines = [
+        "// Generated from DearModdingUI/API.h; do not edit.",
+        "",
+        "#include <DearModdingUI/API.h>",
+        "",
+        "#include <cstddef>",
+        "",
+        "// A struct that ended in padding would let a later minor add a field",
+        "// without changing its size, which structSize could not report.",
+    ]
+    for name, fields in manifest["host"]["structs"].items():
+        if is_sized(fields):
+            last = field_name(fields[-1])
+            lines.append(
+                f"static_assert(offsetof({name}, {last}) + sizeof({name}::{last}) == "
+                f"sizeof({name}));"
+            )
+    return "\n".join(lines) + "\n"
 
 
 def is_prefix(older: list, newer: list) -> bool:
@@ -486,6 +523,11 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--host-bindings", required=True, type=Path)
     parser.add_argument("--baseline-manifest", required=True, type=Path)
     parser.add_argument(
+        "--layout-checks",
+        type=Path,
+        help="write the compile-time struct layout checks to this file",
+    )
+    parser.add_argument(
         "--update-baseline",
         action="store_true",
         help="record the validated schema as the published baseline",
@@ -516,6 +558,8 @@ def main() -> int:
         arguments.checked_header.resolve(): render_checked_header(schema),
         arguments.host_bindings.resolve(): render_host_bindings(schema),
     }
+    if arguments.layout_checks:
+        outputs[arguments.layout_checks.resolve()] = render_layout_checks(current)
     if arguments.update_baseline:
         outputs[arguments.baseline_manifest.resolve()] = (
             json.dumps(current, indent=2) + "\n"

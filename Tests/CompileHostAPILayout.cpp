@@ -37,7 +37,7 @@ static_assert(offsetof(DMUI_ClientDescriptor, id) == 8);
 static_assert(sizeof(DMUI_ClientDescriptor) == 72);
 static_assert(offsetof(DMUI_FieldDeclaration, acceptedMinimum) == 80);
 static_assert(sizeof(DMUI_FieldDeclaration) == 96);
-static_assert(offsetof(DMUI_NumericDescriptor, value) == 40);
+static_assert(offsetof(DMUI_NumericDescriptor, value) == 48);
 static_assert(sizeof(DMUI_NumericDescriptor) == 88);
 static_assert(offsetof(DMUI_TextSpan, userId) == 48);
 static_assert(sizeof(DMUI_TextSpan) == 56);

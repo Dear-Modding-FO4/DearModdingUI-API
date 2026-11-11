@@ -50,12 +50,14 @@
 // (HOST_NOT_INITIALIZED, HOST_NOT_READY, BACKEND_FAILED). A call's comment
 // lists only the others.
 //
-// Structs. A struct passed by pointer, in either direction, starts with
-// structSize, set to its sizeof by whoever fills it. The reader touches only
-// the bytes inside it, so a minor may append fields. An array of such structs
-// is walked by its first element's structSize. A host zeroes result bytes it
-// does not know. DMUI_Vec2, DMUI_LayoutCell, DMUI_Placement, and
-// DMUI_NumericValue are passed by value and never change.
+// Structs. A struct starts with structSize, set to its sizeof by whoever
+// allocates it: the client for what it passes in and for results it receives,
+// the host for what it hands to a callback. The other side reads and writes
+// only the bytes inside that size and never changes it, so a minor may append
+// fields. A host zeroes the result bytes it does not know. An array of structs
+// is walked by its first element's structSize. Four types and the draw commands
+// have no structSize and never change, wherever they appear: DMUI_Vec2,
+// DMUI_LayoutCell, DMUI_Placement, and DMUI_NumericValue.
 //
 // Strings. UTF-8, NUL-terminated unless a length is passed, and borrowed for
 // the call unless marked copied. Null and empty mean the same. The host keeps
@@ -93,7 +95,7 @@
 // Threads. Every callback in this header runs on the render thread. The UI
 // table (CUIAPI.h) is callable only inside a DMUI_PageDrawCallback. Each host
 // call states its thread: "any thread", or "host callback", meaning from inside
-// any callback in this header.
+// any callback in this header. A call made anywhere else returns WRONG_THREAD.
 
 // ---- Results ----
 
@@ -146,7 +148,7 @@ typedef uint32_t DMUI_Result;
 #define DMUI_RESULT_IMAGE_DECODE_FAILED 45u
 #define DMUI_RESULT_IMAGE_DEVICE_FAILED 46u
 #define DMUI_RESULT_TEXT_NOT_FOUND 47u
-// field or revealField named an id the client never declared or drew.
+// field() named an id the client never declared.
 #define DMUI_RESULT_FIELD_NOT_FOUND 48u
 // A declaration list repeats an id, or one container places a field twice.
 #define DMUI_RESULT_DUPLICATE_FIELD 49u
@@ -708,7 +710,7 @@ typedef uint32_t DMUI_DialogEventKind;
 #define DMUI_DIALOG_EVENT_PENDING 0u
 // Repeats on every poll until resolveDialogSubmission answers it.
 #define DMUI_DIALOG_EVENT_SUBMITTED 1u
-#define DMUI_DIALOG_EVENT_CANCELLED 2u
+#define DMUI_DIALOG_EVENT_CANCELED 2u
 #define DMUI_DIALOG_EVENT_COMPLETED 3u
 
 typedef uint32_t DMUI_ExternalTargetKind;
@@ -788,8 +790,8 @@ typedef struct DMUI_ActionEvent
 {
 	uint32_t structSize;
 	DMUI_ActionEventKind kind;
-	DMUI_ActionHandle action;
 	DMUI_ActionSource source;
+	DMUI_ActionHandle action;
 } DMUI_ActionEvent;
 
 // Called once, when the host can draw. It is not a page callback, so the UI
@@ -868,6 +870,7 @@ typedef struct DMUI_PageDescriptor
 {
 	uint32_t structSize;
 	DMUI_PageKind kind;
+	int32_t sortKey;
 	const char* id;
 	const char* displayName;
 	// Null or empty for none; otherwise a category this client registered.
@@ -876,7 +879,6 @@ typedef struct DMUI_PageDescriptor
 	const char* icon;
 	DMUI_PageDrawCallback draw;
 	void* userData;
-	int32_t sortKey;
 } DMUI_PageDescriptor;
 
 // One command a player can trigger from search, a toolbar, or a key. Strings
@@ -997,7 +999,7 @@ typedef DMUI_Result (DMUI_CALL *DMUI_TextStyleFn)(
 	const char* text,
 	size_t length,
 	const DMUI_TextSpan** spans,
-	size_t* count) DMUI_NOEXCEPT;
+	uint32_t* count) DMUI_NOEXCEPT;
 
 typedef struct DMUI_TextInputOptions
 {
@@ -1047,14 +1049,11 @@ typedef struct DMUI_TextViewDescriptor
 	// Every line start, the first zero. A last offset of textLength is a
 	// trailing blank line.
 	const size_t* lineOffsets;
-	size_t lineCount;
 	// Sorted; matches may overlap and all are matchByteLength long.
 	const size_t* matchByteOffsets;
-	size_t matchCount;
 	size_t matchByteLength;
 	// May cross lines.
 	const DMUI_TextSpan* spans;
-	size_t spanCount;
 	// Change a revision whenever the content it covers changes.
 	uint64_t contentRevision;
 	uint64_t matchRevision;
@@ -1062,12 +1061,15 @@ typedef struct DMUI_TextViewDescriptor
 	// Absolute index of line 0. Raise it by the lines trimmed from the front to
 	// keep the reader's place.
 	uint64_t firstLineNumber;
+	uint32_t lineCount;
+	uint32_t matchCount;
+	uint32_t spanCount;
 	// Zero fills a FILL cell, or shows every line outside one.
 	float heightUnits;
 } DMUI_TextViewDescriptor;
 
 // Kept by the client between frames for one text view. Zero-initialize it, then
-// set both offsets to DMUI_TEXT_VIEW_NO_OFFSET.
+// set activeMatch and revealByteOffset to DMUI_TEXT_VIEW_NO_OFFSET.
 typedef struct DMUI_TextViewState
 {
 	uint32_t structSize;
@@ -1095,12 +1097,12 @@ typedef struct DMUI_FieldDescriptor
 {
 	uint32_t structSize;
 	DMUI_FieldLayout layout;
+	DMUI_FieldFlags flags;
 	const char* id;
 	// Required for LABEL_VALUE. FULL_SPAN with none gives the client the whole
 	// row.
 	const char* label;
-	const char* description;
-	DMUI_FieldFlags flags;
+	const char* help;
 } DMUI_FieldDescriptor;
 
 // A message shown with one field. Copied, and kept until that field ends.
@@ -1179,16 +1181,18 @@ typedef struct DMUI_SectionDescriptor
 {
 	uint32_t structSize;
 	DMUI_SectionFlags flags;
+	// With HAS_COUNT: appended to the title as "(count)".
+	uint32_t count;
 	const char* id;
 	// With no title and no icon the section is a plain rule.
 	const char* title;
 	const char* icon;
-	// With HAS_COUNT: appended to the title as "(count)".
-	uint32_t count;
 } DMUI_SectionDescriptor;
 
 // ---- Controls ----
 
+// The one control with text of its own; every other gets its label from a
+// field.
 typedef struct DMUI_ToggleDescriptor
 {
 	uint32_t structSize;
@@ -1212,6 +1216,13 @@ typedef struct DMUI_NumericDescriptor
 {
 	uint32_t structSize;
 	DMUI_NumericType type;
+	// SLIDER needs both bounds.
+	DMUI_NumericPresentation presentation;
+	// CLAMP keeps every result inside the bounds present; without it a typed
+	// value may leave them.
+	DMUI_NumericFlags flags;
+	// DRAG only. Zero is 1 for integers and 0.01 for FLOAT and DOUBLE.
+	float dragSpeed;
 	const char* id;
 	// printf-style with one conversion (f F e E g G, or d i u x X for
 	// integers); %% is a percent sign. Null is the type's default. At most 63
@@ -1219,11 +1230,6 @@ typedef struct DMUI_NumericDescriptor
 	const char* format;
 	// Appended as written. At most 31 bytes.
 	const char* unit;
-	// SLIDER needs both bounds.
-	DMUI_NumericPresentation presentation;
-	// CLAMP keeps every result inside the bounds present; without it a typed
-	// value may leave them.
-	DMUI_NumericFlags flags;
 	DMUI_NumericValue value;
 	// Read with HAS_MINIMUM and HAS_MAXIMUM. A reversed pair is swapped.
 	DMUI_NumericValue minimum;
@@ -1231,8 +1237,6 @@ typedef struct DMUI_NumericDescriptor
 	// With HAS_STEP: positive; every edit snaps to stepOrigin + n * step.
 	DMUI_NumericValue step;
 	DMUI_NumericValue stepOrigin;
-	// DRAG only. Zero is 1 for integers and 0.01 for FLOAT and DOUBLE.
-	float dragSpeed;
 } DMUI_NumericDescriptor;
 
 typedef struct DMUI_NumericResult
@@ -1276,8 +1280,8 @@ typedef struct DMUI_ChoiceOption
 	// Zero shows the option but it cannot be chosen.
 	uint32_t enabled;
 	const char* label;
-	// The option's tooltip; null for none.
-	const char* description;
+	// Null for none.
+	const char* tooltip;
 } DMUI_ChoiceOption;
 
 typedef struct DMUI_ChoiceDescriptor
@@ -1309,8 +1313,8 @@ typedef struct DMUI_ColorPreset
 	uint32_t structSize;
 	uint32_t rgba;
 	const char* name;
-	// The swatch's tooltip; null for none.
-	const char* description;
+	// Null for none.
+	const char* tooltip;
 } DMUI_ColorPreset;
 
 // The RGB(A) inputs with their picker, then the presets as swatches.
@@ -1343,6 +1347,7 @@ typedef struct DMUI_KeyCaptureDescriptor
 {
 	uint32_t structSize;
 	DMUI_KeyCaptureSlot slot;
+	DMUI_KeyCaptureFlags flags;
 	const char* id;
 	// A chord such as "Ctrl+F5". Null, empty, or "none" is unbound; an
 	// unrecognized one shows as invalid.
@@ -1350,12 +1355,11 @@ typedef struct DMUI_KeyCaptureDescriptor
 	// Not empty: shown instead of the binding, for a client whose bindings are
 	// not host chords.
 	const char* displayText;
-	// Leads the tooltip; null for none.
-	const char* details;
+	// Shown before the warning; null for none.
+	const char* tooltip;
 	// Explains a conflict or an invalid binding and tints the control; null for
 	// none.
 	const char* warning;
-	DMUI_KeyCaptureFlags flags;
 } DMUI_KeyCaptureDescriptor;
 
 // The client stores the chord; binding an action to it is separate.
@@ -1375,22 +1379,22 @@ typedef struct DMUI_StringListDescriptor
 {
 	uint32_t structSize;
 	uint32_t itemCount;
+	// Limit on a new item; zero is unlimited.
+	uint32_t maxBytes;
 	const char* id;
 	const char* const* items;
 	// The empty add input's hint; null for none.
 	const char* addHint;
-	// Limit on a new item; zero is unlimited.
-	uint32_t maxBytes;
 } DMUI_StringListDescriptor;
 
 typedef struct DMUI_StringListResult
 {
 	uint32_t structSize;
 	DMUI_StringListEvent event;
-	// ADDED: the new text, owned by the host until the client's next UI call.
-	const char* added;
 	// REMOVED: the removed item's index.
 	uint32_t index;
+	// ADDED: the new text, owned by the host until the client's next UI call.
+	const char* added;
 } DMUI_StringListResult;
 
 // ---- Pieces ----
@@ -1400,13 +1404,13 @@ typedef struct DMUI_ButtonDescriptor
 	uint32_t structSize;
 	// Zero greys the button; set it to draw a working one.
 	uint32_t enabled;
+	DMUI_ButtonStyle style;
 	// Null or empty uses label as the id; one of the two is required.
 	const char* id;
 	const char* label;
 	const char* icon;
 	// Also shown while the button is disabled; null for none.
 	const char* tooltip;
-	DMUI_ButtonStyle style;
 } DMUI_ButtonDescriptor;
 
 // No options yet; null is the same.
@@ -1478,6 +1482,7 @@ typedef struct DMUI_ExternalOpenDescriptor
 {
 	uint32_t structSize;
 	DMUI_ExternalTargetKind targetKind;
+	uint32_t argumentCount;
 	const char* target;
 	// Null: the OS handler for target opens it, and arguments and
 	// workingDirectory must be unset. Otherwise an absolute executable path.
@@ -1485,7 +1490,6 @@ typedef struct DMUI_ExternalOpenDescriptor
 	// argv is application, these, then target unless targetKind is NONE.
 	const char* const* arguments;
 	const char* workingDirectory;
-	uint32_t argumentCount;
 } DMUI_ExternalOpenDescriptor;
 
 // One button of a link row.
@@ -1494,14 +1498,14 @@ typedef struct DMUI_LinkDescriptor
 	uint32_t structSize;
 	// Zero greys the button.
 	uint32_t enabled;
+	DMUI_LinkAction action;
 	const char* label;
-	// The tooltip; null or empty shows the target.
-	const char* note;
+	// Null or empty shows the target.
+	const char* tooltip;
 	const char* icon;
 	// Required. COPY_TARGET copies its target; OPEN_EXTERNAL opens it as
 	// openExternal would.
 	const DMUI_ExternalOpenDescriptor* external;
-	DMUI_LinkAction action;
 } DMUI_LinkDescriptor;
 
 // One collapsible question. The host keeps its open state by id.
@@ -1519,9 +1523,9 @@ typedef struct DMUI_PanelDescriptor
 {
 	uint32_t structSize;
 	DMUI_PanelFlags flags;
-	const char* id;
 	// Zero fits the content, or fills a FILL cell of a vertical layout.
 	float heightUnits;
+	const char* id;
 } DMUI_PanelDescriptor;
 
 // ---- Layout and table ----
@@ -1536,10 +1540,10 @@ typedef struct DMUI_LayoutDescriptor
 {
 	uint32_t structSize;
 	DMUI_LayoutDirection direction;
-	const char* id;
-	const DMUI_LayoutCell* cells;
 	// 1 to DMUI_LAYOUT_MAX_CELLS.
 	uint32_t cellCount;
+	const char* id;
+	const DMUI_LayoutCell* cells;
 } DMUI_LayoutDescriptor;
 
 typedef struct DMUI_TableColumn
@@ -1552,13 +1556,12 @@ typedef struct DMUI_TableColumn
 	DMUI_LayoutCell cell;
 } DMUI_TableColumn;
 
-// A layout with a header row; fill it with nextCell, column by column.
+// A layout whose cells are a table's, under a header row unless NO_HEADER; fill
+// it with nextCell, column by column.
 typedef struct DMUI_TableDescriptor
 {
 	uint32_t structSize;
 	DMUI_TableFlags flags;
-	const char* id;
-	const DMUI_TableColumn* columns;
 	// 1 to DMUI_LAYOUT_MAX_CELLS.
 	uint32_t columnCount;
 	// Lets the host report which rows are on screen. Zero: the client draws
@@ -1567,6 +1570,8 @@ typedef struct DMUI_TableDescriptor
 	// Scrolls the rows under a frozen header. Zero shows every row, or fills a
 	// FILL cell.
 	float heightUnits;
+	const char* id;
+	const DMUI_TableColumn* columns;
 } DMUI_TableDescriptor;
 
 // Draw rows firstRow up to, not including, lastRow, every column of each.
@@ -1681,8 +1686,8 @@ typedef struct DMUI_CanvasDescriptor
 {
 	uint32_t structSize;
 	DMUI_CanvasFlags flags;
-	const char* id;
 	float heightUnits;
+	const char* id;
 } DMUI_CanvasDescriptor;
 
 typedef struct DMUI_CanvasResult
@@ -1826,15 +1831,15 @@ typedef struct DMUI_ImGuiRequest
 	uint32_t structSize;
 	// sizeof ImGuiIO; the rest are sizeof the type each names.
 	uint32_t ioSize;
-	// IMGUI_VERSION.
-	const char* version;
-	// The Dear ImGui commit the client built, as the kit publishes it.
-	const char* commit;
 	uint32_t styleSize;
 	uint32_t vec2Size;
 	uint32_t vec4Size;
 	uint32_t drawVertSize;
 	uint32_t drawIdxSize;
+	// IMGUI_VERSION.
+	const char* version;
+	// The Dear ImGui commit the client built, as the kit publishes it.
+	const char* commit;
 } DMUI_ImGuiRequest;
 
 // The host's Dear ImGui context and allocator, valid for the page draw callback
@@ -1866,12 +1871,12 @@ typedef struct DMUI_NotificationDescriptor
 {
 	uint32_t structSize;
 	DMUI_Severity severity;
+	// Counted from when it is first shown. Zero is the host default.
+	uint32_t durationMilliseconds;
 	// Required. At most 1024 bytes.
 	const char* message;
 	// Null for none. At most 256 bytes.
 	const char* title;
-	// Counted from when it is first shown. Zero is the host default.
-	uint32_t durationMilliseconds;
 } DMUI_NotificationDescriptor;
 
 // Strings are copied.
@@ -1879,6 +1884,8 @@ typedef struct DMUI_DialogDescriptor
 {
 	uint32_t structSize;
 	DMUI_DialogKind kind;
+	// TEXT_ENTRY: 1 to 4096, terminator included. CONFIRM ignores it.
+	uint32_t maximumTextBytes;
 	// Required, at most 1024 bytes, as are the optional body and hint.
 	const char* title;
 	const char* body;
@@ -1888,18 +1895,16 @@ typedef struct DMUI_DialogDescriptor
 	const char* hint;
 	// TEXT_ENTRY only; null for none.
 	const char* initialText;
-	// TEXT_ENTRY: 1 to 4096, terminator included. CONFIRM ignores it.
-	uint32_t maximumTextBytes;
 } DMUI_DialogDescriptor;
 
 typedef struct DMUI_DialogEvent
 {
 	uint32_t structSize;
 	DMUI_DialogEventKind kind;
-	// SUBMITTED: pass it to resolveDialogSubmission.
-	uint64_t submissionId;
 	// Bytes the submitted text needs, terminator included.
 	uint32_t requiredTextCapacity;
+	// SUBMITTED: pass it to resolveDialogSubmission.
+	uint64_t submissionId;
 } DMUI_DialogEvent;
 
 // ---- Images ----
@@ -2127,14 +2132,14 @@ typedef DMUI_Result (DMUI_CALL *DMUI_ReportDiagnosticFn)(
 	const DMUI_DiagnosticDescriptor* diagnostic) DMUI_NOEXCEPT;
 // Inside one of the client's own page or frame callbacks, while the menu is
 // open (NOT_VISIBLE otherwise). The host shows one dialog at a time: BUSY while
-// any is open. The dialog is cancelled when the menu closes.
+// any is open. The dialog is canceled when the menu closes.
 typedef DMUI_Result (DMUI_CALL *DMUI_RequestDialogFn)(
 	DMUI_ClientHandle client,
 	const DMUI_DialogDescriptor* descriptor,
 	DMUI_DialogHandle* dialog) DMUI_NOEXCEPT;
 // Same place as requestDialog. textBuffer may be null, with a zero capacity,
 // unless text is expected; BUFFER_TOO_SMALL then leaves the event pending and
-// fills requiredTextCapacity. Once it has reported CANCELLED or COMPLETED the
+// fills requiredTextCapacity. Once it has reported CANCELED or COMPLETED the
 // handle is stale (STALE_HANDLE).
 typedef DMUI_Result (DMUI_CALL *DMUI_PollDialogEventFn)(
 	DMUI_ClientHandle client,

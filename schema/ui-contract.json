@@ -17,12 +17,12 @@
       "  by endField; every other begin by end() with the matching kind. Scopes",
       "  close innermost first. The host closes any left open when the callback",
       "  returns and reports the page once; the page keeps running.",
-      "- A control draws no label; a field does. Each control result holds the value",
-      "  after this frame's edit, sets changed on a frame it differs from the input,",
-      "  and sets completed on the frame an edit ends.",
+      "- A control result holds the value after this frame's edit. Where it has",
+      "  them, changed is set on a frame the value differs from the input, and",
+      "  completed on the frame an edit ends.",
       "- While the page is filtered by search or \"changed only\", or a reveal is",
-      "  pending, every begin reports visible and the host hides what does not",
-      "  match."
+      "  pending, beginSection, beginPanel, beginLayout, and beginTable report",
+      "  visible whatever their state, and the host hides what does not match."
     ],
     "operations": {
       "BeginField": ["Opens a hand-written row and draws its label; the client then draws the row's", "controls. visible is zero for a row the filter hides."],
@@ -56,7 +56,7 @@
       "SetClipboardText": ["textLength bytes; no terminator is needed."],
       "MeasureText": ["size is in pixels, in the current font. wrapWidth is in pixels; zero or less", "does not wrap."],
       "Canvas": ["Reserves the box and reports input on it; draw into the result's rectangle", "with draw()."],
-      "Draw": ["commands is byteCount bytes of DMUI_Draw* commands, at most", "DMUI_DRAW_MAX_BYTES. WINDOW draws in the current window and is clipped to it;", "FOREGROUND and BACKGROUND draw over and under everything on screen. The whole", "buffer is checked before anything draws, and every clip pushed in a call is", "popped in it."],
+      "Draw": ["commands is byteCount bytes of DMUI_Draw* commands on an 8-byte boundary, at", "most DMUI_DRAW_MAX_BYTES. WINDOW draws in the current window and is clipped", "to it; FOREGROUND and BACKGROUND draw over and under everything on screen.", "The whole buffer is checked before anything draws, and every clip pushed in a", "call is popped in it."],
       "End": ["Closes the innermost open scope, which must be of kind; UNBALANCED_SCOPE", "otherwise."],
       "AcquireImGui": ["The raw Dear ImGui hatch; see DMUI_ImGuiRequest. IMGUI_MISMATCH when the", "builds differ, and the host then tells the player."]
     }
@@ -121,8 +121,8 @@
     "Separator": [["DMUI_ClientHandle", "client"]],
     "Spacing": [["DMUI_ClientHandle", "client"]],
     "TextView": [["DMUI_ClientHandle", "client"], ["const DMUI_TextViewDescriptor*", "view"], ["DMUI_TextViewState*", "state"]],
-    "LinkRow": [["DMUI_ClientHandle", "client"], ["const char*", "id"], ["const DMUI_LinkDescriptor*", "links"], ["size_t", "count"]],
-    "Faq": [["DMUI_ClientHandle", "client"], ["const char*", "id"], ["const DMUI_FaqEntry*", "entries"], ["size_t", "count"]],
+    "LinkRow": [["DMUI_ClientHandle", "client"], ["const char*", "id"], ["const DMUI_LinkDescriptor*", "links"], ["uint32_t", "count"]],
+    "Faq": [["DMUI_ClientHandle", "client"], ["const char*", "id"], ["const DMUI_FaqEntry*", "entries"], ["uint32_t", "count"]],
     "BeginPanel": [["DMUI_ClientHandle", "client"], ["const DMUI_PanelDescriptor*", "panel"], ["uint32_t*", "visible"]],
     "BeginLayout": [["DMUI_ClientHandle", "client"], ["const DMUI_LayoutDescriptor*", "layout"], ["uint32_t*", "visible"]],
     "BeginTable": [["DMUI_ClientHandle", "client"], ["const DMUI_TableDescriptor*", "table"], ["DMUI_TableResult*", "result"], ["uint32_t*", "visible"]],

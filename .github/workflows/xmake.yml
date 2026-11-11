@@ -44,11 +44,17 @@ jobs:
           --baseline-manifest schema/ui-contract.manifest.json `
           --c-header "$generated/CUIAPI.h" `
           --checked-header "$generated/UIChecked.generated.h" `
-          --host-bindings "$generated/UIBindings.generated.h"
+          --host-bindings "$generated/UIBindings.generated.h" `
+          --layout-checks "$generated/CompileStructLayout.generated.cpp"
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        foreach ($name in 'CUIAPI.h', 'UIChecked.generated.h') {
+        $committed = @{
+          'CUIAPI.h' = 'include/DearModdingUI'
+          'UIChecked.generated.h' = 'include/DearModdingUI'
+          'CompileStructLayout.generated.cpp' = 'Tests'
+        }
+        foreach ($name in $committed.Keys) {
           $actual = [IO.File]::ReadAllText((Join-Path $generated $name)).Replace("`r`n", "`n")
-          $expected = [IO.File]::ReadAllText("include/DearModdingUI/$name").Replace("`r`n", "`n")
+          $expected = [IO.File]::ReadAllText("$($committed[$name])/$name").Replace("`r`n", "`n")
           if ($actual -cne $expected) { throw "Generated contract differs from schema: $name" }
         }
 
