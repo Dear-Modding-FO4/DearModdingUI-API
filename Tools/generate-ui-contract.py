@@ -104,18 +104,9 @@ def render_c_header(schema: dict) -> str:
         c_name = enum["cName"]
         lines.append(f"typedef uint32_t {c_name};")
         lines.append(f"#define {c_macro(c_name)}_NONE 0u")
-        for name, value, _ in enum["values"]:
+        for name, value in enum["values"]:
             lines.append(
                 f"#define {c_macro(c_name)}_{upper_snake(name)} {value}u"
-            )
-        for name, value in enum.get("aliases", []):
-            lines.append(
-                f"#define {c_macro(c_name)}_{upper_snake(name)} {value}u"
-            )
-        if enum.get("rejectedMask"):
-            lines.append(
-                f"#define {c_macro(c_name)}_REJECTED_CALLBACK_MASK "
-                f"{enum['rejectedMask']}u"
             )
         lines.append("")
 
@@ -166,7 +157,6 @@ def render_checked_header(schema: dict) -> str:
         "namespace dmui::ui",
         "{",
         "\tusing Vec2 = DMUI_Vec2;",
-        "\tusing Vec4 = DMUI_Vec4;",
         "\tusing Color32 = uint32_t;",
         "\tusing ID = uint32_t;",
         "",
@@ -183,10 +173,7 @@ def render_checked_header(schema: dict) -> str:
         )
         values = [
             (value_name, f"{c_macro(c_name)}_{upper_snake(value_name)}")
-            for value_name, _, _ in enum["values"]
-        ] + [
-            (value_name, f"{c_macro(c_name)}_{upper_snake(value_name)}")
-            for value_name, _ in enum.get("aliases", [])
+            for value_name, _ in enum["values"]
         ]
         for index, (value_name, value) in enumerate(values):
             comma = "," if index + 1 < len(values) else ""
@@ -220,12 +207,6 @@ def render_checked_header(schema: dict) -> str:
                     "",
                 ]
             )
-        if enum.get("rejectedMask"):
-            lines.append(
-                f"\tinline constexpr uint32_t k{name}RejectedCallbackMask{{ "
-                f"{c_macro(c_name)}_REJECTED_CALLBACK_MASK }};"
-            )
-            lines.append("")
     lines.extend(["\tnamespace checked", "\t{"])
     for _, name, field, _ in schema["operations"]:
         parameters = schema["signatures"][name][1:]
@@ -251,25 +232,6 @@ def render_checked_header(schema: dict) -> str:
     return "\n".join(lines)
 
 
-def native_type(enum_name: str) -> str:
-    return {
-        "WindowFlags": "ImGuiWindowFlags",
-        "Color": "ImGuiCol",
-        "StyleVar": "ImGuiStyleVar",
-        "DataType": "ImGuiDataType",
-        "ComboFlags": "ImGuiComboFlags",
-        "HoveredFlags": "ImGuiHoveredFlags",
-        "InputTextFlags": "ImGuiInputTextFlags",
-        "SelectableFlags": "ImGuiSelectableFlags",
-        "SliderFlags": "ImGuiSliderFlags",
-        "TableFlags": "ImGuiTableFlags",
-        "TableColumnFlags": "ImGuiTableColumnFlags",
-        "TableRowFlags": "ImGuiTableRowFlags",
-        "TableBgTarget": "ImGuiTableBgTarget",
-        "TreeNodeFlags": "ImGuiTreeNodeFlags",
-    }[enum_name]
-
-
 def render_host_bindings(schema: dict) -> str:
     lines = [
         "#pragma once",
@@ -278,89 +240,9 @@ def render_host_bindings(schema: dict) -> str:
         "",
         "#include <DearModdingUI/CUIAPI.h>",
         "",
-        "#include <imgui/imgui.h>",
-        "",
         "namespace DearModdingUI::UI::Bindings",
         "{",
     ]
-    for enum in schema["enums"]:
-        name = enum["name"]
-        c_name = enum["cName"]
-        if enum.get("hostTranslated") is False:
-            continue
-        native = native_type(name)
-        if enum["kind"] == "value":
-            lines.extend(
-                [
-                    f"\t[[nodiscard]] inline DMUI_Result Translate{name}(",
-                    f"\t\t{c_name} a_value,",
-                    f"\t\t{native}& a_native) noexcept",
-                    "\t{",
-                    "\t\tswitch (a_value)",
-                    "\t\t{",
-                ]
-            )
-            for value_name, _, native_name in enum["values"]:
-                if native_name is None:
-                    continue
-                lines.extend(
-                    [
-                        f"\t\tcase {c_macro(c_name)}_{upper_snake(value_name)}:",
-                        f"\t\t\ta_native = {native_name};",
-                        "\t\t\treturn DMUI_RESULT_OK;",
-                    ]
-                )
-            lines.extend(
-                [
-                    "\t\tdefault:",
-                    "\t\t\treturn DMUI_RESULT_INVALID_ARGUMENT;",
-                    "\t\t}",
-                    "\t}",
-                    "",
-                ]
-            )
-        else:
-            known = " | ".join(
-                f"{c_macro(c_name)}_{upper_snake(value_name)}"
-                for value_name, _, _ in enum["values"]
-            )
-            lines.extend(
-                [
-                    f"\t[[nodiscard]] inline DMUI_Result Translate{name}(",
-                    f"\t\t{c_name} a_value,",
-                    f"\t\t{native}& a_native) noexcept",
-                    "\t{",
-                    f"\t\tconstexpr uint32_t known{{ {known} }};",
-                    "\t\tif ((a_value & ~known) != 0)",
-                    "\t\t\treturn DMUI_RESULT_INVALID_ARGUMENT;",
-                ]
-            )
-            for group in enum.get("exclusive", []):
-                mask = " | ".join(
-                    f"{c_macro(c_name)}_{upper_snake(value_name)}"
-                    for value_name in group
-                )
-                lines.extend(
-                    [
-                        f"\t\tconstexpr uint32_t {group[0][0].lower() + group[0][1:]}Mask{{ {mask} }};",
-                        f"\t\tconst auto {group[0][0].lower() + group[0][1:]}Bits = "
-                        f"a_value & {group[0][0].lower() + group[0][1:]}Mask;",
-                        f"\t\tif ({group[0][0].lower() + group[0][1:]}Bits != 0 && "
-                        f"({group[0][0].lower() + group[0][1:]}Bits & "
-                        f"({group[0][0].lower() + group[0][1:]}Bits - 1u)) != 0)",
-                        "\t\t\treturn DMUI_RESULT_INVALID_ARGUMENT;",
-                    ]
-                )
-            lines.append("\t\ta_native = 0;")
-            for value_name, _, native_name in enum["values"]:
-                lines.extend(
-                    [
-                        f"\t\tif ((a_value & {c_macro(c_name)}_{upper_snake(value_name)}) != 0)",
-                        f"\t\t\ta_native |= {native_name};",
-                    ]
-                )
-            lines.extend(["\t\treturn DMUI_RESULT_OK;", "\t}", ""])
-
     for _, name, _, _ in schema["operations"]:
         parameters = ",\n\t\t".join(
             declaration(type_name, f"a_{argument_name}")
@@ -427,7 +309,7 @@ def build_host_manifest(api_text: str) -> dict:
         "structs": {
             name: [normalize(field) for field in body.split(";") if field.strip()]
             for name, body in re.findall(
-                r"typedef struct (DMUI_\w+)\s*\{(.*?)\}\s*\1;", text, re.S
+                r"typedef (?:struct|union) (DMUI_\w+)\s*\{(.*?)\}\s*\1;", text, re.S
             )
         },
     }
@@ -449,13 +331,8 @@ def build_manifest(schema: dict, api_text: str) -> dict:
                 "kind": enum["kind"],
                 "values": [
                     {"name": name, "value": value}
-                    for name, value, _ in enum["values"]
+                    for name, value in enum["values"]
                 ],
-                "aliases": [
-                    {"name": name, "value": value}
-                    for name, value in enum.get("aliases", [])
-                ],
-                "rejectedMask": enum.get("rejectedMask", 0),
             }
             for enum in schema["enums"]
         ],
@@ -490,6 +367,36 @@ def load_baseline_manifest(path: Path) -> dict:
 def abi_version(manifest: dict) -> tuple[int, int]:
     contract = manifest["contract"]
     return contract["abiMajor"], contract["abiMinor"]
+
+
+# Passed by value, so their layout can never grow.
+UNSIZED_STRUCTS = {
+    "DMUI_Vec2",
+    "DMUI_LayoutCell",
+    "DMUI_Placement",
+    "DMUI_NumericValue",
+    "DMUI_DrawCommand",
+    "DMUI_HostAPI",
+}
+
+
+def is_sized(fields: list) -> bool:
+    return bool(fields) and fields[0] == "uint32_t structSize"
+
+
+def validate_sized_structs(manifest: dict) -> None:
+    # A draw command is sized by the header it starts with.
+    unsized = sorted(
+        name
+        for name, fields in manifest["host"]["structs"].items()
+        if name not in UNSIZED_STRUCTS
+        and not is_sized(fields)
+        and fields[:1] != ["DMUI_DrawCommand command"]
+    )
+    if unsized:
+        raise GenerationError(
+            f"structs must start with uint32_t structSize: {', '.join(unsized)}"
+        )
 
 
 def is_prefix(older: list, newer: list) -> bool:
@@ -532,12 +439,8 @@ def validate_compatibility(current: dict, baseline: dict) -> None:
         candidate = current_enums.get(enum["name"])
         if (
             candidate is None
-            or any(
-                candidate[key] != enum[key]
-                for key in ("cName", "kind", "rejectedMask")
-            )
+            or any(candidate[key] != enum[key] for key in ("cName", "kind"))
             or not is_prefix(enum["values"], candidate["values"])
-            or not is_prefix(enum["aliases"], candidate["aliases"])
         ):
             raise GenerationError(
                 f"changing or removing enum {enum['name']} {breaking}"
@@ -552,8 +455,8 @@ def validate_compatibility(current: dict, baseline: dict) -> None:
     ]
     for name, fields in published["structs"].items():
         candidate = host["structs"].get(name, [])
-        # Only the host table grows within a major; every other struct is frozen.
-        grows = name == "DMUI_HostAPI"
+        # The host table and sized structs append within a major; the rest are frozen.
+        grows = name == "DMUI_HostAPI" or is_sized(fields)
         if not (is_prefix(fields, candidate) if grows else candidate == fields):
             changed.append(name)
     if changed:
@@ -592,6 +495,7 @@ def main() -> int:
             "schema ABI must match DMUI_ABI_MAJOR and DMUI_ABI_MINOR in API.h"
         )
     current = build_manifest(schema, api_text)
+    validate_sized_structs(current)
     baseline = load_baseline_manifest(arguments.baseline_manifest.resolve())
     # Refreshing an unchanged version is the deliberate development-slice escape hatch.
     if not arguments.update_baseline or abi_version(current) != abi_version(baseline):

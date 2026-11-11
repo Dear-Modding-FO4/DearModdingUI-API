@@ -4,13 +4,16 @@ This document details the low-level contracts, binary layout requirements, threa
 
 ## ABI Versioning
 
-The ABI version is `DMUI_ABI_MAJOR.DMUI_ABI_MINOR` and covers every public table and struct. Clients request their header version with `DMUI_ABI_VERSION`, then retry lower minors of the same major until `DMUI_GetAPI` returns a table. It packs the minor into the high 16 bits, so ABI 2.0 is the value `2` requested by released ABI 2 clients. The host returns its single current table when the major matches and the requested minor is at most its own. Otherwise it logs both versions and returns null. `DMUI_HostAPI::abiMajor` and `DMUI_HostReadyInfo::abiMajor` carry the major only.
+The ABI version is `DMUI_ABI_MAJOR.DMUI_ABI_MINOR` and covers every public table and struct. Clients request their header version with `DMUI_ABI_VERSION`, then retry lower minors of the same major until `DMUI_GetAPI` returns a table. It packs the minor into the high 16 bits, so a request for minor 0 is the major alone, as every earlier major asked. The host returns its single current table when the major matches and the requested minor is at most its own. Otherwise it logs both versions and returns null. `DMUI_HostAPI::abiMajor` and `DMUI_HostReadyInfo::abiMajor` carry the major only.
 
 A minor version only appends:
 - Slots at the end of `DMUI_HostAPI` or `DMUI_UIAPI`.
+- Fields at the end of a sized struct.
 - New structs, function and callback types, enum families, enum or flag values, constants, and result codes.
 
-Within a major, every existing slot, signature, struct layout, constant, and enum value is frozen. This includes client descriptors, options, out-parameters, and the info structs passed to callbacks. To extend a struct, add a new struct and a new entry point that takes it. Existing entry points keep their behavior for the inputs they already accept, and they never return values that a later minor introduced. The exception is `DMUI_Result`: treat any unknown non-OK code as a failure. A minor may deprecate an entry point. A deprecated entry point keeps working, delegating to the current implementation, until the next major removes it.
+Every struct passed by pointer, in either direction, starts with `uint32_t structSize`, set to its `sizeof` by whoever fills it. The reader touches only the bytes inside that size, so an older host ignores a field it does not know, and a host zeroes result bytes past the size it knows. An array of sized structs is walked by its first element's `structSize`. `DMUI_Vec2`, `DMUI_LayoutCell`, `DMUI_Placement`, and `DMUI_NumericValue` are passed by value and never change. A draw command is sized by the `DMUI_DrawCommand` header it starts with.
+
+Within a major, every existing slot, signature, field offset, constant, and enum value is frozen. Existing entry points keep their behavior for the inputs they already accept, and they never report a value that a later minor introduced unless the client asks for it through a new flag or field. The exception is `DMUI_Result`: treat any unknown non-OK code as a failure. An unknown value of a look option (presentation, align, tone, style) draws as the default; an unknown kind or flag bit returns `DMUI_RESULT_INVALID_ARGUMENT`. A client built for a newer minor than the host has is not supported beyond that: the host names the plugin and asks the player to update. A minor may deprecate an entry point. A deprecated entry point keeps working, delegating to the current implementation, until the next major removes it.
 
 A major version is the only point where removals and changes happen. It batches pending deprecations, resets the minor to 0, and requires clients to rebuild. Before DearModdingUI 1.0, a host serves exactly one major.
 
@@ -26,18 +29,18 @@ The version word is the only negotiation; there are no service bits or minimum-v
 
 `schema/ui-contract.json` defines the C UI table and enums, and `API.h` defines the host table, structs, function types, and constants. `schema/ui-contract.manifest.json` records both for the last published version. Generation compares them against that baseline:
 - At an unchanged version, any difference is rejected.
-- At a higher minor, the baseline UI operations and `DMUI_HostAPI` slots must be an unchanged prefix. Other baseline structs, types, constants, and enum values must be unchanged.
+- At a higher minor, the baseline UI operations, `DMUI_HostAPI` slots, and each sized struct's fields must be an unchanged prefix. By-value structs, types, constants, and enum values must be unchanged.
 - At a higher major, any change is accepted.
 - A lower version is rejected.
 
-`--update-baseline` validates any version change before writing. Refreshing an unchanged version skips validation, and is reserved for unpublished development slices. `Tests/CompileHostAPILayout.cpp` additionally pins compiler-computed `DMUI_HostAPI` offsets. The generated files are:
+`--update-baseline` validates any version change before writing. Refreshing an unchanged version skips validation, and is reserved for unpublished development slices. Generation also rejects a struct in `API.h` that does not start with `structSize`, apart from the by-value types. `Tests/CompileHostAPILayout.cpp` additionally pins compiler-computed table and struct offsets. The generated files are:
 - `CUIAPI.h`: The C function table structure.
 - `UIChecked.generated.h`: Explicit result-returning C++ wrappers.
-- `UIBindings.generated.h`: Host declarations and symbolic translations.
+- `UIBindings.generated.h`: Host declarations.
 
 `UI.h` is the handwritten boolean/void C++ facade (`dmui::ui`). The schema's `operationMinors` maps each nonzero minor to its first UI operation ID; generated member metadata gates table access.
 
-The host translates every stable enum and flag symbolically. Values do not necessarily match native Dear ImGui enum numeric values. Unknown flag bits return `DMUI_RESULT_INVALID_ARGUMENT`.
+No enum or struct mirrors a Dear ImGui type.
 
 ### Drawing Failures
 

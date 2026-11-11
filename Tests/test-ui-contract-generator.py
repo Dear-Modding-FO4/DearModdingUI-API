@@ -48,8 +48,12 @@ class ABIContractTests(unittest.TestCase):
             "append_operation": self.changed(append_operation),
             "add_struct": self.changed_header(
                 "typedef struct DMUI_HostAPI\n",
-                "typedef struct DMUI_Probe\n{\n\tuint32_t value;\n} DMUI_Probe;\n\n"
+                "typedef struct DMUI_Probe\n{\n\tuint32_t structSize;\n} DMUI_Probe;\n\n"
                 "typedef struct DMUI_HostAPI\n",
+            ),
+            "grow_sized_struct": self.changed_header(
+                "\tDMUI_ClientOrigin origin;\n} DMUI_ClientDescriptor;",
+                "\tDMUI_ClientOrigin origin;\n\tuint32_t probe;\n} DMUI_ClientDescriptor;",
             ),
         }
         for name, manifest in additions.items():
@@ -72,14 +76,19 @@ class ABIContractTests(unittest.TestCase):
         breaking = {
             "reorder_operations": self.changed(reorder_operations),
             "change_slot_minor": self.changed(
-                lambda schema: schema["operationMinors"].update({"1": 97})
+                lambda schema: schema["operationMinors"].update({"1": 40})
             ),
         }
         for name, old, new in (
             (
-                "grow_struct",
-                "\tconst char* bridgeSourceLabel;\n",
-                "\tconst char* bridgeSourceLabel;\n\tuint32_t probe;\n",
+                "grow_unsized_struct",
+                "\tfloat y;\n} DMUI_Vec2;",
+                "\tfloat y;\n\tfloat z;\n} DMUI_Vec2;",
+            ),
+            (
+                "reorder_sized_struct",
+                "\tuint32_t structSize;\n\tuint32_t abiMajor;\n",
+                "\tuint32_t abiMajor;\n\tuint32_t structSize;\n",
             ),
             (
                 "change_define",
@@ -95,6 +104,16 @@ class ABIContractTests(unittest.TestCase):
                 with self.assertRaisesRegex(generator.GenerationError, "DMUI_ABI_MAJOR"):
                     generator.validate_compatibility(manifest, self.baseline)
                 generator.validate_compatibility(self.bump(manifest, major=1), self.baseline)
+
+    def test_structs_passed_by_pointer_are_sized(self):
+        generator.validate_sized_structs(self.changed())
+        unsized = self.changed_header(
+            "typedef struct DMUI_HostAPI\n",
+            "typedef struct DMUI_Probe\n{\n\tuint32_t value;\n} DMUI_Probe;\n\n"
+            "typedef struct DMUI_HostAPI\n",
+        )
+        with self.assertRaisesRegex(generator.GenerationError, "DMUI_Probe"):
+            generator.validate_sized_structs(unsized)
 
 
 if __name__ == "__main__":

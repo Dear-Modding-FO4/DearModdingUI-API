@@ -1,8 +1,8 @@
 {
   "contract": {
     "name": "DearModdingUI stable UI",
-    "abiMajor": 2,
-    "abiMinor": 2,
+    "abiMajor": 3,
+    "abiMinor": 0,
     "namespace": "dmui::ui",
     "packedColor": "RRGGBBAA"
   },
@@ -24,1330 +24,68 @@
           "name": "Background",
           "value": 3
         }
-      ],
-      "aliases": [],
-      "rejectedMask": 0
+      ]
     },
     {
-      "name": "WindowFlags",
-      "cName": "DMUI_UIWindowFlags",
-      "kind": "flags",
-      "values": [
-        {
-          "name": "NoTitleBar",
-          "value": 1
-        },
-        {
-          "name": "NoResize",
-          "value": 2
-        },
-        {
-          "name": "NoMove",
-          "value": 4
-        },
-        {
-          "name": "NoScrollbar",
-          "value": 8
-        },
-        {
-          "name": "NoScrollWithMouse",
-          "value": 16
-        },
-        {
-          "name": "AlwaysAutoResize",
-          "value": 32
-        },
-        {
-          "name": "NoSavedSettings",
-          "value": 64
-        },
-        {
-          "name": "HorizontalScrollbar",
-          "value": 128
-        }
-      ],
-      "aliases": [],
-      "rejectedMask": 0
-    },
-    {
-      "name": "Color",
-      "cName": "DMUI_UIColor",
+      "name": "ScopeKind",
+      "cName": "DMUI_UIScopeKind",
       "kind": "value",
       "values": [
         {
-          "name": "Text",
-          "value": 1000
-        },
-        {
-          "name": "TextDisabled",
-          "value": 1001
-        },
-        {
-          "name": "WindowBg",
-          "value": 1002
-        },
-        {
-          "name": "ChildBg",
-          "value": 1003
-        },
-        {
-          "name": "PopupBg",
-          "value": 1004
-        },
-        {
-          "name": "Border",
-          "value": 1005
-        },
-        {
-          "name": "BorderShadow",
-          "value": 1006
-        },
-        {
-          "name": "FrameBg",
-          "value": 1007
-        },
-        {
-          "name": "FrameBgHovered",
-          "value": 1008
-        },
-        {
-          "name": "FrameBgActive",
-          "value": 1009
-        },
-        {
-          "name": "TitleBg",
-          "value": 1010
-        },
-        {
-          "name": "TitleBgActive",
-          "value": 1011
-        },
-        {
-          "name": "TitleBgCollapsed",
-          "value": 1012
-        },
-        {
-          "name": "MenuBarBg",
-          "value": 1013
-        },
-        {
-          "name": "ScrollbarBg",
-          "value": 1014
-        },
-        {
-          "name": "ScrollbarGrab",
-          "value": 1015
-        },
-        {
-          "name": "ScrollbarGrabHovered",
-          "value": 1016
-        },
-        {
-          "name": "ScrollbarGrabActive",
-          "value": 1017
-        },
-        {
-          "name": "CheckMark",
-          "value": 1018
-        },
-        {
-          "name": "CheckboxSelectedBg",
-          "value": 1019
-        },
-        {
-          "name": "SliderGrab",
-          "value": 1020
-        },
-        {
-          "name": "SliderGrabActive",
-          "value": 1021
-        },
-        {
-          "name": "Button",
-          "value": 1022
-        },
-        {
-          "name": "ButtonHovered",
-          "value": 1023
-        },
-        {
-          "name": "ButtonActive",
-          "value": 1024
-        },
-        {
-          "name": "Header",
-          "value": 1025
-        },
-        {
-          "name": "HeaderHovered",
-          "value": 1026
-        },
-        {
-          "name": "HeaderActive",
-          "value": 1027
-        },
-        {
-          "name": "Separator",
-          "value": 1028
-        },
-        {
-          "name": "SeparatorHovered",
-          "value": 1029
-        },
-        {
-          "name": "SeparatorActive",
-          "value": 1030
-        },
-        {
-          "name": "ResizeGrip",
-          "value": 1031
-        },
-        {
-          "name": "ResizeGripHovered",
-          "value": 1032
-        },
-        {
-          "name": "ResizeGripActive",
-          "value": 1033
-        },
-        {
-          "name": "InputTextCursor",
-          "value": 1034
-        },
-        {
-          "name": "TabHovered",
-          "value": 1035
-        },
-        {
-          "name": "Tab",
-          "value": 1036
-        },
-        {
-          "name": "TabSelected",
-          "value": 1037
-        },
-        {
-          "name": "TabSelectedOverline",
-          "value": 1038
-        },
-        {
-          "name": "TabDimmed",
-          "value": 1039
-        },
-        {
-          "name": "TabDimmedSelected",
-          "value": 1040
-        },
-        {
-          "name": "TabDimmedSelectedOverline",
-          "value": 1041
-        },
-        {
-          "name": "DockingPreview",
-          "value": 1042
-        },
-        {
-          "name": "DockingEmptyBg",
-          "value": 1043
-        },
-        {
-          "name": "PlotLines",
-          "value": 1044
-        },
-        {
-          "name": "PlotLinesHovered",
-          "value": 1045
-        },
-        {
-          "name": "PlotHistogram",
-          "value": 1046
-        },
-        {
-          "name": "PlotHistogramHovered",
-          "value": 1047
-        },
-        {
-          "name": "TableHeaderBg",
-          "value": 1048
-        },
-        {
-          "name": "TableBorderStrong",
-          "value": 1049
-        },
-        {
-          "name": "TableBorderLight",
-          "value": 1050
-        },
-        {
-          "name": "TableRowBg",
-          "value": 1051
-        },
-        {
-          "name": "TableRowBgAlt",
-          "value": 1052
-        },
-        {
-          "name": "TextLink",
-          "value": 1053
-        },
-        {
-          "name": "TextSelectedBg",
-          "value": 1054
-        },
-        {
-          "name": "TreeLines",
-          "value": 1055
-        },
-        {
-          "name": "DragDropTarget",
-          "value": 1056
-        },
-        {
-          "name": "DragDropTargetBg",
-          "value": 1057
-        },
-        {
-          "name": "UnsavedMarker",
-          "value": 1058
-        },
-        {
-          "name": "NavCursor",
-          "value": 1059
-        },
-        {
-          "name": "NavWindowingHighlight",
-          "value": 1060
-        },
-        {
-          "name": "NavWindowingDimBg",
-          "value": 1061
-        },
-        {
-          "name": "ModalWindowDimBg",
-          "value": 1062
-        }
-      ],
-      "aliases": [],
-      "rejectedMask": 0
-    },
-    {
-      "name": "DataType",
-      "cName": "DMUI_UIDataType",
-      "kind": "value",
-      "values": [
-        {
-          "name": "S8",
-          "value": 101
-        },
-        {
-          "name": "U8",
-          "value": 102
-        },
-        {
-          "name": "S16",
-          "value": 103
-        },
-        {
-          "name": "U16",
-          "value": 104
-        },
-        {
-          "name": "S32",
-          "value": 105
-        },
-        {
-          "name": "U32",
-          "value": 106
-        },
-        {
-          "name": "S64",
-          "value": 107
-        },
-        {
-          "name": "U64",
-          "value": 108
-        },
-        {
-          "name": "Float",
-          "value": 109
-        },
-        {
-          "name": "Double",
-          "value": 110
-        }
-      ],
-      "aliases": [],
-      "rejectedMask": 0
-    },
-    {
-      "name": "ComboFlags",
-      "cName": "DMUI_UIComboFlags",
-      "kind": "flags",
-      "values": [
-        {
-          "name": "PopupAlignLeft",
+          "name": "Section",
           "value": 1
         },
         {
-          "name": "HeightSmall",
+          "name": "Panel",
           "value": 2
         },
         {
-          "name": "HeightRegular",
-          "value": 4
-        },
-        {
-          "name": "HeightLarge",
-          "value": 8
-        },
-        {
-          "name": "HeightLargest",
-          "value": 16
-        },
-        {
-          "name": "NoArrowButton",
-          "value": 32
-        },
-        {
-          "name": "NoPreview",
-          "value": 64
-        },
-        {
-          "name": "WidthFitPreview",
-          "value": 128
-        }
-      ],
-      "aliases": [],
-      "rejectedMask": 0
-    },
-    {
-      "name": "HoveredFlags",
-      "cName": "DMUI_UIHoveredFlags",
-      "kind": "flags",
-      "values": [
-        {
-          "name": "ChildWindows",
-          "value": 1
-        },
-        {
-          "name": "RootWindow",
-          "value": 2
-        },
-        {
-          "name": "AnyWindow",
-          "value": 4
-        },
-        {
-          "name": "NoPopupHierarchy",
-          "value": 8
-        },
-        {
-          "name": "DockHierarchy",
-          "value": 16
-        },
-        {
-          "name": "AllowWhenBlockedByPopup",
-          "value": 32
-        },
-        {
-          "name": "AllowWhenBlockedByActiveItem",
-          "value": 64
-        },
-        {
-          "name": "AllowWhenOverlappedByItem",
-          "value": 128
-        },
-        {
-          "name": "AllowWhenOverlappedByWindow",
-          "value": 256
-        },
-        {
-          "name": "AllowWhenDisabled",
-          "value": 512
-        },
-        {
-          "name": "NoNavOverride",
-          "value": 1024
-        },
-        {
-          "name": "ForTooltip",
-          "value": 2048
-        },
-        {
-          "name": "Stationary",
-          "value": 4096
-        },
-        {
-          "name": "DelayNone",
-          "value": 8192
-        },
-        {
-          "name": "DelayShort",
-          "value": 16384
-        },
-        {
-          "name": "DelayNormal",
-          "value": 32768
-        },
-        {
-          "name": "NoSharedDelay",
-          "value": 65536
-        }
-      ],
-      "aliases": [],
-      "rejectedMask": 0
-    },
-    {
-      "name": "InputTextFlags",
-      "cName": "DMUI_UIInputTextFlags",
-      "kind": "flags",
-      "values": [
-        {
-          "name": "CharsDecimal",
-          "value": 1
-        },
-        {
-          "name": "CharsHexadecimal",
-          "value": 2
-        },
-        {
-          "name": "CharsScientific",
-          "value": 4
-        },
-        {
-          "name": "CharsUppercase",
-          "value": 8
-        },
-        {
-          "name": "CharsNoBlank",
-          "value": 16
-        },
-        {
-          "name": "AllowTabInput",
-          "value": 32
-        },
-        {
-          "name": "EnterReturnsTrue",
-          "value": 64
-        },
-        {
-          "name": "EscapeClearsAll",
-          "value": 128
-        },
-        {
-          "name": "CtrlEnterForNewLine",
-          "value": 256
-        },
-        {
-          "name": "ReadOnly",
-          "value": 512
-        },
-        {
-          "name": "Password",
-          "value": 1024
-        },
-        {
-          "name": "AlwaysOverwrite",
-          "value": 2048
-        },
-        {
-          "name": "AutoSelectAll",
-          "value": 4096
-        },
-        {
-          "name": "ParseEmptyRefVal",
-          "value": 8192
-        },
-        {
-          "name": "DisplayEmptyRefVal",
-          "value": 16384
-        },
-        {
-          "name": "NoHorizontalScroll",
-          "value": 32768
-        },
-        {
-          "name": "NoUndoRedo",
-          "value": 65536
-        },
-        {
-          "name": "ElideLeft",
-          "value": 131072
-        },
-        {
-          "name": "WordWrap",
-          "value": 262144
-        }
-      ],
-      "aliases": [],
-      "rejectedMask": 4227858432
-    },
-    {
-      "name": "SelectableFlags",
-      "cName": "DMUI_UISelectableFlags",
-      "kind": "flags",
-      "values": [
-        {
-          "name": "NoAutoClosePopups",
-          "value": 1
-        },
-        {
-          "name": "SpanAllColumns",
-          "value": 2
-        },
-        {
-          "name": "AllowDoubleClick",
-          "value": 4
-        },
-        {
-          "name": "Disabled",
-          "value": 8
-        },
-        {
-          "name": "AllowOverlap",
-          "value": 16
-        },
-        {
-          "name": "Highlight",
-          "value": 32
-        },
-        {
-          "name": "SelectOnNav",
-          "value": 64
-        }
-      ],
-      "aliases": [],
-      "rejectedMask": 0
-    },
-    {
-      "name": "SliderFlags",
-      "cName": "DMUI_UISliderFlags",
-      "kind": "flags",
-      "values": [
-        {
-          "name": "Logarithmic",
-          "value": 1
-        },
-        {
-          "name": "NoRoundToFormat",
-          "value": 2
-        },
-        {
-          "name": "NoInput",
-          "value": 4
-        },
-        {
-          "name": "WrapAround",
-          "value": 8
-        },
-        {
-          "name": "ClampOnInput",
-          "value": 16
-        },
-        {
-          "name": "ClampZeroRange",
-          "value": 32
-        },
-        {
-          "name": "NoSpeedTweaks",
-          "value": 64
-        },
-        {
-          "name": "ColorMarkers",
-          "value": 128
-        }
-      ],
-      "aliases": [
-        {
-          "name": "AlwaysClamp",
-          "value": 48
-        }
-      ],
-      "rejectedMask": 0
-    },
-    {
-      "name": "TableFlags",
-      "cName": "DMUI_UITableFlags",
-      "kind": "flags",
-      "values": [
-        {
-          "name": "Resizable",
-          "value": 1
-        },
-        {
-          "name": "Reorderable",
-          "value": 2
-        },
-        {
-          "name": "Hideable",
-          "value": 4
-        },
-        {
-          "name": "Sortable",
-          "value": 8
-        },
-        {
-          "name": "NoSavedSettings",
-          "value": 16
-        },
-        {
-          "name": "ContextMenuInBody",
-          "value": 32
-        },
-        {
-          "name": "RowBg",
-          "value": 64
-        },
-        {
-          "name": "BordersInnerH",
-          "value": 128
-        },
-        {
-          "name": "BordersOuterH",
-          "value": 256
-        },
-        {
-          "name": "BordersInnerV",
-          "value": 512
-        },
-        {
-          "name": "BordersOuterV",
-          "value": 1024
-        },
-        {
-          "name": "NoBordersInBody",
-          "value": 2048
-        },
-        {
-          "name": "NoBordersInBodyUntilResize",
-          "value": 4096
-        },
-        {
-          "name": "SizingFixedFit",
-          "value": 8192
-        },
-        {
-          "name": "SizingFixedSame",
-          "value": 16384
-        },
-        {
-          "name": "SizingStretchProp",
-          "value": 32768
-        },
-        {
-          "name": "SizingStretchSame",
-          "value": 65536
-        },
-        {
-          "name": "NoHostExtendX",
-          "value": 131072
-        },
-        {
-          "name": "NoHostExtendY",
-          "value": 262144
-        },
-        {
-          "name": "NoKeepColumnsVisible",
-          "value": 524288
-        },
-        {
-          "name": "PreciseWidths",
-          "value": 1048576
-        },
-        {
-          "name": "NoClip",
-          "value": 2097152
-        },
-        {
-          "name": "PadOuterX",
-          "value": 4194304
-        },
-        {
-          "name": "NoPadOuterX",
-          "value": 8388608
-        },
-        {
-          "name": "NoPadInnerX",
-          "value": 16777216
-        },
-        {
-          "name": "ScrollX",
-          "value": 33554432
-        },
-        {
-          "name": "ScrollY",
-          "value": 67108864
-        },
-        {
-          "name": "SortMulti",
-          "value": 134217728
-        },
-        {
-          "name": "SortTristate",
-          "value": 268435456
-        },
-        {
-          "name": "HighlightHoveredColumn",
-          "value": 536870912
-        }
-      ],
-      "aliases": [
-        {
-          "name": "BordersH",
-          "value": 384
-        },
-        {
-          "name": "BordersV",
-          "value": 1536
-        },
-        {
-          "name": "BordersInner",
-          "value": 640
-        },
-        {
-          "name": "BordersOuter",
-          "value": 1280
-        },
-        {
-          "name": "Borders",
-          "value": 1920
-        }
-      ],
-      "rejectedMask": 0
-    },
-    {
-      "name": "TableColumnFlags",
-      "cName": "DMUI_UITableColumnFlags",
-      "kind": "flags",
-      "values": [
-        {
-          "name": "Disabled",
-          "value": 1
-        },
-        {
-          "name": "DefaultHide",
-          "value": 2
-        },
-        {
-          "name": "DefaultSort",
-          "value": 4
-        },
-        {
-          "name": "WidthStretch",
-          "value": 8
-        },
-        {
-          "name": "WidthFixed",
-          "value": 16
-        },
-        {
-          "name": "NoResize",
-          "value": 32
-        },
-        {
-          "name": "NoReorder",
-          "value": 64
-        },
-        {
-          "name": "NoHide",
-          "value": 128
-        },
-        {
-          "name": "NoClip",
-          "value": 256
-        },
-        {
-          "name": "NoSort",
-          "value": 512
-        },
-        {
-          "name": "NoSortAscending",
-          "value": 1024
-        },
-        {
-          "name": "NoSortDescending",
-          "value": 2048
-        },
-        {
-          "name": "NoHeaderLabel",
-          "value": 4096
-        },
-        {
-          "name": "NoHeaderWidth",
-          "value": 8192
-        },
-        {
-          "name": "PreferSortAscending",
-          "value": 16384
-        },
-        {
-          "name": "PreferSortDescending",
-          "value": 32768
-        },
-        {
-          "name": "IndentEnable",
-          "value": 65536
-        },
-        {
-          "name": "IndentDisable",
-          "value": 131072
-        },
-        {
-          "name": "AngledHeader",
-          "value": 262144
-        }
-      ],
-      "aliases": [],
-      "rejectedMask": 0
-    },
-    {
-      "name": "TableRowFlags",
-      "cName": "DMUI_UITableRowFlags",
-      "kind": "flags",
-      "values": [
-        {
-          "name": "Headers",
-          "value": 1
-        }
-      ],
-      "aliases": [],
-      "rejectedMask": 0
-    },
-    {
-      "name": "TableBgTarget",
-      "cName": "DMUI_UITableBgTarget",
-      "kind": "value",
-      "values": [
-        {
-          "name": "RowBg0",
-          "value": 1
-        },
-        {
-          "name": "RowBg1",
-          "value": 2
-        },
-        {
-          "name": "Cell",
+          "name": "Layout",
           "value": 3
-        }
-      ],
-      "aliases": [],
-      "rejectedMask": 0
-    },
-    {
-      "name": "TreeNodeFlags",
-      "cName": "DMUI_UITreeNodeFlags",
-      "kind": "flags",
-      "values": [
-        {
-          "name": "Selected",
-          "value": 1
         },
         {
-          "name": "Framed",
-          "value": 2
-        },
-        {
-          "name": "AllowOverlap",
+          "name": "Table",
           "value": 4
         },
         {
-          "name": "NoTreePushOnOpen",
+          "name": "Disabled",
+          "value": 5
+        },
+        {
+          "name": "Font",
+          "value": 6
+        },
+        {
+          "name": "ID",
+          "value": 7
+        },
+        {
+          "name": "Popup",
           "value": 8
         },
         {
-          "name": "NoAutoOpenOnLog",
-          "value": 16
-        },
-        {
-          "name": "DefaultOpen",
-          "value": 32
-        },
-        {
-          "name": "OpenOnDoubleClick",
-          "value": 64
-        },
-        {
-          "name": "OpenOnArrow",
-          "value": 128
-        },
-        {
-          "name": "Leaf",
-          "value": 256
-        },
-        {
-          "name": "Bullet",
-          "value": 512
-        },
-        {
-          "name": "FramePadding",
-          "value": 1024
-        },
-        {
-          "name": "SpanAvailWidth",
-          "value": 2048
-        },
-        {
-          "name": "SpanFullWidth",
-          "value": 4096
-        },
-        {
-          "name": "SpanLabelWidth",
-          "value": 8192
-        },
-        {
-          "name": "SpanAllColumns",
-          "value": 16384
-        },
-        {
-          "name": "LabelSpanAllColumns",
-          "value": 32768
-        },
-        {
-          "name": "NavLeftJumpsToParent",
-          "value": 65536
-        },
-        {
-          "name": "DrawLinesNone",
-          "value": 131072
-        },
-        {
-          "name": "DrawLinesFull",
-          "value": 262144
-        },
-        {
-          "name": "DrawLinesToNodes",
-          "value": 524288
+          "name": "Tooltip",
+          "value": 9
         }
-      ],
-      "aliases": [
-        {
-          "name": "CollapsingHeader",
-          "value": 26
-        }
-      ],
-      "rejectedMask": 0
+      ]
     },
     {
-      "name": "StyleVar",
-      "cName": "DMUI_UIStyleVar",
-      "kind": "value",
-      "values": [
-        {
-          "name": "Alpha",
-          "value": 2000
-        },
-        {
-          "name": "DisabledAlpha",
-          "value": 2001
-        },
-        {
-          "name": "WindowPadding",
-          "value": 2002
-        },
-        {
-          "name": "WindowRounding",
-          "value": 2003
-        },
-        {
-          "name": "WindowBorderSize",
-          "value": 2004
-        },
-        {
-          "name": "WindowMinSize",
-          "value": 2005
-        },
-        {
-          "name": "WindowTitleAlign",
-          "value": 2006
-        },
-        {
-          "name": "ChildRounding",
-          "value": 2007
-        },
-        {
-          "name": "ChildBorderSize",
-          "value": 2008
-        },
-        {
-          "name": "PopupRounding",
-          "value": 2009
-        },
-        {
-          "name": "PopupBorderSize",
-          "value": 2010
-        },
-        {
-          "name": "FramePadding",
-          "value": 2011
-        },
-        {
-          "name": "FrameRounding",
-          "value": 2012
-        },
-        {
-          "name": "FrameBorderSize",
-          "value": 2013
-        },
-        {
-          "name": "ItemSpacing",
-          "value": 2014
-        },
-        {
-          "name": "ItemInnerSpacing",
-          "value": 2015
-        },
-        {
-          "name": "IndentSpacing",
-          "value": 2016
-        },
-        {
-          "name": "CellPadding",
-          "value": 2017
-        },
-        {
-          "name": "ScrollbarSize",
-          "value": 2018
-        },
-        {
-          "name": "ScrollbarRounding",
-          "value": 2019
-        },
-        {
-          "name": "ScrollbarPadding",
-          "value": 2020
-        },
-        {
-          "name": "GrabMinSize",
-          "value": 2021
-        },
-        {
-          "name": "GrabRounding",
-          "value": 2022
-        },
-        {
-          "name": "ImageRounding",
-          "value": 2023
-        },
-        {
-          "name": "ImageBorderSize",
-          "value": 2024
-        },
-        {
-          "name": "TabRounding",
-          "value": 2025
-        },
-        {
-          "name": "TabBorderSize",
-          "value": 2026
-        },
-        {
-          "name": "TabMinWidthBase",
-          "value": 2027
-        },
-        {
-          "name": "TabMinWidthShrink",
-          "value": 2028
-        },
-        {
-          "name": "TabBarBorderSize",
-          "value": 2029
-        },
-        {
-          "name": "TabBarOverlineSize",
-          "value": 2030
-        },
-        {
-          "name": "TableAngledHeadersAngle",
-          "value": 2031
-        },
-        {
-          "name": "TableAngledHeadersTextAlign",
-          "value": 2032
-        },
-        {
-          "name": "TreeLinesSize",
-          "value": 2033
-        },
-        {
-          "name": "TreeLinesRounding",
-          "value": 2034
-        },
-        {
-          "name": "MenuItemRounding",
-          "value": 2035
-        },
-        {
-          "name": "SelectableRounding",
-          "value": 2036
-        },
-        {
-          "name": "DragDropTargetRounding",
-          "value": 2037
-        },
-        {
-          "name": "ButtonTextAlign",
-          "value": 2038
-        },
-        {
-          "name": "SelectableTextAlign",
-          "value": 2039
-        },
-        {
-          "name": "SeparatorSize",
-          "value": 2040
-        },
-        {
-          "name": "SeparatorTextBorderSize",
-          "value": 2041
-        },
-        {
-          "name": "SeparatorTextAlign",
-          "value": 2042
-        },
-        {
-          "name": "SeparatorTextPadding",
-          "value": 2043
-        },
-        {
-          "name": "DockingSeparatorSize",
-          "value": 2044
-        },
-        {
-          "name": "SectionGap",
-          "value": 2045
-        },
-        {
-          "name": "PanelPadding",
-          "value": 2046
-        }
-      ],
-      "aliases": [],
-      "rejectedMask": 0
-    },
-    {
-      "name": "PanelFlags",
-      "cName": "DMUI_UIPanelFlags",
+      "name": "ShortcutFlags",
+      "cName": "DMUI_UIShortcutFlags",
       "kind": "flags",
       "values": [
         {
-          "name": "NoBackground",
+          "name": "Repeat",
           "value": 1
-        },
-        {
-          "name": "Scrollable",
-          "value": 2
         }
-      ],
-      "aliases": [],
-      "rejectedMask": 0
-    },
-    {
-      "name": "TextEditFlags",
-      "cName": "DMUI_UITextEditFlags",
-      "kind": "flags",
-      "values": [
-        {
-          "name": "HistoryKeys",
-          "value": 1
-        },
-        {
-          "name": "CompletionKey",
-          "value": 2
-        },
-        {
-          "name": "CaptureCancel",
-          "value": 4
-        },
-        {
-          "name": "KeepFocusOnSubmit",
-          "value": 8
-        },
-        {
-          "name": "RequestFocus",
-          "value": 16
-        },
-        {
-          "name": "Reload",
-          "value": 32
-        }
-      ],
-      "aliases": [],
-      "rejectedMask": 0
-    },
-    {
-      "name": "TextEditEvents",
-      "cName": "DMUI_UITextEditEvents",
-      "kind": "flags",
-      "values": [
-        {
-          "name": "Edited",
-          "value": 1
-        },
-        {
-          "name": "Submitted",
-          "value": 2
-        },
-        {
-          "name": "HistoryPrevious",
-          "value": 4
-        },
-        {
-          "name": "HistoryNext",
-          "value": 8
-        },
-        {
-          "name": "Completion",
-          "value": 16
-        },
-        {
-          "name": "Canceled",
-          "value": 32
-        }
-      ],
-      "aliases": [],
-      "rejectedMask": 0
-    },
-    {
-      "name": "SortDirection",
-      "cName": "DMUI_UISortDirection",
-      "kind": "value",
-      "values": [
-        {
-          "name": "Ascending",
-          "value": 1
-        },
-        {
-          "name": "Descending",
-          "value": 2
-        }
-      ],
-      "aliases": [],
-      "rejectedMask": 0
+      ]
     }
   ],
   "operations": [
     {
       "id": 1,
-      "name": "GetStyleMetrics",
-      "field": "getStyleMetrics",
-      "kind": "style_metrics",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_StyleMetrics*",
-          "metrics"
-        ]
-      ]
-    },
-    {
-      "id": 2,
-      "name": "BeginCombo",
-      "field": "beginCombo",
+      "name": "BeginField",
+      "field": "beginField",
       "kind": "bool",
       "sinceMinor": 0,
       "signature": [
@@ -1356,16 +94,8 @@
           "client"
         ],
         [
-          "const char*",
-          "label"
-        ],
-        [
-          "const char*",
-          "previewValue"
-        ],
-        [
-          "DMUI_UIComboFlags",
-          "flags"
+          "const DMUI_FieldDescriptor*",
+          "field"
         ],
         [
           "uint32_t*",
@@ -1374,22 +104,9 @@
       ]
     },
     {
-      "id": 3,
-      "name": "EndCombo",
-      "field": "endCombo",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ]
-      ]
-    },
-    {
-      "id": 4,
-      "name": "BeginDisabled",
-      "field": "beginDisabled",
+      "id": 2,
+      "name": "SetFieldFeedback",
+      "field": "setFieldFeedback",
       "kind": "void",
       "sinceMinor": 0,
       "signature": [
@@ -1398,29 +115,33 @@
           "client"
         ],
         [
-          "uint32_t",
-          "disabled"
+          "const DMUI_FieldFeedback*",
+          "feedback"
         ]
       ]
     },
     {
-      "id": 5,
-      "name": "EndDisabled",
-      "field": "endDisabled",
-      "kind": "void",
+      "id": 3,
+      "name": "EndField",
+      "field": "endField",
+      "kind": "bool",
       "sinceMinor": 0,
       "signature": [
         [
           "DMUI_ClientHandle",
           "client"
+        ],
+        [
+          "uint32_t*",
+          "resetPressed"
         ]
       ]
     },
     {
-      "id": 6,
-      "name": "BeginTable",
-      "field": "beginTable",
-      "kind": "bool",
+      "id": 4,
+      "name": "Field",
+      "field": "field",
+      "kind": "custom",
       "sinceMinor": 0,
       "signature": [
         [
@@ -1432,44 +153,27 @@
           "id"
         ],
         [
-          "int32_t",
-          "columns"
+          "void*",
+          "value"
         ],
         [
-          "DMUI_UITableFlags",
-          "flags"
+          "uint32_t",
+          "valueSize"
         ],
         [
-          "DMUI_Vec2",
-          "outerSize"
+          "const DMUI_FieldOptions*",
+          "options"
         ],
         [
-          "float",
-          "innerWidth"
-        ],
-        [
-          "uint32_t*",
-          "visible"
+          "DMUI_FieldResult*",
+          "result"
         ]
       ]
     },
     {
-      "id": 7,
-      "name": "EndTable",
-      "field": "endTable",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ]
-      ]
-    },
-    {
-      "id": 8,
-      "name": "BeginTooltip",
-      "field": "beginTooltip",
+      "id": 5,
+      "name": "BeginSection",
+      "field": "beginSection",
       "kind": "bool",
       "sinceMinor": 0,
       "signature": [
@@ -1478,26 +182,193 @@
           "client"
         ],
         [
+          "const DMUI_SectionDescriptor*",
+          "section"
+        ],
+        [
           "uint32_t*",
           "visible"
         ]
       ]
     },
     {
-      "id": 9,
-      "name": "EndTooltip",
-      "field": "endTooltip",
-      "kind": "void",
+      "id": 6,
+      "name": "Toggle",
+      "field": "toggle",
+      "kind": "custom",
       "sinceMinor": 0,
       "signature": [
         [
           "DMUI_ClientHandle",
           "client"
+        ],
+        [
+          "const DMUI_ToggleDescriptor*",
+          "toggle"
+        ],
+        [
+          "DMUI_ToggleResult*",
+          "result"
+        ]
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Numeric",
+      "field": "numeric",
+      "kind": "custom",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "const DMUI_NumericDescriptor*",
+          "numeric"
+        ],
+        [
+          "DMUI_NumericResult*",
+          "result"
+        ]
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Choice",
+      "field": "choice",
+      "kind": "custom",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "const DMUI_ChoiceDescriptor*",
+          "choice"
+        ],
+        [
+          "DMUI_ChoiceResult*",
+          "result"
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "name": "ColorEdit",
+      "field": "colorEdit",
+      "kind": "custom",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "const DMUI_ColorEditDescriptor*",
+          "color"
+        ],
+        [
+          "DMUI_ColorEditResult*",
+          "result"
         ]
       ]
     },
     {
       "id": 10,
+      "name": "KeyCapture",
+      "field": "keyCapture",
+      "kind": "custom",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "const DMUI_KeyCaptureDescriptor*",
+          "capture"
+        ],
+        [
+          "DMUI_KeyCaptureResult*",
+          "result"
+        ]
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Vector",
+      "field": "vector",
+      "kind": "custom",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "const DMUI_VectorDescriptor*",
+          "vector"
+        ],
+        [
+          "DMUI_VectorResult*",
+          "result"
+        ]
+      ]
+    },
+    {
+      "id": 12,
+      "name": "StringList",
+      "field": "stringList",
+      "kind": "custom",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "const DMUI_StringListDescriptor*",
+          "list"
+        ],
+        [
+          "DMUI_StringListResult*",
+          "result"
+        ]
+      ]
+    },
+    {
+      "id": 13,
+      "name": "TextInput",
+      "field": "textInput",
+      "kind": "custom",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "const char*",
+          "id"
+        ],
+        [
+          "DMUI_TextBuffer*",
+          "buffer"
+        ],
+        [
+          "const DMUI_TextInputOptions*",
+          "options"
+        ],
+        [
+          "DMUI_TextInputState*",
+          "state"
+        ]
+      ]
+    },
+    {
+      "id": 14,
       "name": "Button",
       "field": "button",
       "kind": "bool",
@@ -1508,12 +379,8 @@
           "client"
         ],
         [
-          "const char*",
-          "label"
-        ],
-        [
-          "DMUI_Vec2",
-          "size"
+          "const DMUI_ButtonDescriptor*",
+          "button"
         ],
         [
           "uint32_t*",
@@ -1522,10 +389,10 @@
       ]
     },
     {
-      "id": 11,
-      "name": "CalcTextSize",
-      "field": "calcTextSize",
-      "kind": "vec2",
+      "id": 15,
+      "name": "Text",
+      "field": "text",
+      "kind": "void",
       "sinceMinor": 0,
       "signature": [
         [
@@ -1541,710 +408,21 @@
           "textLength"
         ],
         [
-          "uint32_t",
-          "hideTextAfterDoubleHash"
-        ],
-        [
-          "float",
-          "wrapWidth"
-        ],
-        [
-          "DMUI_Vec2*",
-          "size"
-        ]
-      ]
-    },
-    {
-      "id": 12,
-      "name": "Checkbox",
-      "field": "checkbox",
-      "kind": "bool_inout",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "label"
-        ],
-        [
-          "uint32_t*",
-          "value"
-        ],
-        [
-          "uint32_t*",
-          "changed"
-        ]
-      ]
-    },
-    {
-      "id": 13,
-      "name": "CollapsingHeader",
-      "field": "collapsingHeader",
-      "kind": "bool",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "label"
-        ],
-        [
-          "DMUI_UITreeNodeFlags",
-          "flags"
-        ],
-        [
-          "uint32_t*",
-          "open"
-        ]
-      ]
-    },
-    {
-      "id": 14,
-      "name": "CollapsingHeaderVisible",
-      "field": "collapsingHeaderVisible",
-      "kind": "bool_inout_result",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "label"
-        ],
-        [
-          "uint32_t*",
-          "visible"
-        ],
-        [
-          "DMUI_UITreeNodeFlags",
-          "flags"
-        ],
-        [
-          "uint32_t*",
-          "open"
-        ]
-      ]
-    },
-    {
-      "id": 15,
-      "name": "DragScalar",
-      "field": "dragScalar",
-      "kind": "scalar",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "label"
-        ],
-        [
-          "DMUI_UIDataType",
-          "dataType"
-        ],
-        [
-          "void*",
-          "data"
+          "const DMUI_TextSpan*",
+          "spans"
         ],
         [
           "uint32_t",
-          "dataSize"
+          "spanCount"
         ],
         [
-          "float",
-          "speed"
-        ],
-        [
-          "const void*",
-          "minimum"
-        ],
-        [
-          "uint32_t",
-          "minimumSize"
-        ],
-        [
-          "const void*",
-          "maximum"
-        ],
-        [
-          "uint32_t",
-          "maximumSize"
-        ],
-        [
-          "const char*",
-          "format"
-        ],
-        [
-          "DMUI_UISliderFlags",
-          "flags"
-        ],
-        [
-          "uint32_t*",
-          "changed"
+          "const DMUI_TextOptions*",
+          "options"
         ]
       ]
     },
     {
       "id": 16,
-      "name": "Dummy",
-      "field": "dummy",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_Vec2",
-          "size"
-        ]
-      ]
-    },
-    {
-      "id": 17,
-      "name": "GetContentRegionAvail",
-      "field": "getContentRegionAvail",
-      "kind": "vec2",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_Vec2*",
-          "size"
-        ]
-      ]
-    },
-    {
-      "id": 18,
-      "name": "GetCursorScreenPos",
-      "field": "getCursorScreenPos",
-      "kind": "vec2",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_Vec2*",
-          "position"
-        ]
-      ]
-    },
-    {
-      "id": 19,
-      "name": "GetFontSize",
-      "field": "getFontSize",
-      "kind": "float",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "float*",
-          "size"
-        ]
-      ]
-    },
-    {
-      "id": 20,
-      "name": "GetFrameHeight",
-      "field": "getFrameHeight",
-      "kind": "float",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "float*",
-          "height"
-        ]
-      ]
-    },
-    {
-      "id": 21,
-      "name": "GetStyleColor",
-      "field": "getStyleColor",
-      "kind": "vec4",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_UIColor",
-          "color"
-        ],
-        [
-          "DMUI_Vec4*",
-          "value"
-        ]
-      ]
-    },
-    {
-      "id": 22,
-      "name": "GetTextLineHeightWithSpacing",
-      "field": "getTextLineHeightWithSpacing",
-      "kind": "float",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "float*",
-          "height"
-        ]
-      ]
-    },
-    {
-      "id": 23,
-      "name": "Indent",
-      "field": "indent",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "float",
-          "width"
-        ]
-      ]
-    },
-    {
-      "id": 24,
-      "name": "InputScalar",
-      "field": "inputScalar",
-      "kind": "scalar",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "label"
-        ],
-        [
-          "DMUI_UIDataType",
-          "dataType"
-        ],
-        [
-          "void*",
-          "data"
-        ],
-        [
-          "uint32_t",
-          "dataSize"
-        ],
-        [
-          "const void*",
-          "step"
-        ],
-        [
-          "uint32_t",
-          "stepSize"
-        ],
-        [
-          "const void*",
-          "fastStep"
-        ],
-        [
-          "uint32_t",
-          "fastStepSize"
-        ],
-        [
-          "const char*",
-          "format"
-        ],
-        [
-          "DMUI_UIInputTextFlags",
-          "flags"
-        ],
-        [
-          "uint32_t*",
-          "changed"
-        ]
-      ]
-    },
-    {
-      "id": 25,
-      "name": "InputText",
-      "field": "inputText",
-      "kind": "input_text",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "label"
-        ],
-        [
-          "char*",
-          "buffer"
-        ],
-        [
-          "uint32_t",
-          "capacity"
-        ],
-        [
-          "DMUI_UIInputTextFlags",
-          "flags"
-        ],
-        [
-          "uint32_t*",
-          "changed"
-        ]
-      ]
-    },
-    {
-      "id": 26,
-      "name": "InputTextMultiline",
-      "field": "inputTextMultiline",
-      "kind": "input_text",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "label"
-        ],
-        [
-          "char*",
-          "buffer"
-        ],
-        [
-          "uint32_t",
-          "capacity"
-        ],
-        [
-          "DMUI_Vec2",
-          "size"
-        ],
-        [
-          "DMUI_UIInputTextFlags",
-          "flags"
-        ],
-        [
-          "uint32_t*",
-          "changed"
-        ]
-      ]
-    },
-    {
-      "id": 27,
-      "name": "InputTextWithHint",
-      "field": "inputTextWithHint",
-      "kind": "input_text",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "label"
-        ],
-        [
-          "const char*",
-          "hint"
-        ],
-        [
-          "char*",
-          "buffer"
-        ],
-        [
-          "uint32_t",
-          "capacity"
-        ],
-        [
-          "DMUI_UIInputTextFlags",
-          "flags"
-        ],
-        [
-          "uint32_t*",
-          "changed"
-        ]
-      ]
-    },
-    {
-      "id": 28,
-      "name": "IsItemDeactivatedAfterEdit",
-      "field": "isItemDeactivatedAfterEdit",
-      "kind": "bool",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "uint32_t*",
-          "deactivated"
-        ]
-      ]
-    },
-    {
-      "id": 29,
-      "name": "IsItemHovered",
-      "field": "isItemHovered",
-      "kind": "bool",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_UIHoveredFlags",
-          "flags"
-        ],
-        [
-          "uint32_t*",
-          "hovered"
-        ]
-      ]
-    },
-    {
-      "id": 30,
-      "name": "PopID",
-      "field": "popID",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ]
-      ]
-    },
-    {
-      "id": 31,
-      "name": "PopStyleColor",
-      "field": "popStyleColor",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "int32_t",
-          "count"
-        ]
-      ]
-    },
-    {
-      "id": 32,
-      "name": "PopTextWrapPos",
-      "field": "popTextWrapPos",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ]
-      ]
-    },
-    {
-      "id": 33,
-      "name": "ProgressBar",
-      "field": "progressBar",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "float",
-          "fraction"
-        ],
-        [
-          "DMUI_Vec2",
-          "size"
-        ],
-        [
-          "const char*",
-          "overlay"
-        ],
-        [
-          "size_t",
-          "overlayLength"
-        ]
-      ]
-    },
-    {
-      "id": 34,
-      "name": "PushIDString",
-      "field": "pushIDString",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "id"
-        ]
-      ]
-    },
-    {
-      "id": 35,
-      "name": "PushIDRange",
-      "field": "pushIDRange",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "id"
-        ],
-        [
-          "size_t",
-          "length"
-        ]
-      ]
-    },
-    {
-      "id": 36,
-      "name": "PushIDValue",
-      "field": "pushIDValue",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "uint64_t",
-          "id"
-        ]
-      ]
-    },
-    {
-      "id": 37,
-      "name": "PushStyleColorU32",
-      "field": "pushStyleColorU32",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_UIColor",
-          "color"
-        ],
-        [
-          "uint32_t",
-          "rgba"
-        ]
-      ]
-    },
-    {
-      "id": 38,
-      "name": "PushStyleColor",
-      "field": "pushStyleColor",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_UIColor",
-          "color"
-        ],
-        [
-          "DMUI_Vec4",
-          "value"
-        ]
-      ]
-    },
-    {
-      "id": 39,
-      "name": "PushTextWrapPos",
-      "field": "pushTextWrapPos",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "float",
-          "localX"
-        ]
-      ]
-    },
-    {
-      "id": 40,
-      "name": "SameLine",
-      "field": "sameLine",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "float",
-          "offsetFromStartX"
-        ],
-        [
-          "float",
-          "spacing"
-        ]
-      ]
-    },
-    {
-      "id": 41,
       "name": "Selectable",
       "field": "selectable",
       "kind": "bool",
@@ -2263,12 +441,8 @@
           "selected"
         ],
         [
-          "DMUI_UISelectableFlags",
-          "flags"
-        ],
-        [
-          "DMUI_Vec2",
-          "size"
+          "const DMUI_SelectableOptions*",
+          "options"
         ],
         [
           "uint32_t*",
@@ -2277,106 +451,9 @@
       ]
     },
     {
-      "id": 42,
-      "name": "SelectableToggle",
-      "field": "selectableToggle",
-      "kind": "bool_inout_result",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "label"
-        ],
-        [
-          "uint32_t*",
-          "selected"
-        ],
-        [
-          "DMUI_UISelectableFlags",
-          "flags"
-        ],
-        [
-          "DMUI_Vec2",
-          "size"
-        ],
-        [
-          "uint32_t*",
-          "pressed"
-        ]
-      ]
-    },
-    {
-      "id": 43,
-      "name": "Separator",
-      "field": "separator",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ]
-      ]
-    },
-    {
-      "id": 44,
-      "name": "SetClipboardText",
-      "field": "setClipboardText",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "text"
-        ],
-        [
-          "size_t",
-          "textLength"
-        ]
-      ]
-    },
-    {
-      "id": 45,
-      "name": "SetCursorScreenPos",
-      "field": "setCursorScreenPos",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_Vec2",
-          "position"
-        ]
-      ]
-    },
-    {
-      "id": 46,
-      "name": "SetItemDefaultFocus",
-      "field": "setItemDefaultFocus",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ]
-      ]
-    },
-    {
-      "id": 47,
-      "name": "SetNextItemWidth",
-      "field": "setNextItemWidth",
+      "id": 17,
+      "name": "ProgressBar",
+      "field": "progressBar",
       "kind": "void",
       "sinceMinor": 0,
       "signature": [
@@ -2386,135 +463,18 @@
         ],
         [
           "float",
-          "width"
+          "fraction"
+        ],
+        [
+          "const DMUI_ProgressBarOptions*",
+          "options"
         ]
       ]
     },
     {
-      "id": 48,
-      "name": "SetTooltipText",
-      "field": "setTooltipText",
-      "kind": "text",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "text"
-        ],
-        [
-          "size_t",
-          "textLength"
-        ]
-      ]
-    },
-    {
-      "id": 49,
-      "name": "SliderScalar",
-      "field": "sliderScalar",
-      "kind": "scalar",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "label"
-        ],
-        [
-          "DMUI_UIDataType",
-          "dataType"
-        ],
-        [
-          "void*",
-          "data"
-        ],
-        [
-          "uint32_t",
-          "dataSize"
-        ],
-        [
-          "const void*",
-          "minimum"
-        ],
-        [
-          "uint32_t",
-          "minimumSize"
-        ],
-        [
-          "const void*",
-          "maximum"
-        ],
-        [
-          "uint32_t",
-          "maximumSize"
-        ],
-        [
-          "const char*",
-          "format"
-        ],
-        [
-          "DMUI_UISliderFlags",
-          "flags"
-        ],
-        [
-          "uint32_t*",
-          "changed"
-        ]
-      ]
-    },
-    {
-      "id": 50,
-      "name": "Spacing",
-      "field": "spacing",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ]
-      ]
-    },
-    {
-      "id": 51,
-      "name": "TableHeadersRow",
-      "field": "tableHeadersRow",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ]
-      ]
-    },
-    {
-      "id": 52,
-      "name": "TableNextColumn",
-      "field": "tableNextColumn",
-      "kind": "bool",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "uint32_t*",
-          "visible"
-        ]
-      ]
-    },
-    {
-      "id": 53,
-      "name": "TableNextRow",
-      "field": "tableNextRow",
+      "id": 18,
+      "name": "Spinner",
+      "field": "spinner",
       "kind": "void",
       "sinceMinor": 0,
       "signature": [
@@ -2523,392 +483,16 @@
           "client"
         ],
         [
-          "DMUI_UITableRowFlags",
-          "flags"
-        ],
-        [
-          "float",
-          "minimumHeight"
+          "const DMUI_SpinnerDescriptor*",
+          "spinner"
         ]
       ]
     },
     {
-      "id": 54,
-      "name": "TableSetColumnIndex",
-      "field": "tableSetColumnIndex",
-      "kind": "bool",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "int32_t",
-          "column"
-        ],
-        [
-          "uint32_t*",
-          "visible"
-        ]
-      ]
-    },
-    {
-      "id": 55,
-      "name": "TableSetupColumn",
-      "field": "tableSetupColumn",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "label"
-        ],
-        [
-          "DMUI_UITableColumnFlags",
-          "flags"
-        ],
-        [
-          "float",
-          "initialWidthOrWeight"
-        ],
-        [
-          "uint32_t",
-          "userId"
-        ]
-      ]
-    },
-    {
-      "id": 56,
-      "name": "TableSetupScrollFreeze",
-      "field": "tableSetupScrollFreeze",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "int32_t",
-          "columns"
-        ],
-        [
-          "int32_t",
-          "rows"
-        ]
-      ]
-    },
-    {
-      "id": 57,
-      "name": "Text",
-      "field": "text",
-      "kind": "text",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "text"
-        ],
-        [
-          "size_t",
-          "textLength"
-        ]
-      ]
-    },
-    {
-      "id": 58,
-      "name": "TextColored",
-      "field": "textColored",
-      "kind": "text",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_Vec4",
-          "color"
-        ],
-        [
-          "const char*",
-          "text"
-        ],
-        [
-          "size_t",
-          "textLength"
-        ]
-      ]
-    },
-    {
-      "id": 59,
-      "name": "TextDisabled",
-      "field": "textDisabled",
-      "kind": "text",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "text"
-        ],
-        [
-          "size_t",
-          "textLength"
-        ]
-      ]
-    },
-    {
-      "id": 60,
-      "name": "TextWrapped",
-      "field": "textWrapped",
-      "kind": "text",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "text"
-        ],
-        [
-          "size_t",
-          "textLength"
-        ]
-      ]
-    },
-    {
-      "id": 61,
-      "name": "Unindent",
-      "field": "unindent",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "float",
-          "width"
-        ]
-      ]
-    },
-    {
-      "id": 62,
-      "name": "NewLine",
-      "field": "newLine",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ]
-      ]
-    },
-    {
-      "id": 63,
-      "name": "PlotLines",
-      "field": "plotLines",
-      "kind": "plot",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "label"
-        ],
-        [
-          "const float*",
-          "values"
-        ],
-        [
-          "int32_t",
-          "valueCount"
-        ],
-        [
-          "int32_t",
-          "valueOffset"
-        ],
-        [
-          "const char*",
-          "overlay"
-        ],
-        [
-          "size_t",
-          "overlayLength"
-        ],
-        [
-          "float",
-          "scaleMinimum"
-        ],
-        [
-          "float",
-          "scaleMaximum"
-        ],
-        [
-          "DMUI_Vec2",
-          "size"
-        ],
-        [
-          "uint32_t",
-          "strideBytes"
-        ]
-      ]
-    },
-    {
-      "id": 64,
-      "name": "PushStyleVarFloat",
-      "field": "pushStyleVarFloat",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_UIStyleVar",
-          "styleVar"
-        ],
-        [
-          "float",
-          "value"
-        ]
-      ]
-    },
-    {
-      "id": 65,
-      "name": "PushStyleVarVec2",
-      "field": "pushStyleVarVec2",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_UIStyleVar",
-          "styleVar"
-        ],
-        [
-          "DMUI_Vec2",
-          "value"
-        ]
-      ]
-    },
-    {
-      "id": 66,
-      "name": "PopStyleVar",
-      "field": "popStyleVar",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "int32_t",
-          "count"
-        ]
-      ]
-    },
-    {
-      "id": 67,
-      "name": "ListClipperBegin",
-      "field": "listClipperBegin",
-      "kind": "handle",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "int32_t",
-          "itemsCount"
-        ],
-        [
-          "float",
-          "itemsHeight"
-        ],
-        [
-          "uint64_t*",
-          "clipper"
-        ]
-      ]
-    },
-    {
-      "id": 68,
-      "name": "ListClipperStep",
-      "field": "listClipperStep",
-      "kind": "list_clipper_step",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "uint64_t",
-          "clipper"
-        ],
-        [
-          "uint32_t*",
-          "stepping"
-        ],
-        [
-          "int32_t*",
-          "displayStart"
-        ],
-        [
-          "int32_t*",
-          "displayEnd"
-        ]
-      ]
-    },
-    {
-      "id": 69,
-      "name": "ListClipperEnd",
-      "field": "listClipperEnd",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "uint64_t",
-          "clipper"
-        ]
-      ]
-    },
-    {
-      "id": 70,
+      "id": 19,
       "name": "Image",
       "field": "image",
-      "kind": "custom",
+      "kind": "bool",
       "sinceMinor": 0,
       "signature": [
         [
@@ -2930,10 +514,10 @@
       ]
     },
     {
-      "id": 71,
-      "name": "PlotAnnotated",
-      "field": "plotAnnotated",
-      "kind": "custom",
+      "id": 20,
+      "name": "Plot",
+      "field": "plot",
+      "kind": "void",
       "sinceMinor": 0,
       "signature": [
         [
@@ -2945,15 +529,41 @@
           "id"
         ],
         [
-          "const DMUI_AnnotatedPlotDescriptor*",
-          "descriptor"
+          "const DMUI_PlotDescriptor*",
+          "plot"
         ]
       ]
     },
     {
-      "id": 72,
-      "name": "GetCursorPos",
-      "field": "getCursorPos",
+      "id": 21,
+      "name": "Separator",
+      "field": "separator",
+      "kind": "void",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ]
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Spacing",
+      "field": "spacing",
+      "kind": "void",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ]
+      ]
+    },
+    {
+      "id": 23,
+      "name": "TextView",
+      "field": "textView",
       "kind": "custom",
       "sinceMinor": 0,
       "signature": [
@@ -2962,676 +572,67 @@
           "client"
         ],
         [
-          "DMUI_Vec2*",
-          "position"
+          "const DMUI_TextViewDescriptor*",
+          "view"
+        ],
+        [
+          "DMUI_TextViewState*",
+          "state"
         ]
       ]
     },
     {
-      "id": 73,
-      "name": "SetCursorPos",
-      "field": "setCursorPos",
-      "kind": "custom",
+      "id": 24,
+      "name": "LinkRow",
+      "field": "linkRow",
+      "kind": "void",
       "sinceMinor": 0,
       "signature": [
         [
           "DMUI_ClientHandle",
           "client"
-        ],
-        [
-          "DMUI_Vec2",
-          "position"
-        ]
-      ]
-    },
-    {
-      "id": 74,
-      "name": "TextAligned",
-      "field": "textAligned",
-      "kind": "custom",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "float",
-          "alignX"
-        ],
-        [
-          "float",
-          "width"
         ],
         [
           "const char*",
-          "text"
+          "id"
+        ],
+        [
+          "const DMUI_LinkDescriptor*",
+          "links"
         ],
         [
           "size_t",
-          "length"
-        ]
-      ]
-    },
-    {
-      "id": 75,
-      "name": "OpenPopup",
-      "field": "openPopup",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "id"
-        ]
-      ]
-    },
-    {
-      "id": 76,
-      "name": "BeginPopup",
-      "field": "beginPopup",
-      "kind": "bool",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "id"
-        ],
-        [
-          "DMUI_UIWindowFlags",
-          "flags"
-        ],
-        [
-          "uint32_t*",
-          "visible"
-        ]
-      ]
-    },
-    {
-      "id": 77,
-      "name": "BeginPopupModal",
-      "field": "beginPopupModal",
-      "kind": "custom",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "id"
-        ],
-        [
-          "uint32_t",
-          "hasCloseButton"
-        ],
-        [
-          "uint32_t*",
-          "open"
-        ],
-        [
-          "DMUI_UIWindowFlags",
-          "flags"
-        ],
-        [
-          "uint32_t*",
-          "visible"
-        ]
-      ]
-    },
-    {
-      "id": 78,
-      "name": "EndPopup",
-      "field": "endPopup",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ]
-      ]
-    },
-    {
-      "id": 79,
-      "name": "CloseCurrentPopup",
-      "field": "closeCurrentPopup",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ]
-      ]
-    },
-    {
-      "id": 80,
-      "name": "IsPopupOpen",
-      "field": "isPopupOpen",
-      "kind": "bool",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "const char*",
-          "id"
-        ],
-        [
-          "uint32_t*",
-          "open"
-        ]
-      ]
-    },
-    {
-      "id": 81,
-      "name": "DrawListAddLine",
-      "field": "drawListAddLine",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_DrawTarget",
-          "target"
-        ],
-        [
-          "DMUI_Vec2",
-          "p1"
-        ],
-        [
-          "DMUI_Vec2",
-          "p2"
-        ],
-        [
-          "uint32_t",
-          "color"
-        ],
-        [
-          "float",
-          "thickness"
-        ]
-      ]
-    },
-    {
-      "id": 82,
-      "name": "DrawListAddRect",
-      "field": "drawListAddRect",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_DrawTarget",
-          "target"
-        ],
-        [
-          "DMUI_Vec2",
-          "min"
-        ],
-        [
-          "DMUI_Vec2",
-          "max"
-        ],
-        [
-          "uint32_t",
-          "color"
-        ],
-        [
-          "float",
-          "rounding"
-        ],
-        [
-          "float",
-          "thickness"
-        ]
-      ]
-    },
-    {
-      "id": 83,
-      "name": "DrawListAddRectFilled",
-      "field": "drawListAddRectFilled",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_DrawTarget",
-          "target"
-        ],
-        [
-          "DMUI_Vec2",
-          "min"
-        ],
-        [
-          "DMUI_Vec2",
-          "max"
-        ],
-        [
-          "uint32_t",
-          "color"
-        ],
-        [
-          "float",
-          "rounding"
-        ]
-      ]
-    },
-    {
-      "id": 84,
-      "name": "DrawListAddCircle",
-      "field": "drawListAddCircle",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_DrawTarget",
-          "target"
-        ],
-        [
-          "DMUI_Vec2",
-          "center"
-        ],
-        [
-          "float",
-          "radius"
-        ],
-        [
-          "uint32_t",
-          "color"
-        ],
-        [
-          "uint32_t",
-          "segments"
-        ],
-        [
-          "float",
-          "thickness"
-        ]
-      ]
-    },
-    {
-      "id": 85,
-      "name": "DrawListAddCircleFilled",
-      "field": "drawListAddCircleFilled",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_DrawTarget",
-          "target"
-        ],
-        [
-          "DMUI_Vec2",
-          "center"
-        ],
-        [
-          "float",
-          "radius"
-        ],
-        [
-          "uint32_t",
-          "color"
-        ],
-        [
-          "uint32_t",
-          "segments"
-        ]
-      ]
-    },
-    {
-      "id": 86,
-      "name": "DrawListAddTriangle",
-      "field": "drawListAddTriangle",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_DrawTarget",
-          "target"
-        ],
-        [
-          "DMUI_Vec2",
-          "p1"
-        ],
-        [
-          "DMUI_Vec2",
-          "p2"
-        ],
-        [
-          "DMUI_Vec2",
-          "p3"
-        ],
-        [
-          "uint32_t",
-          "color"
-        ],
-        [
-          "float",
-          "thickness"
-        ]
-      ]
-    },
-    {
-      "id": 87,
-      "name": "DrawListAddTriangleFilled",
-      "field": "drawListAddTriangleFilled",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_DrawTarget",
-          "target"
-        ],
-        [
-          "DMUI_Vec2",
-          "p1"
-        ],
-        [
-          "DMUI_Vec2",
-          "p2"
-        ],
-        [
-          "DMUI_Vec2",
-          "p3"
-        ],
-        [
-          "uint32_t",
-          "color"
-        ]
-      ]
-    },
-    {
-      "id": 88,
-      "name": "DrawListAddBezierCubic",
-      "field": "drawListAddBezierCubic",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_DrawTarget",
-          "target"
-        ],
-        [
-          "DMUI_Vec2",
-          "p1"
-        ],
-        [
-          "DMUI_Vec2",
-          "p2"
-        ],
-        [
-          "DMUI_Vec2",
-          "p3"
-        ],
-        [
-          "DMUI_Vec2",
-          "p4"
-        ],
-        [
-          "uint32_t",
-          "color"
-        ],
-        [
-          "float",
-          "thickness"
-        ],
-        [
-          "uint32_t",
-          "segments"
-        ]
-      ]
-    },
-    {
-      "id": 89,
-      "name": "DrawListAddPolyline",
-      "field": "drawListAddPolyline",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_DrawTarget",
-          "target"
-        ],
-        [
-          "const DMUI_Vec2*",
-          "points"
-        ],
-        [
-          "uint32_t",
           "count"
-        ],
-        [
-          "uint32_t",
-          "color"
-        ],
-        [
-          "uint32_t",
-          "closed"
-        ],
-        [
-          "float",
-          "thickness"
         ]
       ]
     },
     {
-      "id": 90,
-      "name": "DrawListAddPolygonFilled",
-      "field": "drawListAddPolygonFilled",
+      "id": 25,
+      "name": "Faq",
+      "field": "faq",
       "kind": "void",
       "sinceMinor": 0,
       "signature": [
         [
           "DMUI_ClientHandle",
           "client"
-        ],
-        [
-          "DMUI_DrawTarget",
-          "target"
-        ],
-        [
-          "const DMUI_Vec2*",
-          "points"
-        ],
-        [
-          "uint32_t",
-          "count"
-        ],
-        [
-          "uint32_t",
-          "color"
-        ]
-      ]
-    },
-    {
-      "id": 91,
-      "name": "DrawListAddText",
-      "field": "drawListAddText",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_DrawTarget",
-          "target"
-        ],
-        [
-          "DMUI_Vec2",
-          "pos"
-        ],
-        [
-          "uint32_t",
-          "color"
         ],
         [
           "const char*",
-          "text"
+          "id"
+        ],
+        [
+          "const DMUI_FaqEntry*",
+          "entries"
         ],
         [
           "size_t",
-          "length"
-        ],
-        [
-          "float",
-          "fontSize"
+          "count"
         ]
       ]
     },
     {
-      "id": 92,
-      "name": "DrawListAddImage",
-      "field": "drawListAddImage",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_DrawTarget",
-          "target"
-        ],
-        [
-          "DMUI_ImageHandle",
-          "image"
-        ],
-        [
-          "DMUI_Vec2",
-          "min"
-        ],
-        [
-          "DMUI_Vec2",
-          "max"
-        ],
-        [
-          "DMUI_Vec2",
-          "uv0"
-        ],
-        [
-          "DMUI_Vec2",
-          "uv1"
-        ],
-        [
-          "uint32_t",
-          "tint"
-        ]
-      ]
-    },
-    {
-      "id": 93,
-      "name": "DrawListPushClipRect",
-      "field": "drawListPushClipRect",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_DrawTarget",
-          "target"
-        ],
-        [
-          "DMUI_Vec2",
-          "min"
-        ],
-        [
-          "DMUI_Vec2",
-          "max"
-        ],
-        [
-          "uint32_t",
-          "intersectWithCurrent"
-        ]
-      ]
-    },
-    {
-      "id": 94,
-      "name": "DrawListPopClipRect",
-      "field": "drawListPopClipRect",
-      "kind": "void",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_DrawTarget",
-          "target"
-        ]
-      ]
-    },
-    {
-      "id": 95,
-      "name": "GetThemeColors",
-      "field": "getThemeColors",
-      "kind": "custom",
-      "sinceMinor": 0,
-      "signature": [
-        [
-          "DMUI_ClientHandle",
-          "client"
-        ],
-        [
-          "DMUI_ThemeColors*",
-          "colors"
-        ]
-      ]
-    },
-    {
-      "id": 96,
+      "id": 26,
       "name": "BeginPanel",
       "field": "beginPanel",
       "kind": "bool",
@@ -3642,16 +643,8 @@
           "client"
         ],
         [
-          "const char*",
-          "id"
-        ],
-        [
-          "DMUI_Vec2",
-          "size"
-        ],
-        [
-          "DMUI_UIPanelFlags",
-          "flags"
+          "const DMUI_PanelDescriptor*",
+          "panel"
         ],
         [
           "uint32_t*",
@@ -3660,9 +653,194 @@
       ]
     },
     {
-      "id": 97,
-      "name": "EndPanel",
-      "field": "endPanel",
+      "id": 27,
+      "name": "BeginLayout",
+      "field": "beginLayout",
+      "kind": "bool",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "const DMUI_LayoutDescriptor*",
+          "layout"
+        ],
+        [
+          "uint32_t*",
+          "visible"
+        ]
+      ]
+    },
+    {
+      "id": 28,
+      "name": "BeginTable",
+      "field": "beginTable",
+      "kind": "custom",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "const DMUI_TableDescriptor*",
+          "table"
+        ],
+        [
+          "DMUI_TableResult*",
+          "result"
+        ],
+        [
+          "uint32_t*",
+          "visible"
+        ]
+      ]
+    },
+    {
+      "id": 29,
+      "name": "NextCell",
+      "field": "nextCell",
+      "kind": "void",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "const DMUI_CellOptions*",
+          "options"
+        ]
+      ]
+    },
+    {
+      "id": 30,
+      "name": "BeginTooltip",
+      "field": "beginTooltip",
+      "kind": "bool",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "const DMUI_TooltipOptions*",
+          "options"
+        ],
+        [
+          "uint32_t*",
+          "visible"
+        ]
+      ]
+    },
+    {
+      "id": 31,
+      "name": "BeginPopup",
+      "field": "beginPopup",
+      "kind": "custom",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "const DMUI_PopupDescriptor*",
+          "popup"
+        ],
+        [
+          "uint32_t*",
+          "open"
+        ],
+        [
+          "uint32_t*",
+          "visible"
+        ]
+      ]
+    },
+    {
+      "id": 32,
+      "name": "BeginDisabled",
+      "field": "beginDisabled",
+      "kind": "void",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "uint32_t",
+          "disabled"
+        ]
+      ]
+    },
+    {
+      "id": 33,
+      "name": "PushID",
+      "field": "pushID",
+      "kind": "void",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "const void*",
+          "bytes"
+        ],
+        [
+          "size_t",
+          "length"
+        ]
+      ]
+    },
+    {
+      "id": 34,
+      "name": "PushFont",
+      "field": "pushFont",
+      "kind": "void",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "DMUI_FontRole",
+          "role"
+        ]
+      ]
+    },
+    {
+      "id": 35,
+      "name": "IsHovered",
+      "field": "isHovered",
+      "kind": "bool",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "const DMUI_HoverOptions*",
+          "options"
+        ],
+        [
+          "uint32_t*",
+          "hovered"
+        ]
+      ]
+    },
+    {
+      "id": 36,
+      "name": "SetDefaultFocus",
+      "field": "setDefaultFocus",
       "kind": "void",
       "sinceMinor": 0,
       "signature": [
@@ -3673,11 +851,11 @@
       ]
     },
     {
-      "id": 98,
-      "name": "InputTextEditor",
-      "field": "inputTextEditor",
-      "kind": "input_text",
-      "sinceMinor": 1,
+      "id": 37,
+      "name": "Shortcut",
+      "field": "shortcut",
+      "kind": "bool",
+      "sinceMinor": 0,
       "signature": [
         [
           "DMUI_ClientHandle",
@@ -3685,65 +863,79 @@
         ],
         [
           "const char*",
-          "label"
+          "chord"
         ],
         [
-          "const char*",
-          "hint"
-        ],
-        [
-          "DMUI_TextBuffer*",
-          "buffer"
-        ],
-        [
-          "DMUI_UIInputTextFlags",
+          "DMUI_UIShortcutFlags",
           "flags"
         ],
         [
-          "DMUI_UITextEditFlags",
-          "editFlags"
-        ],
-        [
-          "size_t",
-          "cursor"
-        ],
-        [
-          "DMUI_TextEditState*",
-          "state"
+          "uint32_t*",
+          "pressed"
         ]
       ]
     },
     {
-      "id": 99,
-      "name": "BeginTooltipAt",
-      "field": "beginTooltipAt",
-      "kind": "bool",
-      "sinceMinor": 1,
+      "id": 38,
+      "name": "SetClipboardText",
+      "field": "setClipboardText",
+      "kind": "void",
+      "sinceMinor": 0,
       "signature": [
         [
           "DMUI_ClientHandle",
           "client"
         ],
         [
-          "DMUI_Vec2",
-          "position"
+          "const char*",
+          "text"
         ],
         [
-          "DMUI_Vec2",
-          "pivot"
-        ],
-        [
-          "uint32_t*",
-          "visible"
+          "size_t",
+          "textLength"
         ]
       ]
     },
     {
-      "id": 100,
+      "id": 39,
+      "name": "GetStyleMetrics",
+      "field": "getStyleMetrics",
+      "kind": "custom",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "DMUI_StyleMetrics*",
+          "metrics"
+        ]
+      ]
+    },
+    {
+      "id": 40,
+      "name": "GetThemeTokens",
+      "field": "getThemeTokens",
+      "kind": "custom",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "DMUI_ThemeTokens*",
+          "tokens"
+        ]
+      ]
+    },
+    {
+      "id": 41,
       "name": "GetPointerState",
       "field": "getPointerState",
       "kind": "custom",
-      "sinceMinor": 2,
+      "sinceMinor": 0,
       "signature": [
         [
           "DMUI_ClientHandle",
@@ -3756,59 +948,139 @@
       ]
     },
     {
-      "id": 101,
-      "name": "TableGetSortSpecs",
-      "field": "tableGetSortSpecs",
+      "id": 42,
+      "name": "GetTime",
+      "field": "getTime",
       "kind": "custom",
-      "sinceMinor": 2,
+      "sinceMinor": 0,
       "signature": [
         [
           "DMUI_ClientHandle",
           "client"
         ],
         [
-          "DMUI_UITableSortSpec*",
-          "specs"
-        ],
-        [
-          "uint32_t",
-          "capacity"
-        ],
-        [
-          "uint32_t*",
-          "count"
+          "DMUI_TimeInfo*",
+          "time"
         ]
       ]
     },
     {
-      "id": 102,
-      "name": "TableSetBgColor",
-      "field": "tableSetBgColor",
-      "kind": "void",
-      "sinceMinor": 2,
+      "id": 43,
+      "name": "MeasureText",
+      "field": "measureText",
+      "kind": "custom",
+      "sinceMinor": 0,
       "signature": [
         [
           "DMUI_ClientHandle",
           "client"
         ],
         [
-          "DMUI_UITableBgTarget",
+          "const char*",
+          "text"
+        ],
+        [
+          "size_t",
+          "textLength"
+        ],
+        [
+          "float",
+          "wrapWidth"
+        ],
+        [
+          "DMUI_Vec2*",
+          "size"
+        ]
+      ]
+    },
+    {
+      "id": 44,
+      "name": "Canvas",
+      "field": "canvas",
+      "kind": "custom",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "const DMUI_CanvasDescriptor*",
+          "canvas"
+        ],
+        [
+          "DMUI_CanvasResult*",
+          "result"
+        ]
+      ]
+    },
+    {
+      "id": 45,
+      "name": "Draw",
+      "field": "draw",
+      "kind": "void",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "DMUI_DrawTarget",
           "target"
         ],
         [
-          "uint32_t",
-          "rgba"
+          "const void*",
+          "commands"
         ],
         [
-          "int32_t",
-          "column"
+          "size_t",
+          "byteCount"
+        ]
+      ]
+    },
+    {
+      "id": 46,
+      "name": "End",
+      "field": "end",
+      "kind": "void",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "DMUI_UIScopeKind",
+          "kind"
+        ]
+      ]
+    },
+    {
+      "id": 47,
+      "name": "AcquireImGui",
+      "field": "acquireImGui",
+      "kind": "custom",
+      "sinceMinor": 0,
+      "signature": [
+        [
+          "DMUI_ClientHandle",
+          "client"
+        ],
+        [
+          "const DMUI_ImGuiRequest*",
+          "request"
+        ],
+        [
+          "DMUI_ImGuiAccess*",
+          "access"
         ]
       ]
     }
   ],
   "host": {
     "defines": {
-      "DMUI_ABI_MAJOR": "2u",
+      "DMUI_ABI_MAJOR": "3u",
       "DMUI_RESULT_OK": "0u",
       "DMUI_RESULT_UNSUPPORTED_ABI": "1u",
       "DMUI_RESULT_INVALID_ARGUMENT": "2u",
@@ -3834,7 +1106,7 @@
       "DMUI_RESULT_MALFORMED_ACTION_ID": "24u",
       "DMUI_RESULT_UNKNOWN_CHORD": "25u",
       "DMUI_RESULT_WRONG_THREAD": "26u",
-      "DMUI_RESULT_UNBALANCED_BRACKET": "27u",
+      "DMUI_RESULT_UNBALANCED_SCOPE": "27u",
       "DMUI_RESULT_UNSUPPORTED_RESOURCE": "30u",
       "DMUI_RESULT_STALE_HANDLE": "31u",
       "DMUI_RESULT_BUSY": "32u",
@@ -3852,6 +1124,9 @@
       "DMUI_RESULT_IMAGE_DECODE_FAILED": "45u",
       "DMUI_RESULT_IMAGE_DEVICE_FAILED": "46u",
       "DMUI_RESULT_TEXT_NOT_FOUND": "47u",
+      "DMUI_RESULT_FIELD_NOT_FOUND": "48u",
+      "DMUI_RESULT_DUPLICATE_FIELD": "49u",
+      "DMUI_RESULT_IMGUI_MISMATCH": "50u",
       "DMUI_HOST_STATE_NOT_INITIALIZED": "0u",
       "DMUI_HOST_STATE_WAITING_FOR_PRESENT": "1u",
       "DMUI_HOST_STATE_INITIALIZING": "2u",
@@ -3862,10 +1137,10 @@
       "DMUI_UNAVAILABLE_BACKEND_FAILED": "2u",
       "DMUI_PAGE_KIND_SETTINGS": "1u",
       "DMUI_PAGE_KIND_OVERLAY": "2u",
-      "DMUI_STATUS_SEVERITY_INFO": "0u",
-      "DMUI_STATUS_SEVERITY_SUCCESS": "1u",
-      "DMUI_STATUS_SEVERITY_WARNING": "2u",
-      "DMUI_STATUS_SEVERITY_ERROR": "3u",
+      "DMUI_SEVERITY_INFO": "0u",
+      "DMUI_SEVERITY_SUCCESS": "1u",
+      "DMUI_SEVERITY_WARNING": "2u",
+      "DMUI_SEVERITY_ERROR": "3u",
       "DMUI_FONT_ROLE_BODY": "0u",
       "DMUI_FONT_ROLE_TITLE": "1u",
       "DMUI_FONT_ROLE_HEADING": "2u",
@@ -3873,15 +1148,156 @@
       "DMUI_FONT_ROLE_SUBTEXT": "4u",
       "DMUI_FONT_ROLE_MONOSPACE": "5u",
       "DMUI_FONT_ROLE_COUNT": "6u",
-      "DMUI_SETTINGS_ACTION_RESET": "0u",
-      "DMUI_SETTINGS_ACTION_REVERT": "1u",
-      "DMUI_SETTINGS_ACTION_APPLY": "2u",
-      "DMUI_HOTKEY_BINDING_BOUND": "0u",
-      "DMUI_HOTKEY_BINDING_UNBOUND_USER": "1u",
-      "DMUI_HOTKEY_BINDING_UNBOUND_DEFAULT_CONFLICT": "2u",
-      "DMUI_HOTKEY_BINDING_UNBOUND_NEVER_SET": "3u",
-      "DMUI_HOTKEY_BINDING_UNBOUND_OVERRIDE_CONFLICT": "4u",
-      "DMUI_HOTKEY_BINDING_UNBOUND_INVALID_OVERRIDE": "5u",
+      "DMUI_TONE_INHERIT": "0u",
+      "DMUI_TONE_MUTED": "1u",
+      "DMUI_TONE_ACCENT": "2u",
+      "DMUI_TONE_ACCENT_MUTED": "3u",
+      "DMUI_TONE_INFO": "4u",
+      "DMUI_TONE_SUCCESS": "5u",
+      "DMUI_TONE_WARNING": "6u",
+      "DMUI_TONE_ERROR": "7u",
+      "DMUI_TONE_DISABLED": "8u",
+      "DMUI_TONE_COUNT": "9u",
+      "DMUI_TEXT_SPAN_BOLD": "0x00000001u",
+      "DMUI_TEXT_SPAN_ITALIC": "0x00000002u",
+      "DMUI_TEXT_SPAN_UNDERLINE": "0x00000004u",
+      "DMUI_TEXT_SPAN_STRIKETHROUGH": "0x00000008u",
+      "DMUI_TEXT_SPAN_INTERACTIVE": "0x00000010u",
+      "DMUI_TEXT_SPAN_HAS_ROLE": "0x00000020u",
+      "DMUI_TEXT_SPAN_CUSTOM_FOREGROUND": "0x00000040u",
+      "DMUI_TEXT_SPAN_CUSTOM_BACKGROUND": "0x00000080u",
+      "DMUI_TEXT_OPTION_WRAP": "0x00000001u",
+      "DMUI_TEXT_OPTION_BULLET": "0x00000002u",
+      "DMUI_TEXT_ALIGN_START": "0u",
+      "DMUI_TEXT_ALIGN_CENTER": "1u",
+      "DMUI_TEXT_ALIGN_END": "2u",
+      "DMUI_TEXT_STYLE_PLAIN": "0u",
+      "DMUI_TEXT_STYLE_BADGE": "1u",
+      "DMUI_TEXT_VIEW_FOLLOW_TAIL": "0x00000001u",
+      "DMUI_TEXT_VIEW_SELECTABLE": "0x00000002u",
+      "DMUI_TEXT_VIEW_SCROLL_NONE": "0u",
+      "DMUI_TEXT_VIEW_SCROLL_PAGE_UP": "1u",
+      "DMUI_TEXT_VIEW_SCROLL_PAGE_DOWN": "2u",
+      "DMUI_TEXT_VIEW_SCROLL_TOP": "3u",
+      "DMUI_TEXT_VIEW_SCROLL_BOTTOM": "4u",
+      "DMUI_TEXT_VIEW_EVENT_SPAN_HOVERED": "0x00000001u",
+      "DMUI_TEXT_VIEW_EVENT_SPAN_CLICKED": "0x00000002u",
+      "DMUI_TEXT_VIEW_NO_OFFSET": "SIZE_MAX",
+      "DMUI_BUTTON_STYLE_DEFAULT": "0u",
+      "DMUI_BUTTON_STYLE_PRIMARY": "1u",
+      "DMUI_BUTTON_STYLE_SUBTLE": "2u",
+      "DMUI_TEXT_INPUT_STYLE_PLAIN": "0u",
+      "DMUI_TEXT_INPUT_STYLE_SEARCH": "1u",
+      "DMUI_TEXT_INPUT_HISTORY_KEYS": "0x00000001u",
+      "DMUI_TEXT_INPUT_COMPLETION_KEY": "0x00000002u",
+      "DMUI_TEXT_INPUT_CAPTURE_CANCEL": "0x00000004u",
+      "DMUI_TEXT_INPUT_KEEP_FOCUS_ON_SUBMIT": "0x00000008u",
+      "DMUI_TEXT_INPUT_REQUEST_FOCUS": "0x00000010u",
+      "DMUI_TEXT_INPUT_RELOAD": "0x00000020u",
+      "DMUI_TEXT_INPUT_EVENT_EDITED": "0x00000001u",
+      "DMUI_TEXT_INPUT_EVENT_SUBMITTED": "0x00000002u",
+      "DMUI_TEXT_INPUT_EVENT_HISTORY_PREVIOUS": "0x00000004u",
+      "DMUI_TEXT_INPUT_EVENT_HISTORY_NEXT": "0x00000008u",
+      "DMUI_TEXT_INPUT_EVENT_COMPLETION": "0x00000010u",
+      "DMUI_TEXT_INPUT_EVENT_CANCELED": "0x00000020u",
+      "DMUI_TEXT_INPUT_EVENT_FOCUS_LOST": "0x00000040u",
+      "DMUI_NUMERIC_TYPE_S8": "1u",
+      "DMUI_NUMERIC_TYPE_U8": "2u",
+      "DMUI_NUMERIC_TYPE_S16": "3u",
+      "DMUI_NUMERIC_TYPE_U16": "4u",
+      "DMUI_NUMERIC_TYPE_S32": "5u",
+      "DMUI_NUMERIC_TYPE_U32": "6u",
+      "DMUI_NUMERIC_TYPE_S64": "7u",
+      "DMUI_NUMERIC_TYPE_U64": "8u",
+      "DMUI_NUMERIC_TYPE_FLOAT": "9u",
+      "DMUI_NUMERIC_TYPE_DOUBLE": "10u",
+      "DMUI_NUMERIC_PRESENTATION_SLIDER": "0u",
+      "DMUI_NUMERIC_PRESENTATION_DRAG": "1u",
+      "DMUI_NUMERIC_PRESENTATION_INPUT": "2u",
+      "DMUI_NUMERIC_HAS_MINIMUM": "0x00000001u",
+      "DMUI_NUMERIC_HAS_MAXIMUM": "0x00000002u",
+      "DMUI_NUMERIC_HAS_STEP": "0x00000004u",
+      "DMUI_NUMERIC_CLAMP": "0x00000008u",
+      "DMUI_NUMERIC_LOGARITHMIC": "0x00000010u",
+      "DMUI_CHOICE_PRESENTATION_DROPDOWN": "0u",
+      "DMUI_CHOICE_PRESENTATION_BUTTONS": "1u",
+      "DMUI_CHOICE_PRESENTATION_LIST": "2u",
+      "DMUI_COLOR_EDIT_ALPHA": "0x00000001u",
+      "DMUI_COLOR_EDIT_MAX_PRESETS": "64u",
+      "DMUI_KEY_CAPTURE_SLOT_KEYBOARD_MOUSE": "0u",
+      "DMUI_KEY_CAPTURE_SLOT_GAMEPAD": "1u",
+      "DMUI_KEY_CAPTURE_ALLOW_CLEAR": "0x00000001u",
+      "DMUI_KEY_CAPTURE_READ_ONLY": "0x00000002u",
+      "DMUI_KEY_CHORD_CAPACITY": "32u",
+      "DMUI_STRING_LIST_EVENT_NONE": "0u",
+      "DMUI_STRING_LIST_EVENT_ADDED": "1u",
+      "DMUI_STRING_LIST_EVENT_REMOVED": "2u",
+      "DMUI_SECTION_HAS_COUNT": "0x00000001u",
+      "DMUI_SECTION_COLLAPSIBLE": "0x00000002u",
+      "DMUI_SECTION_COLLAPSED": "0x00000004u",
+      "DMUI_FIELD_LAYOUT_LABEL_VALUE": "0u",
+      "DMUI_FIELD_LAYOUT_FULL_SPAN": "1u",
+      "DMUI_FIELD_CHANGED": "0x00000001u",
+      "DMUI_FIELD_RESTART_REQUIRED": "0x00000002u",
+      "DMUI_FIELD_OPTION_RESTART_REQUIRED": "0x00000001u",
+      "DMUI_FIELD_OPTION_VALUE_UNAVAILABLE": "0x00000002u",
+      "DMUI_FIELD_OPTION_NO_LABEL": "0x00000004u",
+      "DMUI_FIELD_FEEDBACK_MAX_MESSAGE_BYTES": "16384u",
+      "DMUI_FIELD_KIND_TOGGLE": "1u",
+      "DMUI_FIELD_KIND_NUMERIC": "2u",
+      "DMUI_FIELD_KIND_CHOICE": "3u",
+      "DMUI_FIELD_KIND_COLOR": "4u",
+      "DMUI_FIELD_KIND_VECTOR": "5u",
+      "DMUI_FIELD_KIND_KEY_CAPTURE": "6u",
+      "DMUI_FIELD_KIND_TEXT": "7u",
+      "DMUI_FIELD_DECLARATION_RESTART_REQUIRED": "0x00000001u",
+      "DMUI_FIELD_DECLARATION_HAS_ACCEPTED_MINIMUM": "0x00000002u",
+      "DMUI_FIELD_DECLARATION_HAS_ACCEPTED_MAXIMUM": "0x00000004u",
+      "DMUI_LAYOUT_HORIZONTAL": "0u",
+      "DMUI_LAYOUT_VERTICAL": "1u",
+      "DMUI_LAYOUT_CELL_FIT": "0u",
+      "DMUI_LAYOUT_CELL_FILL": "1u",
+      "DMUI_LAYOUT_CELL_UNITS": "2u",
+      "DMUI_LAYOUT_MAX_CELLS": "8u",
+      "DMUI_TABLE_COLUMN_DEFAULT_SORT": "0x00000001u",
+      "DMUI_TABLE_COLUMN_DESCENDING": "0x00000002u",
+      "DMUI_TABLE_SORTABLE": "0x00000001u",
+      "DMUI_TABLE_SORT_CLEARABLE": "0x00000002u",
+      "DMUI_TABLE_NO_HEADER": "0x00000004u",
+      "DMUI_TABLE_NO_SORT": "0xFFFFFFFFu",
+      "DMUI_PANEL_NO_BACKGROUND": "0x00000001u",
+      "DMUI_PANEL_SCROLLABLE": "0x00000002u",
+      "DMUI_CANVAS_FOCUSABLE": "0x00000001u",
+      "DMUI_DRAW_LINE": "1u",
+      "DMUI_DRAW_RECT": "2u",
+      "DMUI_DRAW_RECT_FILLED": "3u",
+      "DMUI_DRAW_CIRCLE": "4u",
+      "DMUI_DRAW_CIRCLE_FILLED": "5u",
+      "DMUI_DRAW_TRIANGLE": "6u",
+      "DMUI_DRAW_TRIANGLE_FILLED": "7u",
+      "DMUI_DRAW_BEZIER": "8u",
+      "DMUI_DRAW_POLYLINE": "9u",
+      "DMUI_DRAW_POLYGON_FILLED": "10u",
+      "DMUI_DRAW_TEXT": "11u",
+      "DMUI_DRAW_IMAGE": "12u",
+      "DMUI_DRAW_PUSH_CLIP": "13u",
+      "DMUI_DRAW_POP_CLIP": "14u",
+      "DMUI_DRAW_MAX_BYTES": "1048576u",
+      "DMUI_ACTION_TOOLBAR": "0x00000001u",
+      "DMUI_ACTION_BINDABLE": "0x00000002u",
+      "DMUI_ACTION_EVENT_PRESSED": "1u",
+      "DMUI_ACTION_EVENT_RELEASED": "2u",
+      "DMUI_ACTION_SOURCE_KEY": "1u",
+      "DMUI_ACTION_SOURCE_BUTTON": "2u",
+      "DMUI_ACTION_CONTEXT_ALWAYS": "0u",
+      "DMUI_ACTION_CONTEXT_HOST_INPUT_INACTIVE": "1u",
+      "DMUI_ACTION_CONTEXT_GAMEPLAY_UNOBSTRUCTED": "2u",
+      "DMUI_ACTION_BINDING_BOUND": "0u",
+      "DMUI_ACTION_BINDING_UNBOUND_USER": "1u",
+      "DMUI_ACTION_BINDING_UNBOUND_DEFAULT_CONFLICT": "2u",
+      "DMUI_ACTION_BINDING_UNBOUND_NEVER_SET": "3u",
+      "DMUI_ACTION_BINDING_UNBOUND_OVERRIDE_CONFLICT": "4u",
+      "DMUI_ACTION_BINDING_UNBOUND_INVALID_OVERRIDE": "5u",
       "DMUI_CLIENT_CAPABILITY_NONE": "0u",
       "DMUI_CLIENT_CAPABILITY_RENDERER_REPLACEMENT": "0x00000001u",
       "DMUI_CLIENT_ORIGIN_NATIVE": "0u",
@@ -3890,24 +1306,16 @@
       "DMUI_INVALID_PAGE_HANDLE": "((DMUI_PageHandle)0u)",
       "DMUI_INVALID_ACTION_HANDLE": "((DMUI_ActionHandle)0u)",
       "DMUI_INVALID_FRAME_OBSERVER_HANDLE": "((DMUI_FrameObserverHandle)0u)",
-      "DMUI_INVALID_HOTKEY_ACTION_HANDLE": "((DMUI_HotkeyActionHandle)0u)",
       "DMUI_INVALID_PAGE_ACTIVITY_OBSERVER_HANDLE": "((DMUI_PageActivityObserverHandle)0u)",
       "DMUI_INVALID_IMAGE_HANDLE": "((DMUI_ImageHandle)0u)",
       "DMUI_INVALID_DIALOG_HANDLE": "((DMUI_DialogHandle)0u)",
       "DMUI_PAGE_ACTIVITY_ACTIVATED": "1u",
       "DMUI_PAGE_ACTIVITY_CHANGED": "2u",
       "DMUI_PAGE_ACTIVITY_DEACTIVATED": "3u",
-      "DMUI_SETTINGS_ROW_LAYOUT_LABEL_VALUE": "0u",
-      "DMUI_SETTINGS_ROW_LAYOUT_FULL_SPAN": "1u",
-      "DMUI_FIELD_LAYOUT_LABEL_VALUE": "0u",
-      "DMUI_FIELD_LAYOUT_FULL_SPAN": "1u",
-      "DMUI_FIELD_FEEDBACK_SEVERITY_INFO": "0u",
-      "DMUI_FIELD_FEEDBACK_SEVERITY_WARNING": "1u",
-      "DMUI_FIELD_FEEDBACK_SEVERITY_ERROR": "2u",
-      "DMUI_FIELD_FEEDBACK_MAX_MESSAGE_BYTES": "16384u",
-      "DMUI_HOTKEY_CONTEXT_ALWAYS": "0u",
-      "DMUI_HOTKEY_CONTEXT_HOST_INPUT_INACTIVE": "1u",
-      "DMUI_HOTKEY_CONTEXT_GAMEPLAY_UNOBSTRUCTED": "2u",
+      "DMUI_IMAGE_KIND_PIXELS": "1u",
+      "DMUI_IMAGE_KIND_FILE": "2u",
+      "DMUI_IMAGE_KIND_MEMORY": "3u",
+      "DMUI_IMAGE_KIND_D3D11_VIEW": "4u",
       "DMUI_IMAGE_STATUS_READY": "0u",
       "DMUI_IMAGE_STATUS_INVALIDATED": "1u",
       "DMUI_IMAGE_STATUS_RELEASED": "2u",
@@ -3945,33 +1353,64 @@
       "DMUI_EXTERNAL_TARGET_VIRTUAL_FILE": "4u",
       "DMUI_EXTERNAL_TARGET_VIRTUAL_FILE_PARENT": "5u",
       "DMUI_LINK_ACTION_COPY_TARGET": "0u",
-      "DMUI_LINK_ACTION_OPEN_EXTERNAL": "1u",
-      "DMUI_TEXT_VIEW_NO_OFFSET": "SIZE_MAX"
+      "DMUI_LINK_ACTION_OPEN_EXTERNAL": "1u"
     },
     "types": {
       "DMUI_Result": "uint32_t",
       "DMUI_HostState": "uint32_t",
       "DMUI_UnavailableReason": "uint32_t",
       "DMUI_PageKind": "uint32_t",
-      "DMUI_StatusSeverity": "uint32_t",
+      "DMUI_Severity": "uint32_t",
       "DMUI_FontRole": "uint32_t",
-      "DMUI_SettingsAction": "uint32_t",
-      "DMUI_HotkeyBindingState": "uint32_t",
+      "DMUI_Tone": "uint32_t",
+      "DMUI_TextSpanFlags": "uint32_t",
+      "DMUI_TextOptionFlags": "uint32_t",
+      "DMUI_TextAlign": "uint32_t",
+      "DMUI_TextStyle": "uint32_t",
+      "DMUI_TextViewFlags": "uint32_t",
+      "DMUI_TextViewScrollCommand": "uint32_t",
+      "DMUI_TextViewEvents": "uint32_t",
+      "DMUI_ButtonStyle": "uint32_t",
+      "DMUI_TextInputStyle": "uint32_t",
+      "DMUI_TextInputFlags": "uint32_t",
+      "DMUI_TextInputEvents": "uint32_t",
+      "DMUI_NumericType": "uint32_t",
+      "DMUI_NumericPresentation": "uint32_t",
+      "DMUI_NumericFlags": "uint32_t",
+      "DMUI_ChoicePresentation": "uint32_t",
+      "DMUI_ColorEditFlags": "uint32_t",
+      "DMUI_KeyCaptureSlot": "uint32_t",
+      "DMUI_KeyCaptureFlags": "uint32_t",
+      "DMUI_StringListEvent": "uint32_t",
+      "DMUI_SectionFlags": "uint32_t",
+      "DMUI_FieldLayout": "uint32_t",
+      "DMUI_FieldFlags": "uint32_t",
+      "DMUI_FieldOptionFlags": "uint32_t",
+      "DMUI_FieldKind": "uint32_t",
+      "DMUI_FieldDeclarationFlags": "uint32_t",
+      "DMUI_LayoutDirection": "uint32_t",
+      "DMUI_LayoutCellKind": "uint32_t",
+      "DMUI_TableColumnFlags": "uint32_t",
+      "DMUI_TableFlags": "uint32_t",
+      "DMUI_PanelFlags": "uint32_t",
+      "DMUI_CanvasFlags": "uint32_t",
+      "DMUI_DrawCommandKind": "uint32_t",
+      "DMUI_ActionFlags": "uint32_t",
+      "DMUI_ActionEventKind": "uint32_t",
+      "DMUI_ActionSource": "uint32_t",
+      "DMUI_ActionContextPolicy": "uint32_t",
+      "DMUI_ActionBindingState": "uint32_t",
       "DMUI_ClientCapabilities": "uint32_t",
       "DMUI_ClientOrigin": "uint32_t",
       "DMUI_ClientHandle": "uint64_t",
       "DMUI_PageHandle": "uint64_t",
       "DMUI_ActionHandle": "uint64_t",
       "DMUI_FrameObserverHandle": "uint64_t",
-      "DMUI_HotkeyActionHandle": "uint64_t",
       "DMUI_PageActivityObserverHandle": "uint64_t",
       "DMUI_ImageHandle": "uint64_t",
       "DMUI_DialogHandle": "uint64_t",
       "DMUI_PageActivityKind": "uint32_t",
-      "DMUI_SettingsRowLayout": "uint32_t",
-      "DMUI_FieldLayout": "uint32_t",
-      "DMUI_FieldFeedbackSeverity": "uint32_t",
-      "DMUI_HotkeyContextPolicy": "uint32_t",
+      "DMUI_ImageKind": "uint32_t",
       "DMUI_ImageStatus": "uint32_t",
       "DMUI_PixelFormat": "uint32_t",
       "DMUI_OverlayAnchor": "uint32_t",
@@ -3986,197 +1425,201 @@
       "DMUI_HostReadyCallback": "void (const DMUI_HostReadyInfo* info, void* userData)",
       "DMUI_HostUnavailableCallback": "void (DMUI_UnavailableReason reason, void* userData)",
       "DMUI_PageDrawCallback": "DMUI_Result (void* userData)",
-      "DMUI_ActionCallback": "DMUI_Result (void* userData)",
       "DMUI_PageActivityCallback": "void (const DMUI_PageActivityInfo* info, void* userData)",
       "DMUI_FrameCallback": "void (void* userData)",
-      "DMUI_HotkeyCallback": "void (DMUI_HotkeyActionHandle action, uint32_t pressed, void* userData)",
+      "DMUI_ActionCallback": "DMUI_Result (const DMUI_ActionEvent* event, void* userData)",
       "DMUI_ResizeTextBufferFn": "DMUI_Result (void* userData, size_t minimumCapacity, char** data, size_t* capacity) DMUI_NOEXCEPT",
+      "DMUI_TextStyleFn": "DMUI_Result (void* userData, const char* text, size_t length, const DMUI_TextSpan** spans, size_t* count) DMUI_NOEXCEPT",
+      "DMUI_ImGuiAllocateFn": "void* (size_t size, void* userData)",
+      "DMUI_ImGuiFreeFn": "void (void* pointer, void* userData)",
       "DMUI_RegisterClientFn": "DMUI_Result (const DMUI_ClientDescriptor* descriptor, DMUI_ClientHandle* client) DMUI_NOEXCEPT",
       "DMUI_RegisterCategoryFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_CategoryDescriptor* descriptor) DMUI_NOEXCEPT",
       "DMUI_RegisterPageFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_PageDescriptor* descriptor, DMUI_PageHandle* page) DMUI_NOEXCEPT",
-      "DMUI_QueryStateFn": "DMUI_Result (DMUI_HostStateInfo* state) DMUI_NOEXCEPT",
-      "DMUI_RequestFrameFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_PageHandle page) DMUI_NOEXCEPT",
-      "DMUI_ReleaseFrameFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_PageHandle page) DMUI_NOEXCEPT",
-      "DMUI_IsMenuVisibleFn": "DMUI_Result (uint32_t* visible) DMUI_NOEXCEPT",
+      "DMUI_GetStateFn": "DMUI_Result (DMUI_HostStateInfo* state) DMUI_NOEXCEPT",
       "DMUI_SelectPageFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_PageHandle page) DMUI_NOEXCEPT",
-      "DMUI_AttachSwapChainFn": "DMUI_Result (DMUI_ClientHandle client, void* nativeSwapChain) DMUI_NOEXCEPT",
-      "DMUI_RegisterActionFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_ActionDescriptor* descriptor, DMUI_ActionHandle* action) DMUI_NOEXCEPT",
-      "DMUI_SetStatusFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_StatusSeverity severity, const char* message) DMUI_NOEXCEPT",
-      "DMUI_PushFontFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_FontRole role) DMUI_NOEXCEPT",
-      "DMUI_PopFontFn": "DMUI_Result (DMUI_ClientHandle client) DMUI_NOEXCEPT",
-      "DMUI_DrawSectionHeaderFn": "DMUI_Result (DMUI_ClientHandle client, const char* text, uint32_t glyph) DMUI_NOEXCEPT",
-      "DMUI_DrawBulletTextFn": "DMUI_Result (DMUI_ClientHandle client, const char* text) DMUI_NOEXCEPT",
-      "DMUI_DrawSearchInputFn": "DMUI_Result (DMUI_ClientHandle client, const char* id, const char* hint, char* buffer, size_t capacity, uint32_t* changed) DMUI_NOEXCEPT",
-      "DMUI_DrawSearchInputBufferFn": "DMUI_Result (DMUI_ClientHandle client, const char* id, const char* hint, DMUI_TextBuffer* buffer, uint32_t* changed) DMUI_NOEXCEPT",
-      "DMUI_DrawTextViewFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_TextViewDescriptor* descriptor, DMUI_TextViewState* state) DMUI_NOEXCEPT",
-      "DMUI_DrawCollapsingSectionHeaderFn": "DMUI_Result (DMUI_ClientHandle client, const char* key, const char* text, uint32_t glyph, uint32_t* expanded, size_t count) DMUI_NOEXCEPT",
-      "DMUI_DrawLinkRowFn": "DMUI_Result (DMUI_ClientHandle client, const char* id, const DMUI_LinkDescriptor* links, size_t count) DMUI_NOEXCEPT",
-      "DMUI_DrawFaqFn": "DMUI_Result (DMUI_ClientHandle client, const char* id, const DMUI_FaqEntry* entries, size_t count) DMUI_NOEXCEPT",
-      "DMUI_ReportDiagnosticFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_DiagnosticDescriptor* diagnostic) DMUI_NOEXCEPT",
-      "DMUI_DrawSettingsActionButtonFn": "DMUI_Result (DMUI_ClientHandle client, const char* id, DMUI_Vec2 origin, DMUI_Vec2 size, DMUI_SettingsAction action, const char* fallbackLabel, const char* tooltip, uint32_t enabled, uint32_t* pressed) DMUI_NOEXCEPT",
-      "DMUI_SettingsActionButtonWidthFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_SettingsAction action, const char* fallbackLabel, float buttonExtent, float* width) DMUI_NOEXCEPT",
-      "DMUI_SettingsActionButtonExtentFn": "DMUI_Result (DMUI_ClientHandle client, float* extent) DMUI_NOEXCEPT",
+      "DMUI_SetFrameDemandFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_PageHandle page, uint32_t demanded) DMUI_NOEXCEPT",
       "DMUI_RegisterFrameObserverFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_FrameObserverDescriptor* descriptor, DMUI_FrameObserverHandle* observer) DMUI_NOEXCEPT",
-      "DMUI_QueryVideoMemoryFn": "DMUI_Result (DMUI_ClientHandle client, uint64_t* used, uint64_t* budget) DMUI_NOEXCEPT",
-      "DMUI_RegisterHotkeyActionFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_HotkeyActionDescriptor* descriptor, DMUI_HotkeyActionHandle* action) DMUI_NOEXCEPT",
-      "DMUI_QueryHotkeyBindingFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_HotkeyActionHandle action, DMUI_HotkeyBindingInfo* binding) DMUI_NOEXCEPT",
-      "DMUI_UnregisterHotkeyActionFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_HotkeyActionHandle action) DMUI_NOEXCEPT",
-      "DMUI_BeginSettingsTableFn": "DMUI_Result (DMUI_ClientHandle client, const char* id, uint32_t* visible) DMUI_NOEXCEPT",
-      "DMUI_BeginSettingsRowFn": "DMUI_Result (DMUI_ClientHandle client, const char* id, const char* label, const char* description, uint32_t* visible) DMUI_NOEXCEPT",
-      "DMUI_EndSettingsRowFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_SettingsRowOptions* options, uint32_t* resetPressed) DMUI_NOEXCEPT",
-      "DMUI_EndSettingsTableFn": "DMUI_Result (DMUI_ClientHandle client) DMUI_NOEXCEPT",
-      "DMUI_BeginSettingsRowExFn": "DMUI_Result (DMUI_ClientHandle client, const char* id, const char* label, const char* description, const DMUI_SettingsRowBeginOptions* options, uint32_t* visible) DMUI_NOEXCEPT",
       "DMUI_RegisterPageActivityObserverFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_PageActivityObserverDescriptor* descriptor, DMUI_PageActivityObserverHandle* observer) DMUI_NOEXCEPT",
-      "DMUI_SetHotkeyActionEnabledFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_HotkeyActionHandle action, uint32_t enabled) DMUI_NOEXCEPT",
-      "DMUI_ImportD3D11ImageFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_D3D11ImageDescriptor* descriptor, DMUI_ImageHandle* image) DMUI_NOEXCEPT",
-      "DMUI_ReleaseImageFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_ImageHandle image) DMUI_NOEXCEPT",
-      "DMUI_QueryImageFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_ImageHandle image, DMUI_ImageInfo* info) DMUI_NOEXCEPT",
-      "DMUI_ConfigureOverlayFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_PageHandle page, const DMUI_ManagedOverlayOptions* options) DMUI_NOEXCEPT",
-      "DMUI_QueryOverlayFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_PageHandle page, DMUI_ManagedOverlayPlacement* placement) DMUI_NOEXCEPT",
-      "DMUI_ResetOverlayFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_PageHandle page) DMUI_NOEXCEPT",
-      "DMUI_RequestOverlayFocusFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_PageHandle page) DMUI_NOEXCEPT",
-      "DMUI_ReleaseOverlayFocusFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_PageHandle page) DMUI_NOEXCEPT",
-      "DMUI_QueryOverlayFocusFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_PageHandle page, DMUI_OverlayFocusInfo* info) DMUI_NOEXCEPT",
-      "DMUI_ResolveTextFn": "DMUI_Result (const char* owner, const char* key, char* buffer, uint32_t capacity, uint32_t* requiredCapacity) DMUI_NOEXCEPT",
+      "DMUI_DeclareFieldsFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_FieldDeclaration* fields, uint32_t count) DMUI_NOEXCEPT",
+      "DMUI_RevealFieldFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_PageHandle page, const char* fieldId) DMUI_NOEXCEPT",
+      "DMUI_RegisterActionFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_ActionDescriptor* descriptor, DMUI_ActionHandle* action) DMUI_NOEXCEPT",
+      "DMUI_UnregisterActionFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_ActionHandle action) DMUI_NOEXCEPT",
+      "DMUI_SetActionEnabledFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_ActionHandle action, uint32_t enabled) DMUI_NOEXCEPT",
+      "DMUI_GetActionBindingFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_ActionHandle action, DMUI_ActionBindingInfo* binding) DMUI_NOEXCEPT",
+      "DMUI_SetStatusFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_Severity severity, const char* message) DMUI_NOEXCEPT",
       "DMUI_PostNotificationFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_NotificationDescriptor* descriptor) DMUI_NOEXCEPT",
+      "DMUI_ReportDiagnosticFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_DiagnosticDescriptor* diagnostic) DMUI_NOEXCEPT",
       "DMUI_RequestDialogFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_DialogDescriptor* descriptor, DMUI_DialogHandle* dialog) DMUI_NOEXCEPT",
       "DMUI_PollDialogEventFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_DialogHandle dialog, DMUI_DialogEvent* event, char* textBuffer, uint32_t textCapacity) DMUI_NOEXCEPT",
       "DMUI_ResolveDialogSubmissionFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_DialogHandle dialog, uint64_t submissionId, uint32_t accepted, const char* error) DMUI_NOEXCEPT",
       "DMUI_CancelDialogFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_DialogHandle dialog) DMUI_NOEXCEPT",
-      "DMUI_CreateImageFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_ImageDescriptor* descriptor, DMUI_ImageHandle* image) DMUI_NOEXCEPT",
+      "DMUI_CreateImageFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_ImageKind kind, const void* descriptor, DMUI_ImageHandle* image) DMUI_NOEXCEPT",
       "DMUI_UpdateImageFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_ImageHandle image, const DMUI_ImageDescriptor* descriptor) DMUI_NOEXCEPT",
-      "DMUI_LoadImageFileFn": "DMUI_Result (DMUI_ClientHandle client, const char* utf8Path, DMUI_ImageHandle* image) DMUI_NOEXCEPT",
-      "DMUI_OpenExternalFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_ExternalOpenDescriptor* descriptor, uint32_t* nativeError) DMUI_NOEXCEPT",
+      "DMUI_ReleaseImageFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_ImageHandle image) DMUI_NOEXCEPT",
+      "DMUI_GetImageInfoFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_ImageHandle image, DMUI_ImageInfo* info) DMUI_NOEXCEPT",
+      "DMUI_ConfigureOverlayFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_PageHandle page, const DMUI_ManagedOverlayOptions* options) DMUI_NOEXCEPT",
+      "DMUI_ResetOverlayFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_PageHandle page) DMUI_NOEXCEPT",
+      "DMUI_SetOverlayFocusFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_PageHandle page, uint32_t focused) DMUI_NOEXCEPT",
+      "DMUI_GetOverlayInfoFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_PageHandle page, DMUI_OverlayInfo* info) DMUI_NOEXCEPT",
+      "DMUI_ResolveTextFn": "DMUI_Result (const char* owner, const char* key, char* buffer, uint32_t capacity, uint32_t* requiredCapacity) DMUI_NOEXCEPT",
       "DMUI_ResolveIconGlyphFn": "DMUI_Result (const DMUI_IconResolutionRequest* request, uint32_t* glyph) DMUI_NOEXCEPT",
-      "DMUI_BeginFieldFn": "DMUI_Result (DMUI_ClientHandle client, const char* id, const char* label, const char* description, const DMUI_FieldBeginOptions* options, uint32_t* visible) DMUI_NOEXCEPT",
-      "DMUI_SetFieldFeedbackFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_FieldFeedback* feedback) DMUI_NOEXCEPT",
-      "DMUI_EndFieldFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_FieldEndOptions* options, uint32_t* resetPressed) DMUI_NOEXCEPT"
+      "DMUI_OpenExternalFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_ExternalOpenDescriptor* descriptor, uint32_t* nativeError) DMUI_NOEXCEPT",
+      "DMUI_AttachSwapChainFn": "DMUI_Result (DMUI_ClientHandle client, void* nativeSwapChain) DMUI_NOEXCEPT"
     },
     "structs": {
+      "DMUI_Vec2": [
+        "float x",
+        "float y"
+      ],
+      "DMUI_LayoutCell": [
+        "DMUI_LayoutCellKind kind",
+        "float value"
+      ],
+      "DMUI_Placement": [
+        "DMUI_Vec2 position",
+        "DMUI_Vec2 pivot"
+      ],
+      "DMUI_NumericValue": [
+        "int64_t i",
+        "uint64_t u",
+        "double f"
+      ],
       "DMUI_HostReadyInfo": [
+        "uint32_t structSize",
         "uint32_t abiMajor"
       ],
-      "DMUI_ClientDescriptor": [
-        "const char* id",
-        "const char* displayName",
-        "uint32_t version",
-        "DMUI_HostReadyCallback onHostReady",
-        "DMUI_HostUnavailableCallback onHostUnavailable",
-        "void* userData",
-        "DMUI_ClientCapabilities capabilities",
-        "const char* iconName",
-        "DMUI_ClientOrigin origin",
-        "const char* bridgeSourceLabel"
-      ],
-      "DMUI_PageDescriptor": [
-        "const char* id",
-        "const char* displayName",
-        "const char* categoryId",
-        "const char* summary",
-        "int32_t sortKey",
-        "DMUI_PageKind kind",
-        "DMUI_PageDrawCallback draw",
-        "void* userData",
-        "const char* iconName"
-      ],
-      "DMUI_CategoryDescriptor": [
-        "const char* id",
-        "const char* displayName",
-        "int32_t sortKey",
-        "uint32_t reserved",
-        "const char* iconName"
-      ],
-      "DMUI_ActionDescriptor": [
-        "const char* id",
-        "const char* displayLabel",
-        "const char* iconName",
-        "const char* tooltip",
-        "int32_t sortKey",
-        "DMUI_ActionCallback callback",
-        "void* userData"
-      ],
-      "DMUI_FrameObserverDescriptor": [
-        "DMUI_FrameCallback callback",
-        "void* userData"
-      ],
-      "DMUI_HotkeyActionDescriptor": [
-        "const char* id",
-        "const char* displayName",
-        "const char* suggestedDefaultChord",
-        "DMUI_HotkeyCallback callback",
-        "void* userData",
-        "DMUI_HotkeyContextPolicy contextPolicy",
-        "uint32_t reserved"
-      ],
-      "DMUI_ExternalOpenDescriptor": [
-        "DMUI_ExternalTargetKind targetKind",
-        "const char* target",
-        "const char* application",
-        "const char* const* arguments",
-        "uint32_t argumentCount",
-        "uint32_t reserved",
-        "const char* workingDirectory"
-      ],
-      "DMUI_LinkDescriptor": [
-        "const char* label",
-        "const char* note",
-        "uint32_t glyph",
-        "uint32_t enabled",
-        "DMUI_LinkAction action",
-        "uint32_t reserved",
-        "const DMUI_ExternalOpenDescriptor* external"
-      ],
-      "DMUI_FaqEntry": [
-        "const char* question",
-        "const char* answer"
-      ],
-      "DMUI_DiagnosticDescriptor": [
-        "DMUI_StatusSeverity severity",
-        "const char* scope",
-        "const char* summary",
-        "const char* detail"
-      ],
       "DMUI_PageActivityInfo": [
+        "uint32_t structSize",
         "DMUI_PageActivityKind kind",
         "DMUI_PageHandle previousPage",
         "DMUI_PageHandle activePage"
       ],
+      "DMUI_ActionEvent": [
+        "uint32_t structSize",
+        "DMUI_ActionEventKind kind",
+        "DMUI_ActionHandle action",
+        "DMUI_ActionSource source"
+      ],
+      "DMUI_ClientDescriptor": [
+        "uint32_t structSize",
+        "uint32_t version",
+        "const char* id",
+        "const char* displayName",
+        "DMUI_HostReadyCallback onHostReady",
+        "DMUI_HostUnavailableCallback onHostUnavailable",
+        "void* userData",
+        "const char* icon",
+        "const char* bridgeSourceLabel",
+        "DMUI_ClientCapabilities capabilities",
+        "DMUI_ClientOrigin origin"
+      ],
+      "DMUI_CategoryDescriptor": [
+        "uint32_t structSize",
+        "int32_t sortKey",
+        "const char* id",
+        "const char* displayName",
+        "const char* icon"
+      ],
+      "DMUI_PageDescriptor": [
+        "uint32_t structSize",
+        "DMUI_PageKind kind",
+        "const char* id",
+        "const char* displayName",
+        "const char* categoryId",
+        "const char* summary",
+        "const char* icon",
+        "DMUI_PageDrawCallback draw",
+        "void* userData",
+        "int32_t sortKey"
+      ],
+      "DMUI_ActionDescriptor": [
+        "uint32_t structSize",
+        "DMUI_ActionFlags flags",
+        "const char* id",
+        "const char* displayName",
+        "const char* icon",
+        "const char* tooltip",
+        "const char* suggestedChord",
+        "DMUI_ActionCallback callback",
+        "void* userData",
+        "int32_t sortKey",
+        "DMUI_ActionContextPolicy contextPolicy"
+      ],
+      "DMUI_ActionBindingInfo": [
+        "uint32_t structSize",
+        "DMUI_ActionBindingState state",
+        "char chord[DMUI_KEY_CHORD_CAPACITY]"
+      ],
+      "DMUI_FrameObserverDescriptor": [
+        "uint32_t structSize",
+        "DMUI_FrameCallback callback",
+        "void* userData"
+      ],
       "DMUI_PageActivityObserverDescriptor": [
+        "uint32_t structSize",
         "DMUI_PageActivityCallback callback",
         "void* userData"
       ],
-      "DMUI_HotkeyBindingInfo": [
-        "DMUI_HotkeyBindingState state",
-        "char chord[32]"
-      ],
       "DMUI_HostStateInfo": [
+        "uint32_t structSize",
         "DMUI_HostState state",
         "DMUI_UnavailableReason unavailableReason",
         "uint32_t registrationOpen",
         "uint32_t clientCount",
         "uint32_t pageCount",
-        "uint32_t demandedOverlayCount"
-      ],
-      "DMUI_Vec2": [
-        "float x",
-        "float y"
+        "uint32_t demandedOverlayCount",
+        "uint32_t menuVisible"
       ],
       "DMUI_TextBuffer": [
+        "uint32_t structSize",
         "char* data",
         "size_t capacity",
         "DMUI_ResizeTextBufferFn resize",
         "void* userData"
       ],
-      "DMUI_TextEditState": [
-        "uint32_t events",
+      "DMUI_TextSpan": [
+        "uint32_t structSize",
+        "DMUI_TextSpanFlags flags",
+        "size_t offset",
+        "size_t length",
+        "DMUI_Tone foreground",
+        "DMUI_Tone background",
+        "uint32_t foregroundColor",
+        "uint32_t backgroundColor",
+        "DMUI_FontRole role",
+        "uint64_t userId"
+      ],
+      "DMUI_TextOptions": [
+        "uint32_t structSize",
+        "DMUI_TextOptionFlags flags",
+        "DMUI_TextAlign align",
+        "DMUI_TextStyle style",
+        "DMUI_Tone tone"
+      ],
+      "DMUI_TextInputOptions": [
+        "uint32_t structSize",
+        "DMUI_TextInputStyle style",
+        "const char* hint",
+        "size_t cursor",
+        "DMUI_TextInputFlags flags",
+        "uint32_t maxBytes",
+        "uint32_t lines",
+        "DMUI_TextStyleFn styleSpans",
+        "void* styleUserData"
+      ],
+      "DMUI_TextInputState": [
+        "uint32_t structSize",
+        "DMUI_TextInputEvents events",
         "uint32_t active",
+        "float lineHeight",
         "size_t cursor",
         "size_t selectionStart",
         "size_t selectionEnd",
-        "DMUI_Vec2 caretPosition",
-        "float lineHeight"
+        "DMUI_Vec2 caretPosition"
       ],
       "DMUI_TextViewDescriptor": [
+        "uint32_t structSize",
+        "DMUI_TextViewFlags flags",
         "const char* id",
         "const char* text",
         "size_t textLength",
@@ -4185,95 +1628,531 @@
         "const size_t* matchByteOffsets",
         "size_t matchCount",
         "size_t matchByteLength",
+        "const DMUI_TextSpan* spans",
+        "size_t spanCount",
         "uint64_t contentRevision",
         "uint64_t matchRevision",
-        "DMUI_Vec2 viewport"
+        "uint64_t spanRevision",
+        "uint64_t firstLineNumber",
+        "float heightUnits"
       ],
       "DMUI_TextViewState": [
+        "uint32_t structSize",
+        "DMUI_TextViewScrollCommand scrollCommand",
         "uint64_t contentRevision",
         "uint64_t matchRevision",
         "size_t activeMatch",
-        "size_t revealByteOffset"
+        "size_t revealByteOffset",
+        "size_t spanIndex",
+        "uint64_t userId",
+        "uint32_t atBottom",
+        "DMUI_TextViewEvents events"
       ],
-      "DMUI_Vec4": [
-        "float x",
-        "float y",
-        "float z",
-        "float w"
-      ],
-      "DMUI_StyleMetrics": [
-        "DMUI_Vec2 itemSpacing",
-        "DMUI_Vec2 framePadding",
-        "DMUI_Vec2 itemInnerSpacing",
-        "DMUI_Vec2 cellPadding",
-        "DMUI_Vec2 windowPadding",
-        "float indentSpacing",
-        "float scrollbarSize",
-        "float fontSizeBase",
-        "float alpha",
-        "float frameRounding",
-        "float frameBorderSize",
-        "float sectionGap",
-        "DMUI_Vec2 panelPadding"
-      ],
-      "DMUI_SettingsRowOptions": [
-        "uint32_t resetVisible",
-        "uint32_t resetEnabled"
-      ],
-      "DMUI_SettingsRowBeginOptions": [
-        "DMUI_SettingsRowLayout layout"
-      ],
-      "DMUI_FieldBeginOptions": [
-        "DMUI_FieldLayout layout"
-      ],
-      "DMUI_FieldEndOptions": [
-        "uint32_t resetVisible",
-        "uint32_t resetEnabled"
+      "DMUI_FieldDescriptor": [
+        "uint32_t structSize",
+        "DMUI_FieldLayout layout",
+        "const char* id",
+        "const char* label",
+        "const char* description",
+        "DMUI_FieldFlags flags"
       ],
       "DMUI_FieldFeedback": [
-        "DMUI_FieldFeedbackSeverity severity",
+        "uint32_t structSize",
+        "DMUI_Severity severity",
         "const char* message"
       ],
-      "DMUI_ThemeColors": [
-        "DMUI_Vec4 success",
-        "DMUI_Vec4 warning",
-        "DMUI_Vec4 error",
-        "DMUI_Vec4 info",
-        "DMUI_Vec4 muted",
-        "DMUI_Vec4 accent",
-        "DMUI_Vec4 accentMuted",
-        "DMUI_Vec4 panel",
-        "DMUI_Vec4 statusDisable",
-        "DMUI_Vec4 statusError",
-        "DMUI_Vec4 statusWarning",
-        "DMUI_Vec4 statusRestartNeeded",
-        "DMUI_Vec4 statusCurrentHotkey",
-        "DMUI_Vec4 statusSuccess",
-        "DMUI_Vec4 statusInfo"
+      "DMUI_FieldSection": [
+        "uint32_t structSize",
+        "const char* id",
+        "const char* title"
       ],
-      "DMUI_D3D11ImageDescriptor": [
-        "void* shaderResourceView",
-        "uint32_t contentWidth",
-        "uint32_t contentHeight"
+      "DMUI_FieldDeclaration": [
+        "uint32_t structSize",
+        "DMUI_FieldKind kind",
+        "const char* id",
+        "const char* label",
+        "const char* help",
+        "const char* pageId",
+        "const DMUI_FieldSection* sections",
+        "const char* searchWords",
+        "const void* descriptor",
+        "const char* defaultText",
+        "uint32_t sectionCount",
+        "DMUI_FieldDeclarationFlags flags",
+        "DMUI_NumericValue acceptedMinimum",
+        "DMUI_NumericValue acceptedMaximum"
+      ],
+      "DMUI_FieldOptions": [
+        "uint32_t structSize",
+        "DMUI_FieldOptionFlags flags",
+        "const char* label",
+        "const void* descriptor",
+        "const DMUI_FieldFeedback* feedback"
+      ],
+      "DMUI_FieldResult": [
+        "uint32_t structSize",
+        "uint32_t changed",
+        "uint32_t completed",
+        "uint32_t reset"
+      ],
+      "DMUI_SectionDescriptor": [
+        "uint32_t structSize",
+        "DMUI_SectionFlags flags",
+        "const char* id",
+        "const char* title",
+        "const char* icon",
+        "uint32_t count"
+      ],
+      "DMUI_ToggleDescriptor": [
+        "uint32_t structSize",
+        "uint32_t value",
+        "const char* id",
+        "const char* label"
+      ],
+      "DMUI_ToggleResult": [
+        "uint32_t structSize",
+        "uint32_t value",
+        "uint32_t changed",
+        "uint32_t completed"
+      ],
+      "DMUI_NumericDescriptor": [
+        "uint32_t structSize",
+        "DMUI_NumericType type",
+        "const char* id",
+        "const char* format",
+        "const char* unit",
+        "DMUI_NumericPresentation presentation",
+        "DMUI_NumericFlags flags",
+        "DMUI_NumericValue value",
+        "DMUI_NumericValue minimum",
+        "DMUI_NumericValue maximum",
+        "DMUI_NumericValue step",
+        "DMUI_NumericValue stepOrigin",
+        "float dragSpeed"
+      ],
+      "DMUI_NumericResult": [
+        "uint32_t structSize",
+        "uint32_t changed",
+        "uint32_t completed",
+        "DMUI_NumericValue value"
+      ],
+      "DMUI_VectorDescriptor": [
+        "uint32_t structSize",
+        "DMUI_NumericType type",
+        "const char* id",
+        "const char* format",
+        "const char* unit",
+        "DMUI_NumericFlags flags",
+        "uint32_t componentCount",
+        "DMUI_NumericValue values[4]",
+        "DMUI_NumericValue minimum",
+        "DMUI_NumericValue maximum",
+        "DMUI_NumericValue step",
+        "DMUI_NumericValue stepOrigin"
+      ],
+      "DMUI_VectorResult": [
+        "uint32_t structSize",
+        "uint32_t changed",
+        "uint32_t completed",
+        "DMUI_NumericValue values[4]"
+      ],
+      "DMUI_ChoiceOption": [
+        "uint32_t structSize",
+        "uint32_t enabled",
+        "const char* label",
+        "const char* description"
+      ],
+      "DMUI_ChoiceDescriptor": [
+        "uint32_t structSize",
+        "uint32_t optionCount",
+        "const char* id",
+        "const DMUI_ChoiceOption* options",
+        "const char* unmatchedLabel",
+        "int32_t selected",
+        "DMUI_ChoicePresentation presentation"
+      ],
+      "DMUI_ChoiceResult": [
+        "uint32_t structSize",
+        "int32_t selected",
+        "uint32_t changed",
+        "uint32_t completed"
+      ],
+      "DMUI_ColorPreset": [
+        "uint32_t structSize",
+        "uint32_t rgba",
+        "const char* name",
+        "const char* description"
+      ],
+      "DMUI_ColorEditDescriptor": [
+        "uint32_t structSize",
+        "uint32_t presetCount",
+        "const char* id",
+        "const DMUI_ColorPreset* presets",
+        "const char* presetsLabel",
+        "uint32_t rgba",
+        "DMUI_ColorEditFlags flags"
+      ],
+      "DMUI_ColorEditResult": [
+        "uint32_t structSize",
+        "uint32_t rgba",
+        "uint32_t changed",
+        "uint32_t completed"
+      ],
+      "DMUI_KeyCaptureDescriptor": [
+        "uint32_t structSize",
+        "DMUI_KeyCaptureSlot slot",
+        "const char* id",
+        "const char* binding",
+        "const char* displayText",
+        "const char* details",
+        "const char* warning",
+        "DMUI_KeyCaptureFlags flags"
+      ],
+      "DMUI_KeyCaptureResult": [
+        "uint32_t structSize",
+        "uint32_t changed",
+        "uint32_t completed",
+        "char chord[DMUI_KEY_CHORD_CAPACITY]"
+      ],
+      "DMUI_StringListDescriptor": [
+        "uint32_t structSize",
+        "uint32_t itemCount",
+        "const char* id",
+        "const char* const* items",
+        "const char* addHint",
+        "uint32_t maxBytes"
+      ],
+      "DMUI_StringListResult": [
+        "uint32_t structSize",
+        "DMUI_StringListEvent event",
+        "const char* added",
+        "uint32_t index"
+      ],
+      "DMUI_ButtonDescriptor": [
+        "uint32_t structSize",
+        "uint32_t enabled",
+        "const char* id",
+        "const char* label",
+        "const char* icon",
+        "const char* tooltip",
+        "DMUI_ButtonStyle style"
+      ],
+      "DMUI_SelectableOptions": [
+        "uint32_t structSize"
+      ],
+      "DMUI_ProgressBarOptions": [
+        "uint32_t structSize",
+        "DMUI_Tone tone",
+        "const char* overlayText"
+      ],
+      "DMUI_SpinnerDescriptor": [
+        "uint32_t structSize",
+        "float sizeUnits",
+        "const char* id"
+      ],
+      "DMUI_ImageDrawOptions": [
+        "uint32_t structSize",
+        "uint32_t tint",
+        "DMUI_Vec2 uv0",
+        "DMUI_Vec2 uv1",
+        "float heightUnits"
+      ],
+      "DMUI_PlotReferenceLine": [
+        "uint32_t structSize",
+        "float value",
+        "uint32_t color"
+      ],
+      "DMUI_PlotDescriptor": [
+        "uint32_t structSize",
+        "uint32_t sampleCount",
+        "const float* samples",
+        "const char* overlayText",
+        "const DMUI_PlotReferenceLine* referenceLines",
+        "uint32_t sampleOffset",
+        "uint32_t referenceLineCount",
+        "float scaleMinimum",
+        "float scaleMaximum",
+        "float heightUnits",
+        "DMUI_Tone tone"
+      ],
+      "DMUI_ExternalOpenDescriptor": [
+        "uint32_t structSize",
+        "DMUI_ExternalTargetKind targetKind",
+        "const char* target",
+        "const char* application",
+        "const char* const* arguments",
+        "const char* workingDirectory",
+        "uint32_t argumentCount"
+      ],
+      "DMUI_LinkDescriptor": [
+        "uint32_t structSize",
+        "uint32_t enabled",
+        "const char* label",
+        "const char* note",
+        "const char* icon",
+        "const DMUI_ExternalOpenDescriptor* external",
+        "DMUI_LinkAction action"
+      ],
+      "DMUI_FaqEntry": [
+        "uint32_t structSize",
+        "const char* id",
+        "const char* question",
+        "const char* answer"
+      ],
+      "DMUI_PanelDescriptor": [
+        "uint32_t structSize",
+        "DMUI_PanelFlags flags",
+        "const char* id",
+        "float heightUnits"
+      ],
+      "DMUI_LayoutDescriptor": [
+        "uint32_t structSize",
+        "DMUI_LayoutDirection direction",
+        "const char* id",
+        "const DMUI_LayoutCell* cells",
+        "uint32_t cellCount"
+      ],
+      "DMUI_TableColumn": [
+        "uint32_t structSize",
+        "DMUI_TableColumnFlags flags",
+        "const char* label",
+        "DMUI_LayoutCell cell"
+      ],
+      "DMUI_TableDescriptor": [
+        "uint32_t structSize",
+        "DMUI_TableFlags flags",
+        "const char* id",
+        "const DMUI_TableColumn* columns",
+        "uint32_t columnCount",
+        "uint32_t rowCount",
+        "float heightUnits"
+      ],
+      "DMUI_TableResult": [
+        "uint32_t structSize",
+        "uint32_t firstRow",
+        "uint32_t lastRow",
+        "uint32_t sortColumn",
+        "uint32_t sortDescending",
+        "uint32_t sortChanged"
+      ],
+      "DMUI_CellOptions": [
+        "uint32_t structSize",
+        "uint32_t background"
+      ],
+      "DMUI_TooltipOptions": [
+        "uint32_t structSize",
+        "const DMUI_Placement* placement"
+      ],
+      "DMUI_PopupDescriptor": [
+        "uint32_t structSize",
+        "const char* id",
+        "const DMUI_Placement* placement"
+      ],
+      "DMUI_HoverOptions": [
+        "uint32_t structSize"
+      ],
+      "DMUI_StyleMetrics": [
+        "uint32_t structSize",
+        "float fontSize",
+        "float frameHeight",
+        "float unit",
+        "float alpha",
+        "float frameRounding"
+      ],
+      "DMUI_ThemeTokens": [
+        "uint32_t structSize",
+        "uint32_t text",
+        "uint32_t muted",
+        "uint32_t accent",
+        "uint32_t accentMuted",
+        "uint32_t info",
+        "uint32_t success",
+        "uint32_t warning",
+        "uint32_t error",
+        "uint32_t disabled",
+        "uint32_t rowAlt",
+        "uint32_t windowBackground"
+      ],
+      "DMUI_PointerState": [
+        "uint32_t structSize",
+        "uint32_t active",
+        "uint32_t captured",
+        "DMUI_PointerButtons down",
+        "DMUI_PointerButtons pressed",
+        "DMUI_PointerButtons released",
+        "DMUI_Vec2 position",
+        "DMUI_Vec2 viewport",
+        "DMUI_Vec2 wheel"
+      ],
+      "DMUI_TimeInfo": [
+        "uint32_t structSize",
+        "float deltaSeconds",
+        "double seconds"
+      ],
+      "DMUI_CanvasDescriptor": [
+        "uint32_t structSize",
+        "DMUI_CanvasFlags flags",
+        "const char* id",
+        "float heightUnits"
+      ],
+      "DMUI_CanvasResult": [
+        "uint32_t structSize",
+        "uint32_t hovered",
+        "uint32_t pressed",
+        "uint32_t held",
+        "uint32_t focused",
+        "DMUI_Vec2 min",
+        "DMUI_Vec2 max"
+      ],
+      "DMUI_DrawCommand": [
+        "DMUI_DrawCommandKind kind",
+        "uint32_t size"
+      ],
+      "DMUI_DrawLine": [
+        "DMUI_DrawCommand command",
+        "DMUI_Vec2 p1",
+        "DMUI_Vec2 p2",
+        "uint32_t color",
+        "float thickness"
+      ],
+      "DMUI_DrawRect": [
+        "DMUI_DrawCommand command",
+        "DMUI_Vec2 min",
+        "DMUI_Vec2 max",
+        "uint32_t color",
+        "float rounding",
+        "float thickness"
+      ],
+      "DMUI_DrawCircle": [
+        "DMUI_DrawCommand command",
+        "DMUI_Vec2 center",
+        "float radius",
+        "uint32_t color",
+        "uint32_t segments",
+        "float thickness"
+      ],
+      "DMUI_DrawTriangle": [
+        "DMUI_DrawCommand command",
+        "DMUI_Vec2 p1",
+        "DMUI_Vec2 p2",
+        "DMUI_Vec2 p3",
+        "uint32_t color",
+        "float thickness"
+      ],
+      "DMUI_DrawBezier": [
+        "DMUI_DrawCommand command",
+        "DMUI_Vec2 p1",
+        "DMUI_Vec2 p2",
+        "DMUI_Vec2 p3",
+        "DMUI_Vec2 p4",
+        "uint32_t color",
+        "float thickness",
+        "uint32_t segments"
+      ],
+      "DMUI_DrawPath": [
+        "DMUI_DrawCommand command",
+        "uint32_t color",
+        "float thickness",
+        "uint32_t closed",
+        "uint32_t pointCount"
+      ],
+      "DMUI_DrawText": [
+        "DMUI_DrawCommand command",
+        "DMUI_Vec2 position",
+        "uint32_t color",
+        "float fontSize",
+        "uint32_t textLength"
+      ],
+      "DMUI_DrawImage": [
+        "DMUI_DrawCommand command",
+        "DMUI_ImageHandle image",
+        "DMUI_Vec2 min",
+        "DMUI_Vec2 max",
+        "DMUI_Vec2 uv0",
+        "DMUI_Vec2 uv1",
+        "uint32_t tint"
+      ],
+      "DMUI_DrawPushClip": [
+        "DMUI_DrawCommand command",
+        "DMUI_Vec2 min",
+        "DMUI_Vec2 max",
+        "uint32_t intersectWithCurrent"
+      ],
+      "DMUI_ImGuiRequest": [
+        "uint32_t structSize",
+        "uint32_t ioSize",
+        "const char* version",
+        "const char* commit",
+        "uint32_t styleSize",
+        "uint32_t vec2Size",
+        "uint32_t vec4Size",
+        "uint32_t drawVertSize",
+        "uint32_t drawIdxSize"
+      ],
+      "DMUI_ImGuiAccess": [
+        "uint32_t structSize",
+        "void* context",
+        "DMUI_ImGuiAllocateFn allocate",
+        "DMUI_ImGuiFreeFn free",
+        "void* allocatorUserData"
+      ],
+      "DMUI_DiagnosticDescriptor": [
+        "uint32_t structSize",
+        "DMUI_Severity severity",
+        "const char* scope",
+        "const char* summary",
+        "const char* detail"
+      ],
+      "DMUI_NotificationDescriptor": [
+        "uint32_t structSize",
+        "DMUI_Severity severity",
+        "const char* message",
+        "const char* title",
+        "uint32_t durationMilliseconds"
+      ],
+      "DMUI_DialogDescriptor": [
+        "uint32_t structSize",
+        "DMUI_DialogKind kind",
+        "const char* title",
+        "const char* body",
+        "const char* acceptLabel",
+        "const char* cancelLabel",
+        "const char* hint",
+        "const char* initialText",
+        "uint32_t maximumTextBytes"
+      ],
+      "DMUI_DialogEvent": [
+        "uint32_t structSize",
+        "DMUI_DialogEventKind kind",
+        "uint64_t submissionId",
+        "uint32_t requiredTextCapacity"
       ],
       "DMUI_ImageDescriptor": [
+        "uint32_t structSize",
         "uint32_t width",
         "uint32_t height",
         "DMUI_PixelFormat pixelFormat",
-        "uint32_t reserved",
         "uint64_t rowPitch",
         "uint64_t accessibleByteCount",
         "const void* pixels"
       ],
-      "DMUI_ImageDrawOptions": [
-        "DMUI_Vec2 size",
-        "DMUI_Vec2 uv0",
-        "DMUI_Vec2 uv1",
-        "DMUI_Vec4 tint",
-        "uint32_t preserveAspect",
-        "uint32_t reserved"
+      "DMUI_FileImageDescriptor": [
+        "uint32_t structSize",
+        "const char* utf8Path"
+      ],
+      "DMUI_MemoryImageDescriptor": [
+        "uint32_t structSize",
+        "const void* bytes",
+        "size_t byteCount"
+      ],
+      "DMUI_D3D11ImageDescriptor": [
+        "uint32_t structSize",
+        "uint32_t contentWidth",
+        "uint32_t contentHeight",
+        "void* shaderResourceView"
       ],
       "DMUI_ImageInfo": [
+        "uint32_t structSize",
         "DMUI_ImageStatus status",
         "DMUI_Result failure",
         "uint32_t contentWidth",
@@ -4281,6 +2160,7 @@
         "uint64_t deviceGeneration"
       ],
       "DMUI_ManagedOverlayOptions": [
+        "uint32_t structSize",
         "DMUI_OverlayAnchor anchor",
         "DMUI_Vec2 offset",
         "DMUI_Vec2 size",
@@ -4292,71 +2172,21 @@
         "uint32_t borderVisible",
         "uint32_t allowArrangement"
       ],
-      "DMUI_ManagedOverlayPlacement": [
+      "DMUI_OverlayInfo": [
+        "uint32_t structSize",
         "DMUI_OverlayAnchor anchor",
         "DMUI_Vec2 offset",
         "DMUI_Vec2 position",
         "DMUI_Vec2 size",
         "uint64_t changeGeneration",
         "uint32_t arrangementCompleted",
-        "uint32_t visible"
-      ],
-      "DMUI_OverlayFocusInfo": [
+        "uint32_t visible",
         "uint32_t focused",
-        "DMUI_OverlayFocusEndReason endReason",
-        "uint64_t generation"
-      ],
-      "DMUI_PointerState": [
-        "uint32_t active",
-        "uint32_t captured",
-        "DMUI_Vec2 position",
-        "DMUI_Vec2 viewport",
-        "DMUI_Vec2 wheel",
-        "uint32_t down",
-        "uint32_t pressed",
-        "uint32_t released"
-      ],
-      "DMUI_UITableSortSpec": [
-        "int32_t column",
-        "uint32_t direction"
-      ],
-      "DMUI_NotificationDescriptor": [
-        "DMUI_StatusSeverity severity",
-        "const char* message",
-        "uint32_t durationMilliseconds",
-        "const char* title"
-      ],
-      "DMUI_PlotReferenceLine": [
-        "float value",
-        "DMUI_Vec4 color"
-      ],
-      "DMUI_AnnotatedPlotDescriptor": [
-        "const float* samples",
-        "uint32_t sampleCount",
-        "uint32_t sampleOffset",
-        "float scaleMinimum",
-        "float scaleMaximum",
-        "DMUI_Vec2 size",
-        "const char* overlayText",
-        "const DMUI_PlotReferenceLine* referenceLines",
-        "uint32_t referenceLineCount"
-      ],
-      "DMUI_DialogDescriptor": [
-        "DMUI_DialogKind kind",
-        "const char* title",
-        "const char* body",
-        "const char* acceptLabel",
-        "const char* cancelLabel",
-        "const char* hint",
-        "const char* initialText",
-        "uint32_t maximumTextBytes"
-      ],
-      "DMUI_DialogEvent": [
-        "DMUI_DialogEventKind kind",
-        "uint64_t submissionId",
-        "uint32_t requiredTextCapacity"
+        "DMUI_OverlayFocusEndReason focusEndReason",
+        "uint64_t focusGeneration"
       ],
       "DMUI_IconResolutionRequest": [
+        "uint32_t structSize",
         "const char* explicitName",
         "const char* primaryMetadata",
         "const char* secondaryMetadata"
@@ -4365,65 +2195,38 @@
         "uint32_t abiMajor",
         "const DMUI_UIAPI* ui",
         "DMUI_RegisterClientFn registerClient",
+        "DMUI_RegisterCategoryFn registerCategory",
         "DMUI_RegisterPageFn registerPage",
-        "DMUI_QueryStateFn queryState",
-        "DMUI_RequestFrameFn requestFrame",
-        "DMUI_ReleaseFrameFn releaseFrame",
-        "DMUI_IsMenuVisibleFn isMenuVisible",
+        "DMUI_GetStateFn getState",
         "DMUI_SelectPageFn selectPage",
-        "DMUI_AttachSwapChainFn attachSwapChain",
-        "DMUI_RegisterActionFn registerAction",
-        "DMUI_SetStatusFn setStatus",
-        "DMUI_PushFontFn pushFont",
-        "DMUI_PopFontFn popFont",
-        "DMUI_DrawSectionHeaderFn drawSectionHeader",
-        "DMUI_DrawSearchInputFn drawSearchInput",
-        "DMUI_DrawCollapsingSectionHeaderFn drawCollapsingSectionHeader",
-        "DMUI_DrawSettingsActionButtonFn drawSettingsActionButton",
-        "DMUI_SettingsActionButtonWidthFn settingsActionButtonWidth",
-        "DMUI_SettingsActionButtonExtentFn settingsActionButtonExtent",
+        "DMUI_SetFrameDemandFn setFrameDemand",
         "DMUI_RegisterFrameObserverFn registerFrameObserver",
-        "DMUI_QueryVideoMemoryFn queryVideoMemory",
-        "DMUI_DrawBulletTextFn drawBulletText",
-        "DMUI_RegisterHotkeyActionFn registerHotkeyAction",
-        "DMUI_QueryHotkeyBindingFn queryHotkeyBinding",
-        "DMUI_UnregisterHotkeyActionFn unregisterHotkeyAction",
-        "DMUI_BeginSettingsTableFn beginSettingsTable",
-        "DMUI_BeginSettingsRowFn beginSettingsRow",
-        "DMUI_EndSettingsRowFn endSettingsRow",
-        "DMUI_EndSettingsTableFn endSettingsTable",
-        "DMUI_BeginSettingsRowExFn beginSettingsRowEx",
         "DMUI_RegisterPageActivityObserverFn registerPageActivityObserver",
-        "DMUI_DrawLinkRowFn drawLinkRow",
-        "DMUI_DrawFaqFn drawFaq",
-        "DMUI_ReportDiagnosticFn reportDiagnostic",
-        "DMUI_SetHotkeyActionEnabledFn setHotkeyActionEnabled",
-        "DMUI_ImportD3D11ImageFn importD3D11Image",
-        "DMUI_ReleaseImageFn releaseImage",
-        "DMUI_QueryImageFn queryImage",
-        "DMUI_ConfigureOverlayFn configureOverlay",
-        "DMUI_QueryOverlayFn queryOverlay",
-        "DMUI_ResetOverlayFn resetOverlay",
+        "DMUI_DeclareFieldsFn declareFields",
+        "DMUI_RevealFieldFn revealField",
+        "DMUI_RegisterActionFn registerAction",
+        "DMUI_UnregisterActionFn unregisterAction",
+        "DMUI_SetActionEnabledFn setActionEnabled",
+        "DMUI_GetActionBindingFn getActionBinding",
+        "DMUI_SetStatusFn setStatus",
         "DMUI_PostNotificationFn postNotification",
+        "DMUI_ReportDiagnosticFn reportDiagnostic",
         "DMUI_RequestDialogFn requestDialog",
         "DMUI_PollDialogEventFn pollDialogEvent",
         "DMUI_ResolveDialogSubmissionFn resolveDialogSubmission",
         "DMUI_CancelDialogFn cancelDialog",
         "DMUI_CreateImageFn createImage",
         "DMUI_UpdateImageFn updateImage",
-        "DMUI_RegisterCategoryFn registerCategory",
-        "DMUI_OpenExternalFn openExternal",
+        "DMUI_ReleaseImageFn releaseImage",
+        "DMUI_GetImageInfoFn getImageInfo",
+        "DMUI_ConfigureOverlayFn configureOverlay",
+        "DMUI_ResetOverlayFn resetOverlay",
+        "DMUI_SetOverlayFocusFn setOverlayFocus",
+        "DMUI_GetOverlayInfoFn getOverlayInfo",
+        "DMUI_ResolveTextFn resolveText",
         "DMUI_ResolveIconGlyphFn resolveIconGlyph",
-        "DMUI_BeginFieldFn beginField",
-        "DMUI_SetFieldFeedbackFn setFieldFeedback",
-        "DMUI_EndFieldFn endField",
-        "DMUI_DrawTextViewFn drawTextView",
-        "DMUI_DrawSearchInputBufferFn drawSearchInputBuffer",
-        "DMUI_LoadImageFileFn loadImageFile",
-        "DMUI_RequestOverlayFocusFn requestOverlayFocus",
-        "DMUI_ReleaseOverlayFocusFn releaseOverlayFocus",
-        "DMUI_QueryOverlayFocusFn queryOverlayFocus",
-        "DMUI_ResolveTextFn resolveText"
+        "DMUI_OpenExternalFn openExternal",
+        "DMUI_AttachSwapChainFn attachSwapChain"
       ]
     }
   }
