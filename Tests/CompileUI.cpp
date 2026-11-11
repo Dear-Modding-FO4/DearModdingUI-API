@@ -1,0 +1,173 @@
+#include <DearModdingUI/Draw.h>
+#include <DearModdingUI/UI.h>
+
+#include <array>
+#include <string>
+#include <vector>
+
+// Compiles pages written the way the kit is meant to be used, so a change that
+// breaks an author's code breaks here first.
+namespace
+{
+	namespace ui = dmui::ui;
+
+	enum class DebugMode
+	{
+		kOff,
+		kNormals,
+		kDepth
+	};
+
+	struct Pass
+	{
+		std::string name;
+		float milliseconds{};
+		float share{};
+	};
+
+	DebugMode g_debugMode{ DebugMode::kOff };
+	std::vector<Pass> g_passes;
+	std::array<float, 60> g_samples{};
+	bool g_enabled{ true };
+	float g_radius{ 200.0f };
+	int g_slices{ 4 };
+	uint32_t g_tint{ 0xFFFFFFFF };
+	std::array<float, 3> g_direction{};
+	std::string g_chord{ "Ctrl+F5" };
+	std::vector<std::string> g_names;
+	bool g_popupOpen{};
+
+	constexpr std::array kDebugModes{
+		ui::ChoiceOption<DebugMode>{ DebugMode::kOff, "Off" },
+		ui::ChoiceOption<DebugMode>{ DebugMode::kNormals, "Normals", "Shows the surface normals." },
+		ui::ChoiceOption<DebugMode>{ .value = DebugMode::kDepth, .label = "Depth", .enabled = false }
+	};
+
+	[[maybe_unused]] void DrawTools()
+	{
+		if (ui::Section section{ { .id = "quality", .title = "Quality", .count = 2u, .collapsible = true } })
+		{
+			if (ui::Field field{ { .id = "debug", .label = "Debug view",
+					.changed = g_debugMode != DebugMode::kOff, .onReset = [] { g_debugMode = DebugMode::kOff; } } })
+			{
+				if (ui::Layout line{ "debug", { ui::Fill(), ui::Fit() } })
+				{
+					line.Next();
+					if (ui::Choice("mode", g_debugMode, kDebugModes, { .style = ui::ChoiceStyle::kButtons }))
+						field.Feedback(dmui::Severity::kInfo, "Applies to the next frame.");
+					line.Next();
+					if (ui::Button({ .label = "Capture", .icon = "camera" }))
+						ui::SetClipboardText("captured");
+				}
+			}
+
+			if (ui::Field field{ { .id = "values", .label = "Values" } })
+			{
+				ui::Toggle("enabled", g_enabled, { .label = "Enabled" });
+				const ui::Disabled disabled{ !g_enabled };
+				if (ui::Numeric("radius", g_radius, { .min = 0, .max = 400, .format = "%.0f", .unit = "cm" }).completed)
+					g_slices = 4;
+				ui::Numeric("slices", g_slices, { .min = 1, .max = 16, .step = 1, .clamp = true });
+				ui::ColorEdit("tint", g_tint, { .alpha = true });
+				ui::Vector("direction", g_direction, { .min = -1.0f, .max = 1.0f });
+				ui::KeyCapture("chord", g_chord, { .allowClear = true });
+				ui::StringList("names", g_names, { .addHint = "Add a name" });
+			}
+		}
+
+		if (ui::Panel panel{ { .id = "notes", .heightUnits = 6, .scrollable = true } })
+		{
+			const ui::Font heading{ dmui::FontRole::kHeading };
+			ui::Text("Notes", { .tone = ui::Tone::kAccent });
+			for (const auto& name : g_names)
+			{
+				const ui::Id id{ name };
+				if (ui::Selectable(name))
+					g_popupOpen = true;
+			}
+			const std::string text{ "Error: not found" };
+			const std::array spans{ ui::MakeSpan(0, 6, { .tone = ui::Tone::kError, .bold = true }) };
+			ui::Text(text, spans, { .wrap = true });
+			ui::Text("New", { .tone = ui::Tone::kSuccess, .badge = true });
+		}
+		if (ui::Popup popup{ { .id = "details" }, g_popupOpen })
+		{
+			ui::Text("Details");
+			if (ui::Shortcut("Escape"))
+				g_popupOpen = false;
+		}
+
+		ui::Spinner({ .id = "busy" });
+		ui::ProgressBar(0.5f, { .overlayText = "Half", .tone = ui::Tone::kWarning });
+		ui::Plot("frames", g_samples, { .scaleMax = 33.3f, .heightUnits = 5 });
+		ui::Separator();
+		ui::Spacing();
+		ui::Image(dmui::ImageHandle{});
+		const std::array links{ ui::Link{ .label = "Website", .open = { .target = "https://example.com" }, .icon = "globe" } };
+		ui::LinkRow("links", links);
+		const std::array entries{ ui::FaqEntry{ "restart", "Why restart?", "Some values are read once." } };
+		ui::Faq("faq", entries);
+		if (ui::IsHovered())
+			ui::SetDefaultFocus();
+		static_cast<void>(ui::Time().deltaSeconds + ui::Metrics().unit + ui::MeasureText("x").x + ui::Pointer().wheel.y);
+		static_cast<void>(ui::LastResult());
+	}
+
+	[[maybe_unused]] void DrawProfiler()
+	{
+		if (ui::Layout page{ "page", ui::kVertical, { ui::Fill(), ui::Fit() } })
+		{
+			page.Next();
+			if (ui::Table table{ { .id = "passes",
+					.columns = {
+						{ .label = "Pass" },
+						{ .label = "GPU ms", .cell = ui::Units(6), .defaultSort = true, .descending = true },
+						{ .label = "Share", .cell = ui::Units(8) } },
+					.rowCount = g_passes.size(),
+					.sortable = true } })
+			{
+				static_cast<void>(table.SortColumn().value_or(0u) + (table.SortDescending() ? 1u : 0u));
+				for (const auto index : table.Rows())
+				{
+					const auto& pass = g_passes[index];
+					table.Next();
+					ui::Text(pass.name);
+					table.Next({ .background = 0x80000040u });
+					ui::Text("0.00");
+					table.Next();
+					ui::ProgressBar(pass.share);
+				}
+			}
+			page.Next();
+			ui::Text("summary", { .tone = ui::Tone::kMuted });
+		}
+	}
+
+	[[maybe_unused]] void DrawGraph()
+	{
+		const auto canvas = ui::Canvas({ .id = "frametimes", .heightUnits = 8 });
+		const auto theme = ui::Theme();
+
+		ui::Draw([&](ui::Shapes& a_shapes) {
+			a_shapes.RectFilled(canvas.min, canvas.max, theme.rowAlt, 4);
+			a_shapes.PushClip(canvas.min, canvas.max);
+			std::vector<ui::Vec2> points;
+			for (size_t i = 0; i < g_samples.size(); ++i)
+				points.push_back(canvas.At(static_cast<float>(i) / static_cast<float>(g_samples.size() - 1), 1.0f - g_samples[i] / 33.3f));
+			a_shapes.Polyline(points, theme.accent, 2);
+			a_shapes.Text(canvas.min, theme.text, "ms");
+			a_shapes.PopClip();
+		});
+
+		if (canvas.hovered)
+		{
+			const auto index = static_cast<size_t>(canvas.FractionX(canvas.pointer.x) * static_cast<float>(g_samples.size() - 1));
+			if (ui::Tooltip tooltip{})
+				ui::Text(std::to_string(g_samples[index]));
+		}
+		ui::Draw([&](ui::Shapes& a_shapes) { a_shapes.Circle(canvas.pointer, 4, theme.warning); }, ui::DrawTarget::kForeground);
+	}
+
+	// The shapes a draw call sends are whole commands on 8-byte boundaries.
+	static_assert(sizeof(DMUI_DrawLine) % 8 == 0 && sizeof(DMUI_DrawPath) % 8 == 0);
+}
