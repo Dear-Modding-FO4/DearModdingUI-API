@@ -1,244 +1,209 @@
 #pragma once
 
-#include <DearModdingUI/API.h>
 #include <DearModdingUI/UI.h>
 
 #include <algorithm>
-#include <cstddef>
-#include <cstdint>
-#include <functional>
-#include <limits>
-#include <span>
-#include <string_view>
-#include <utility>
+
+// A read-only, scrolling, monospace text block, and the text it shows.
+//
+//   dmui::TextLog g_log{ 5000 };
+//   dmui::ui::TextViewState g_view;
+//
+//   g_log.Add("Loaded 12 plugins.");
+//   g_log.Add("Error: missing master.", ui::Tone::kError);
+//   ui::TextView("output", g_log, g_view, { .followTail = true });
+//
+// Both objects outlive the frame: keep them beside the page's other state.
 
 namespace dmui
 {
-	inline constexpr size_t kNoTextOffset{ DMUI_TEXT_VIEW_NO_OFFSET };
-
-	struct TextViewRequest
+	// Lines of text with their starts and styled spans, kept in step for a text
+	// view. Use it from the page function only; it has no lock.
+	class TextLog
 	{
-		std::string_view text;
-		std::span<const size_t> lineOffsets;
-		std::span<const size_t> matchByteOffsets;
-		size_t matchByteLength{};
-		uint64_t contentRevision{};
-		uint64_t matchRevision{};
-		ui::Vec2 viewport{};
+	public:
+		// Past a_maxLines the older half is dropped at once and the view keeps
+		// the reader's place. Zero keeps every line.
+		explicit TextLog(size_t a_maxLines = 0) noexcept :
+			m_maxLines(a_maxLines) {}
+
+		// Appends a_text as a line, or as one line per '\n' in it. A span's
+		// offset is relative to a_text; spans are sorted and do not overlap.
+		void Add(std::string_view a_text, std::span<const ui::TextSpan> a_spans = {})
+		{
+			if (std::exchange(m_hasLines, true))
+			{
+				m_text.push_back('\n');
+				m_lineOffsets.push_back(m_text.size());
+			}
+			const auto start = m_text.size();
+			m_text += a_text;
+			for (auto at = a_text.find('\n'); at != std::string_view::npos; at = a_text.find('\n', at + 1))
+				m_lineOffsets.push_back(start + at + 1);
+			for (auto span : a_spans)
+			{
+				span.offset += start;
+				m_spans.push_back(span);
+			}
+			++m_contentRevision;
+			if (!a_spans.empty())
+				++m_spanRevision;
+			Trim();
+		}
+
+		// The whole of a_text in one tone.
+		void Add(std::string_view a_text, ui::Tone a_tone)
+		{
+			const auto span = ui::MakeSpan(0, a_text.size(), { .tone = a_tone });
+			Add(a_text, a_text.empty() ? std::span<const ui::TextSpan>{} : std::span{ &span, 1 });
+		}
+
+		void Clear() noexcept
+		{
+			m_firstLineNumber += LineCount();
+			m_text.clear();
+			m_spans.clear();
+			m_lineOffsets.assign(1, 0);
+			m_hasLines = false;
+			++m_contentRevision;
+			++m_spanRevision;
+		}
+
+		[[nodiscard]] const std::string& Text() const noexcept { return m_text; }
+		[[nodiscard]] size_t LineCount() const noexcept { return m_hasLines ? m_lineOffsets.size() : 0; }
+		// The byte each line starts at. An empty log holds one empty line.
+		[[nodiscard]] std::span<const size_t> LineOffsets() const noexcept { return m_lineOffsets; }
+		[[nodiscard]] std::span<const ui::TextSpan> Spans() const noexcept { return m_spans; }
+		// How many lines were dropped or cleared before the first one kept.
+		[[nodiscard]] uint64_t FirstLineNumber() const noexcept { return m_firstLineNumber; }
+		// Each changes whenever the text, or the spans, change.
+		[[nodiscard]] uint64_t ContentRevision() const noexcept { return m_contentRevision; }
+		[[nodiscard]] uint64_t SpanRevision() const noexcept { return m_spanRevision; }
+
+	private:
+		void Trim()
+		{
+			if (m_maxLines == 0 || m_lineOffsets.size() <= m_maxLines)
+				return;
+			const auto keepIndex = m_lineOffsets.size() - (std::max)(m_maxLines / 2, size_t{ 1 });
+			const auto keepFrom = m_lineOffsets[keepIndex];
+			m_firstLineNumber += keepIndex;
+			m_text.erase(0, keepFrom);
+			// A span that began in a dropped line goes with it.
+			std::erase_if(m_spans, [&](const ui::TextSpan& a_span) { return a_span.offset < keepFrom; });
+			for (auto& span : m_spans)
+				span.offset -= keepFrom;
+			m_lineOffsets.erase(m_lineOffsets.begin(), m_lineOffsets.begin() + static_cast<std::ptrdiff_t>(keepIndex));
+			for (auto& offset : m_lineOffsets)
+				offset -= keepFrom;
+			++m_spanRevision;
+		}
+
+		size_t m_maxLines;
+		std::string m_text;
+		std::vector<size_t> m_lineOffsets{ 0 };
+		std::vector<ui::TextSpan> m_spans;
+		uint64_t m_firstLineNumber{};
+		uint64_t m_contentRevision{};
+		uint64_t m_spanRevision{};
+		bool m_hasLines{};
+	};
+}
+
+namespace dmui::ui
+{
+	enum class TextViewScroll : uint32_t
+	{
+		kPageUp = DMUI_TEXT_VIEW_SCROLL_PAGE_UP,
+		kPageDown = DMUI_TEXT_VIEW_SCROLL_PAGE_DOWN,
+		kTop = DMUI_TEXT_VIEW_SCROLL_TOP,
+		kBottom = DMUI_TEXT_VIEW_SCROLL_BOTTOM
 	};
 
-	struct TextViewState
+	// What one text view keeps between frames: where it is scrolled, and what
+	// its last draw reported.
+	class TextViewState
 	{
-		uint64_t contentRevision{};
-		uint64_t matchRevision{};
-		size_t activeMatch{ kNoTextOffset };
-		size_t revealByteOffset{ kNoTextOffset };
+	public:
+		// Each request below is carried out once, by the next draw.
+		void Scroll(TextViewScroll a_scroll) noexcept
+		{
+			m_native.scrollCommand = static_cast<DMUI_TextViewScrollCommand>(a_scroll);
+		}
+		// Scrolls a byte of the text into view.
+		void Reveal(size_t a_byteOffset) noexcept { m_native.revealByteOffset = a_byteOffset; }
+		// Marks one of TextViewOptions::matches as the current hit and scrolls
+		// to it. Forgotten when the text or the matches change.
+		void SelectMatch(size_t a_index, size_t a_byteOffset) noexcept
+		{
+			m_native.activeMatch = a_index;
+			m_native.revealByteOffset = a_byteOffset;
+		}
+
+		[[nodiscard]] std::optional<size_t> ActiveMatch() const noexcept
+		{
+			return m_native.activeMatch == DMUI_TEXT_VIEW_NO_OFFSET ? std::nullopt : std::optional{ m_native.activeMatch };
+		}
+		// The view shows its end.
+		[[nodiscard]] bool AtBottom() const noexcept { return m_native.atBottom != 0; }
+		// The interactiveId of the span under the pointer, or clicked, in the
+		// last draw.
+		[[nodiscard]] std::optional<uint64_t> HoveredSpan() const noexcept { return Span(DMUI_TEXT_VIEW_EVENT_SPAN_HOVERED); }
+		[[nodiscard]] std::optional<uint64_t> ClickedSpan() const noexcept { return Span(DMUI_TEXT_VIEW_EVENT_SPAN_CLICKED); }
+
+		[[nodiscard]] DMUI_TextViewState* Native() noexcept { return &m_native; }
+
+	private:
+		[[nodiscard]] std::optional<uint64_t> Span(DMUI_TextViewEvents a_event) const noexcept
+		{
+			return (m_native.events & a_event) != 0 ? std::optional{ m_native.userId } : std::nullopt;
+		}
+
+		DMUI_TextViewState m_native{ [] {
+			auto native = detail::Sized<DMUI_TextViewState>();
+			native.activeMatch = DMUI_TEXT_VIEW_NO_OFFSET;
+			native.revealByteOffset = DMUI_TEXT_VIEW_NO_OFFSET;
+			native.spanIndex = DMUI_TEXT_VIEW_NO_OFFSET;
+			return native;
+		}() };
 	};
 
-	constexpr void SynchronizeTextViewState(
-		const TextViewRequest& a_request,
-		TextViewState& a_state) noexcept
+	struct TextViewOptions
 	{
-		if (a_state.contentRevision == a_request.contentRevision &&
-			a_state.matchRevision == a_request.matchRevision)
-			return;
-		a_state.contentRevision = a_request.contentRevision;
-		a_state.matchRevision = a_request.matchRevision;
-		a_state.activeMatch = kNoTextOffset;
-		a_state.revealByteOffset = kNoTextOffset;
-	}
+		// Zero fills a Fill cell, or shows every line outside one.
+		float heightUnits{};
+		// Stays at the end only while it is scrolled to the end.
+		bool followTail{};
+		// The pointer selects text, and Ctrl+C copies it.
+		bool selectable{};
+		// Search hits to highlight: sorted byte offsets, each matchLength long.
+		// Change matchRevision whenever they change.
+		std::span<const size_t> matches;
+		size_t matchLength{};
+		uint64_t matchRevision{};
+	};
 
-	[[nodiscard]] constexpr bool RevealTextOffset(
-		const TextViewRequest& a_request,
-		TextViewState& a_state,
-		size_t a_byteOffset) noexcept
+	inline void TextView(CStr a_id, const TextLog& a_log, TextViewState& a_state, const TextViewOptions& a_options = {}) noexcept
 	{
-		SynchronizeTextViewState(a_request, a_state);
-		if (a_byteOffset > a_request.text.size() ||
-			(a_byteOffset < a_request.text.size() &&
-				(static_cast<unsigned char>(a_request.text[a_byteOffset]) &
-					0xC0u) == 0x80u))
-			return false;
-		a_state.activeMatch = kNoTextOffset;
-		a_state.revealByteOffset = a_byteOffset;
-		return true;
-	}
-
-	[[nodiscard]] constexpr bool SelectNextTextMatch(
-		const TextViewRequest& a_request,
-		TextViewState& a_state) noexcept
-	{
-		SynchronizeTextViewState(a_request, a_state);
-		if (a_request.matchByteOffsets.empty())
-		{
-			a_state.activeMatch = kNoTextOffset;
-			a_state.revealByteOffset = kNoTextOffset;
-			return false;
-		}
-		a_state.activeMatch =
-			a_state.activeMatch == kNoTextOffset ||
-					a_state.activeMatch + 1 >=
-						a_request.matchByteOffsets.size() ?
-				0 :
-				a_state.activeMatch + 1;
-		a_state.revealByteOffset =
-			a_request.matchByteOffsets[a_state.activeMatch];
-		return true;
-	}
-
-	[[nodiscard]] constexpr bool SelectPreviousTextMatch(
-		const TextViewRequest& a_request,
-		TextViewState& a_state) noexcept
-	{
-		SynchronizeTextViewState(a_request, a_state);
-		if (a_request.matchByteOffsets.empty())
-		{
-			a_state.activeMatch = kNoTextOffset;
-			a_state.revealByteOffset = kNoTextOffset;
-			return false;
-		}
-		a_state.activeMatch =
-			a_state.activeMatch == kNoTextOffset ||
-					a_state.activeMatch == 0 ||
-					a_state.activeMatch >= a_request.matchByteOffsets.size() ?
-				a_request.matchByteOffsets.size() - 1 :
-				a_state.activeMatch - 1;
-		a_state.revealByteOffset =
-			a_request.matchByteOffsets[a_state.activeMatch];
-		return true;
-	}
-
-	namespace text_view_detail
-	{
-		[[nodiscard]] constexpr size_t NextUTF8Boundary(
-			std::string_view a_text,
-			size_t a_offset) noexcept
-		{
-			auto next = (std::min)(a_offset + 1, a_text.size());
-			while (next < a_text.size() &&
-				(static_cast<unsigned char>(a_text[next]) & 0xC0u) == 0x80u)
-				++next;
-			return next;
-		}
-
-		[[nodiscard]] constexpr size_t PreviousUTF8Boundary(
-			std::string_view a_text,
-			size_t a_offset) noexcept
-		{
-			auto boundary = (std::min)(a_offset, a_text.size());
-			while (boundary > 0 && boundary < a_text.size() &&
-				(static_cast<unsigned char>(a_text[boundary]) & 0xC0u) == 0x80u)
-				--boundary;
-			return boundary;
-		}
-
-		[[nodiscard]] inline std::string_view FitClippedNavigationLabel(
-			std::string_view a_label,
-			float a_availableWidth) noexcept
-		{
-			if (a_availableWidth <= 0.0f || a_label.empty())
-				return {};
-
-			size_t fittedBytes{};
-			size_t excludedBytes{ a_label.size() };
-			while (NextUTF8Boundary(a_label, fittedBytes) < excludedBytes)
-			{
-				auto candidate = PreviousUTF8Boundary(
-					a_label,
-					fittedBytes + (excludedBytes - fittedBytes) / 2);
-				if (candidate <= fittedBytes)
-					candidate = NextUTF8Boundary(a_label, fittedBytes);
-				if (ui::CalcTextSize(a_label.substr(0, candidate)).x <=
-					a_availableWidth)
-					fittedBytes = candidate;
-				else
-					excludedBytes = candidate;
-			}
-			return a_label.substr(0, fittedBytes);
-		}
-	}
-
-	// Projection returns a pair-like label and byte offset for each caller-owned item.
-	template <class Item, class Projection>
-	[[nodiscard]] bool DrawTextViewNavigation(
-		const char* a_id,
-		std::span<const Item> a_items,
-		const DMUI_StyleMetrics& a_metrics,
-		const TextViewRequest& a_request,
-		TextViewState& a_state,
-		Projection&& a_projection)
-	{
-		if (a_items.size() >
-			static_cast<size_t>((std::numeric_limits<int32_t>::max)()))
-			return false;
-
-		const auto availableWidth =
-			(std::max)(ui::GetContentRegionAvail().x, 0.0f);
-		const auto spacing = (std::max)(a_metrics.itemSpacing.x, 0.0f);
-		const auto horizontalPadding =
-			2.0f * (std::max)(a_metrics.framePadding.x, 0.0f);
-		const auto verticalPadding =
-			2.0f * (std::max)(a_metrics.framePadding.y, 0.0f);
-		float lineWidth{};
-		bool drewOnLine{};
-		bool selected{};
-
-		for (size_t index = 0; index < a_items.size(); ++index)
-		{
-			auto [labelValue, byteOffset] =
-				std::invoke(a_projection, a_items[index]);
-			const std::string_view label{ labelValue };
-			const auto labelSize = ui::CalcTextSize(label);
-			const auto naturalWidth = labelSize.x + horizontalPadding;
-			const auto buttonHeight = labelSize.y + verticalPadding;
-			const auto buttonWidth =
-				(std::min)(naturalWidth, availableWidth);
-			const auto labelClipped = naturalWidth > buttonWidth;
-			const auto fittedLabel = labelClipped ?
-				text_view_detail::FitClippedNavigationLabel(
-					label,
-					(std::max)(buttonWidth - horizontalPadding, 0.0f)) :
-				label;
-			if (drewOnLine &&
-				lineWidth + spacing + buttonWidth <= availableWidth)
-			{
-				ui::SameLine();
-				lineWidth += spacing;
-			}
-			else
-			{
-				lineWidth = 0.0f;
-				drewOnLine = false;
-			}
-
-			ui::PushID(a_id);
-			ui::PushID(static_cast<int32_t>(index));
-			const auto start = ui::GetCursorScreenPos();
-			const auto pressed = ui::Button(
-				"##TextViewNavigation",
-				{ buttonWidth, buttonHeight });
-			const auto hovered = ui::IsItemHovered();
-			ui::SetCursorScreenPos({
-				start.x + (std::max)(a_metrics.framePadding.x, 0.0f),
-				start.y + (std::max)(a_metrics.framePadding.y, 0.0f)
-			});
-			ui::TextUnformatted(fittedLabel);
-			ui::SetCursorScreenPos(start);
-			ui::Dummy({ buttonWidth, buttonHeight });
-			if (labelClipped && hovered && ui::BeginTooltip())
-			{
-				ui::TextUnformatted(label);
-				ui::EndTooltip();
-			}
-			if (pressed &&
-				RevealTextOffset(a_request, a_state, byteOffset))
-				selected = true;
-			ui::PopID();
-			ui::PopID();
-
-			lineWidth += buttonWidth;
-			drewOnLine = true;
-		}
-		return selected;
+		auto native = detail::Sized<DMUI_TextViewDescriptor>();
+		native.id = a_id.c_str();
+		native.flags =
+			(a_options.followTail ? DMUI_TEXT_VIEW_FOLLOW_TAIL : 0u) |
+			(a_options.selectable ? DMUI_TEXT_VIEW_SELECTABLE : 0u);
+		native.text = a_log.Text().c_str();
+		native.textLength = a_log.Text().size();
+		native.lineOffsets = a_log.LineOffsets().data();
+		native.lineCount = static_cast<uint32_t>(a_log.LineOffsets().size());
+		native.spans = a_log.Spans().data();
+		native.spanCount = static_cast<uint32_t>(a_log.Spans().size());
+		native.matchByteOffsets = a_options.matches.data();
+		native.matchCount = static_cast<uint32_t>(a_options.matches.size());
+		native.matchByteLength = a_options.matchLength;
+		native.contentRevision = a_log.ContentRevision();
+		native.spanRevision = a_log.SpanRevision();
+		native.matchRevision = a_options.matchRevision;
+		native.firstLineNumber = a_log.FirstLineNumber();
+		native.heightUnits = a_options.heightUnits;
+		detail::Record(checked::TextView(&native, a_state.Native()), "textView");
 	}
 }

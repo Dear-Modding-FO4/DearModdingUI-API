@@ -35,7 +35,11 @@ namespace
 		bool advanced = false;
 		int hidden = 3;
 		int unlisted = 0;
+		dmui::TextInputValue name{ "Dusk" };
 	};
+
+	// A value that lives outside the struct, as a game setting does.
+	float g_timescale{ 20.0f };
 
 	const dmui::Fields<Weather> kFields{
 		dmui::Bool{ "fog", &Weather::fog, { .label = "Fog" } },
@@ -60,6 +64,7 @@ namespace
 		// What the host does to one field's value.
 		std::function<void(std::string_view, void*, DMUI_FieldResult&)> edit;
 		// The last field call's options.
+		bool reload{};
 		std::string label;
 		std::string feedback;
 		DMUI_FieldOptionFlags flags{};
@@ -102,6 +107,8 @@ namespace
 		g_host->flags = a_options->flags;
 		if (a_options->descriptor && std::string_view{ a_id } == "quality")
 			g_host->choicePresentation = static_cast<const DMUI_ChoiceDescriptor*>(a_options->descriptor)->presentation;
+		g_host->reload = a_options->descriptor && std::string_view{ a_id } == "name" &&
+			(static_cast<const DMUI_TextInputOptions*>(a_options->descriptor)->flags & DMUI_TEXT_INPUT_RELOAD) != 0;
 		if (g_host->edit)
 			g_host->edit(a_id, a_value, *a_result);
 		return DMUI_RESULT_OK;
@@ -326,8 +333,80 @@ namespace
 	}
 }
 
+namespace
+{
+	void BoundAndTextFieldsInAListBuiltAtRunTime()
+	{
+		dmui::Fields<Weather> fields;
+		fields.Add(dmui::Section{ "game", "Game" });
+		fields.Add(dmui::Number{ "timescale",
+			dmui::Bind<Weather>([](const Weather&) { return g_timescale; }, [](Weather&, float a_value) { g_timescale = a_value; }, 20.0f),
+			{ .label = "Timescale", .min = 1, .max = 60 } });
+		fields.Add(dmui::Text{ "name", &Weather::name, { .label = "Name", .hint = "Preset name", .maxBytes = 64 } });
+
+		std::vector<DMUI_FieldDeclaration> declarations;
+		fields.Declare("game", declarations);
+		CHECK(declarations.size() == 2);
+		if (declarations.size() != 2)
+			return;
+		// A bound field's default is the one given to Bind; a text field's is
+		// its member's text.
+		CHECK(static_cast<const DMUI_NumericDescriptor*>(declarations[0].descriptor)->value.f == 20.0);
+		CHECK(std::string_view{ declarations[0].sections->id } == "game");
+		CHECK(declarations[1].kind == DMUI_FIELD_KIND_TEXT && std::string_view{ declarations[1].defaultText } == "Dusk");
+		CHECK(static_cast<const DMUI_TextInputOptions*>(declarations[1].descriptor)->maxBytes == 64);
+
+		// The host edits a bound value through its getter and setter.
+		Host host;
+		Weather weather;
+		g_timescale = 30.0f;
+		float seen{};
+		host.edit = [&](std::string_view a_id, void* a_value, DMUI_FieldResult& a_result) {
+			if (a_id == "timescale")
+			{
+				seen = *static_cast<float*>(a_value);
+				*static_cast<float*>(a_value) = 45.0f;
+				a_result.changed = a_result.completed = 1;
+			}
+			else if (a_id == "name")
+			{
+				// Typed into the lent buffer, which has room.
+				auto* const buffer = static_cast<DMUI_TextBuffer*>(a_value);
+				std::memcpy(buffer->data, "Dawn", 5);
+				a_result.changed = 1;
+			}
+		};
+		CHECK(Run(host, [&] { CHECK(fields.Place(weather, "timescale").completed); }) == DMUI_RESULT_OK);
+		CHECK(Calls() == "field timescale 4");
+		CHECK(seen == 30.0f && g_timescale == 45.0f);
+		CHECK(Run(host, [&] { fields.Place(weather, "missing"); }) == DMUI_RESULT_FIELD_NOT_FOUND);
+
+		CHECK(Run(host, [&] { CHECK(fields.Place(weather, &Weather::name).changed); }) == DMUI_RESULT_OK);
+		CHECK(weather.name.Text() == "Dawn" && !host.reload);
+
+		// Text keeps its line breaks and edge spaces through the text form,
+		// and restored text is shown by the input on its next draw only.
+		weather.name.Replace(" two\nlines\\ ");
+		const auto text = fields.Snapshot(weather);
+		CHECK(text == "[game]\ntimescale = 45\nname = \\stwo\\nlines\\\\\\s\n");
+		Weather restored;
+		g_timescale = 1.0f;
+		host.edit = nullptr;
+		fields.Restore(restored, text);
+		CHECK(g_timescale == 45.0f && restored.name.Text() == " two\nlines\\ ");
+		CHECK(Run(host, [&] { fields.Place(restored, &Weather::name); }) == DMUI_RESULT_OK);
+		CHECK(host.reload);
+		CHECK(Run(host, [&] { fields.Place(restored, &Weather::name); }) == DMUI_RESULT_OK);
+		CHECK(!host.reload);
+
+		fields.Reset(restored);
+		CHECK(g_timescale == 20.0f && restored.name.Text() == "Dusk");
+	}
+}
+
 void RunFieldsBehavior()
 {
+	BoundAndTextFieldsInAListBuiltAtRunTime();
 	PlaceAllFollowsTheListAndItsConditions();
 	EditsReachTheMemberOfEachKind();
 	PlaceTakesOneMemberAndItsOverrides();

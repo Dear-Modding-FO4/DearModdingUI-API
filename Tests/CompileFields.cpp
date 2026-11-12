@@ -27,8 +27,10 @@ namespace
 		std::array<float, 3> wind{};
 		std::string toggleKey = "F6";
 		bool computePath = false;
+		dmui::TextInputValue presetName{ "Default" };
 	};
 	Weather g_weather;
+	float g_timescale{ 20.0f };
 	std::string g_saved;
 
 	const dmui::Fields<Weather> kWeatherFields{
@@ -49,6 +51,16 @@ namespace
 		dmui::Bool{ "compute", &Weather::computePath, { .label = "Use compute path", .restartRequired = true,
 			.visibleIf = [](const Weather& a_weather) { return a_weather.quality == Quality::kHigh; },
 			.searchWords = "gpu shader" } },
+
+		dmui::Section{ "game", "Game" },
+		dmui::Text{ "presetName", &Weather::presetName, { .label = "Preset name", .hint = "Name" } },
+		// A value that lives outside the struct.
+		dmui::Number{ "timescale",
+			dmui::Bind<Weather>([](const Weather&) { return g_timescale; }, [](Weather&, float a_value) { g_timescale = a_value; }, 20.0f),
+			{ .label = "Timescale", .min = 1, .max = 60 } },
+		dmui::Key{ "screenshotKey",
+			dmui::Bind<Weather, std::string>([](const Weather&) { return std::string{ "F12" }; }, [](Weather&, const std::string&) {}, "F12"),
+			{ .label = "Screenshot key" } },
 	};
 
 	[[maybe_unused]] void DrawWeather()
@@ -79,5 +91,6 @@ namespace
 			dmui::FieldFeedback{ dmui::Severity::kWarning, "Long distances cost several milliseconds." } :
 			dmui::FieldFeedback{} });
 		kWeatherFields.Place(g_weather, &Weather::samples, { .unavailable = !g_weather.fog, .style = ui::NumericStyle::kInput });
+		kWeatherFields.Place(g_weather, "timescale", { .style = ui::NumericStyle::kDrag });
 	}
 }

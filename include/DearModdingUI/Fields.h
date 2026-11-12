@@ -1,5 +1,6 @@
 #pragma once
 
+#include <DearModdingUI/TextInput.h>
 #include <DearModdingUI/UI.h>
 
 #include <algorithm>
@@ -30,6 +31,9 @@
 // - Give the list to Client::AddPage so search finds its fields before the page
 //   was ever opened. Keep it alive as long as the client; it is not copyable.
 // - Options are written in the order they are declared here.
+// - A value that is not a member of T takes dmui::Bind(get, set, default) in
+//   the member's place, and is placed by id.
+// - A list can also be built at run time: construct it empty, then Add.
 
 namespace dmui
 {
@@ -53,6 +57,58 @@ namespace dmui
 	private:
 		std::function<bool(const T&)> m_test;
 	};
+
+	// A value reached through functions instead of a member; see Bind.
+	template <class T, class V>
+	struct Binding
+	{
+		std::function<V(const T&)> get;
+		std::function<void(T&, const V&)> set;
+		V defaultValue{};
+	};
+
+	// For a field whose value lives outside T, such as a game setting. T is
+	// named and V comes from a_default, which is what Reset writes:
+	//   dmui::Bind<Game>(GetTimescale, SetTimescale, 20.0f)
+	template <class T, class V>
+	[[nodiscard]] Binding<T, V> Bind(
+		std::type_identity_t<std::function<V(const T&)>> a_get,
+		std::type_identity_t<std::function<void(T&, const V&)>> a_set,
+		V a_default)
+	{
+		return { std::move(a_get), std::move(a_set), std::move(a_default) };
+	}
+
+	namespace detail
+	{
+		// Where a field's value is: a member of T, or a Binding.
+		template <class T, class V>
+		class Access
+		{
+		public:
+			Access(V T::* a_member) noexcept :
+				m_member(a_member) {}
+			Access(Binding<T, V> a_binding) :
+				m_binding(std::move(a_binding)) {}
+
+			[[nodiscard]] V Get(const T& a_object) const { return m_member ? a_object.*m_member : m_binding.get(a_object); }
+			void Set(T& a_object, const V& a_value) const
+			{
+				if (m_member)
+					a_object.*m_member = a_value;
+				else
+					m_binding.set(a_object, a_value);
+			}
+			// A member's default is that member of a_defaults.
+			[[nodiscard]] V Default(const T& a_defaults) const { return m_member ? a_defaults.*m_member : m_binding.defaultValue; }
+			// Null for a binding.
+			[[nodiscard]] V T::* Member() const noexcept { return m_member; }
+
+		private:
+			V T::* m_member{};
+			Binding<T, V> m_binding;
+		};
+	}
 
 	// Starts a section holding the fields after it, up to the next Section.
 	struct Section
@@ -184,20 +240,40 @@ namespace dmui
 		CStr searchWords;
 	};
 
+	template <class T>
+	struct TextOptions
+	{
+		CStr label;
+		CStr help;
+		// Shown while the input is empty. Single line only.
+		CStr hint;
+		// Limit on the text, in bytes; zero is unlimited.
+		uint32_t maxBytes{};
+		// More than one makes a multi-line input.
+		uint32_t lines{};
+		bool restartRequired{};
+		Condition<T> enabledIf;
+		Condition<T> visibleIf;
+		CStr searchWords;
+	};
+
 	// ---- The entries of a list ----
 	//
-	// Each takes the field's id, the member it edits, then options. T and the
-	// member's type are deduced: dmui::Bool{ "fog", &Weather::fog }.
+	// Each takes the field's id, the member it edits (or a Bind), then
+	// options. T and the member's type are deduced:
+	// dmui::Bool{ "fog", &Weather::fog }.
 
 	// A checkbox.
 	template <class T>
 	struct Bool
 	{
 		Bool(CStr a_id, bool T::* a_member, BoolOptions<T> a_options = {}) :
-			id(a_id), member(a_member), options(std::move(a_options)) {}
+			id(a_id), access(a_member), options(std::move(a_options)) {}
+		Bool(CStr a_id, Binding<T, bool> a_binding, BoolOptions<T> a_options = {}) :
+			id(a_id), access(std::move(a_binding)), options(std::move(a_options)) {}
 
 		CStr id;
-		bool T::* member;
+		detail::Access<T, bool> access;
 		BoolOptions<T> options;
 	};
 
@@ -206,10 +282,12 @@ namespace dmui
 	struct Number
 	{
 		Number(CStr a_id, V T::* a_member, NumberOptions<T, V> a_options = {}) :
-			id(a_id), member(a_member), options(std::move(a_options)) {}
+			id(a_id), access(a_member), options(std::move(a_options)) {}
+		Number(CStr a_id, Binding<T, V> a_binding, NumberOptions<T, V> a_options = {}) :
+			id(a_id), access(std::move(a_binding)), options(std::move(a_options)) {}
 
 		CStr id;
-		V T::* member;
+		detail::Access<T, V> access;
 		NumberOptions<T, V> options;
 	};
 
@@ -218,10 +296,12 @@ namespace dmui
 	struct Choice
 	{
 		Choice(CStr a_id, V T::* a_member, ChoiceOptions<T, V> a_options) :
-			id(a_id), member(a_member), options(std::move(a_options)) {}
+			id(a_id), access(a_member), options(std::move(a_options)) {}
+		Choice(CStr a_id, Binding<T, V> a_binding, ChoiceOptions<T, V> a_options) :
+			id(a_id), access(std::move(a_binding)), options(std::move(a_options)) {}
 
 		CStr id;
-		V T::* member;
+		detail::Access<T, V> access;
 		ChoiceOptions<T, V> options;
 	};
 
@@ -230,10 +310,12 @@ namespace dmui
 	struct Color
 	{
 		Color(CStr a_id, uint32_t T::* a_member, ColorOptions<T> a_options = {}) :
-			id(a_id), member(a_member), options(std::move(a_options)) {}
+			id(a_id), access(a_member), options(std::move(a_options)) {}
+		Color(CStr a_id, Binding<T, uint32_t> a_binding, ColorOptions<T> a_options = {}) :
+			id(a_id), access(std::move(a_binding)), options(std::move(a_options)) {}
 
 		CStr id;
-		uint32_t T::* member;
+		detail::Access<T, uint32_t> access;
 		ColorOptions<T> options;
 	};
 
@@ -243,10 +325,12 @@ namespace dmui
 	struct Vector
 	{
 		Vector(CStr a_id, std::array<V, N> T::* a_member, VectorOptions<T, V> a_options = {}) :
-			id(a_id), member(a_member), options(std::move(a_options)) {}
+			id(a_id), access(a_member), options(std::move(a_options)) {}
+		Vector(CStr a_id, Binding<T, std::array<V, N>> a_binding, VectorOptions<T, V> a_options = {}) :
+			id(a_id), access(std::move(a_binding)), options(std::move(a_options)) {}
 
 		CStr id;
-		std::array<V, N> T::* member;
+		detail::Access<T, std::array<V, N>> access;
 		VectorOptions<T, V> options;
 	};
 
@@ -255,11 +339,25 @@ namespace dmui
 	struct Key
 	{
 		Key(CStr a_id, std::string T::* a_member, KeyOptions<T> a_options = {}) :
+			id(a_id), access(a_member), options(std::move(a_options)) {}
+		Key(CStr a_id, Binding<T, std::string> a_binding, KeyOptions<T> a_options = {}) :
+			id(a_id), access(std::move(a_binding)), options(std::move(a_options)) {}
+
+		CStr id;
+		detail::Access<T, std::string> access;
+		KeyOptions<T> options;
+	};
+
+	// A text input. The member is a TextInputValue, and has no Bind form.
+	template <class T>
+	struct Text
+	{
+		Text(CStr a_id, TextInputValue T::* a_member, TextOptions<T> a_options = {}) :
 			id(a_id), member(a_member), options(std::move(a_options)) {}
 
 		CStr id;
-		std::string T::* member;
-		KeyOptions<T> options;
+		TextInputValue T::* member;
+		TextOptions<T> options;
 	};
 
 	// A message shown with one placement of a field. Empty text shows none.
@@ -480,7 +578,7 @@ namespace dmui
 			// point a_native.descriptor at a styled copy for the call.
 			[[nodiscard]] virtual DMUI_Result Send(T& a_object, const PlaceOptions& a_options,
 				DMUI_FieldOptions& a_native, DMUI_FieldResult& a_result) const = 0;
-			virtual void Copy(T& a_to, const T& a_from) const = 0;
+			virtual void Reset(T& a_object, const T& a_defaults) const = 0;
 			virtual void Write(const T& a_object, std::string& a_out) const = 0;
 			virtual void Read(T& a_object, std::string_view a_text) const = 0;
 
@@ -492,9 +590,12 @@ namespace dmui
 			bool restartRequired;
 			Condition<T> enabledIf;
 			Condition<T> visibleIf;
-			// Where the member sits in T; how Place finds a field.
-			size_t offset{};
+			// Where the member sits in T, which is how Place finds it by
+			// member. SIZE_MAX for a field that has none.
+			size_t offset{ SIZE_MAX };
 			const DMUI_FieldSection* section{};
+			// TEXT only.
+			const char* defaultText{};
 			DMUI_FieldDeclarationFlags acceptedFlags{};
 			DMUI_NumericValue acceptedMinimum{};
 			DMUI_NumericValue acceptedMaximum{};
@@ -528,26 +629,37 @@ namespace dmui
 			}
 		};
 
-		// A field whose value is a member of T.
+		// A field with a value of type V, read and written through its Access.
 		template <class T, TextValue V>
-		class MemberField : public DeclaredField<T>
+		class ValueField : public DeclaredField<T>
 		{
 		public:
-			void Copy(T& a_to, const T& a_from) const override { a_to.*member = a_from.*member; }
-			void Write(const T& a_object, std::string& a_out) const override { ToText(a_object.*member, a_out); }
+			void Reset(T& a_object, const T& a_defaults) const override { access.Set(a_object, access.Default(a_defaults)); }
+			void Write(const T& a_object, std::string& a_out) const override { ToText(access.Get(a_object), a_out); }
+			// Text that is not a value changes nothing.
 			void Read(T& a_object, std::string_view a_text) const override
 			{
-				// Ignored when it does not parse: the current value stays.
-				(void)FromText(a_text, a_object.*member);
+				if (V parsed{}; FromText(a_text, parsed))
+					access.Set(a_object, parsed);
 			}
 
-			V T::* member;
+			Access<T, V> access;
 
 		protected:
 			template <class Options>
-			MemberField(DMUI_FieldKind a_kind, CStr a_id, V T::* a_member, const Options& a_options) :
-				DeclaredField<T>(a_kind, a_id, a_options), member(a_member)
+			ValueField(DMUI_FieldKind a_kind, CStr a_id, Access<T, V> a_access, const Options& a_options) :
+				DeclaredField<T>(a_kind, a_id, a_options), access(std::move(a_access))
 			{}
+
+			// Sends a value the host edits as V itself.
+			[[nodiscard]] DMUI_Result SendValue(T& a_object, DMUI_FieldOptions& a_native, DMUI_FieldResult& a_result) const
+			{
+				auto value = access.Get(a_object);
+				const auto result = ui::checked::Field(this->id.c_str(), &value, sizeof(V), &a_native, &a_result);
+				if (a_result.changed != 0)
+					access.Set(a_object, value);
+				return result;
+			}
 		};
 
 		[[nodiscard]] inline bool Unstyled(const PlaceOptions& a_options) noexcept
@@ -556,14 +668,14 @@ namespace dmui
 		}
 
 		template <class T>
-		class ToggleField final : public MemberField<T, bool>
+		class ToggleField final : public ValueField<T, bool>
 		{
 		public:
 			ToggleField(const Bool<T>& a_entry, const T& a_defaults) :
-				MemberField<T, bool>(DMUI_FIELD_KIND_TOGGLE, a_entry.id, a_entry.member, a_entry.options)
+				ValueField<T, bool>(DMUI_FIELD_KIND_TOGGLE, a_entry.id, a_entry.access, a_entry.options)
 			{
 				m_native.id = this->id.c_str();
-				m_native.value = a_defaults.*a_entry.member ? 1u : 0u;
+				m_native.value = a_entry.access.Default(a_defaults) ? 1u : 0u;
 			}
 
 			const void* Descriptor() const noexcept override { return &m_native; }
@@ -573,10 +685,10 @@ namespace dmui
 			{
 				if (!Unstyled(a_options))
 					return DMUI_RESULT_INVALID_ARGUMENT;
-				uint32_t value = a_object.*this->member ? 1u : 0u;
+				uint32_t value = this->access.Get(a_object) ? 1u : 0u;
 				const auto result = ui::checked::Field(this->id.c_str(), &value, sizeof(value), &a_native, &a_result);
 				if (a_result.changed != 0)
-					a_object.*this->member = value != 0;
+					this->access.Set(a_object, value != 0);
 				return result;
 			}
 
@@ -585,15 +697,15 @@ namespace dmui
 		};
 
 		template <class T, Scalar V>
-		class NumberField final : public MemberField<T, V>
+		class NumberField final : public ValueField<T, V>
 		{
 		public:
 			NumberField(const Number<T, V>& a_entry, const T& a_defaults) :
-				MemberField<T, V>(DMUI_FIELD_KIND_NUMERIC, a_entry.id, a_entry.member, a_entry.options),
+				ValueField<T, V>(DMUI_FIELD_KIND_NUMERIC, a_entry.id, a_entry.access, a_entry.options),
 				m_format(Owned(a_entry.options.format)),
 				m_unit(Owned(a_entry.options.unit)),
 				m_limits(a_entry.options),
-				m_native(ui::detail::NativeNumeric(nullptr, a_defaults.*a_entry.member, a_entry.options))
+				m_native(ui::detail::NativeNumeric(nullptr, a_entry.access.Default(a_defaults), a_entry.options))
 			{
 				m_native.id = this->id.c_str();
 				m_native.format = OrNull(m_format);
@@ -615,13 +727,13 @@ namespace dmui
 				}
 				else if (!Unstyled(a_options))
 					return DMUI_RESULT_INVALID_ARGUMENT;
-				return ui::checked::Field(this->id.c_str(), &(a_object.*this->member), sizeof(V), &a_native, &a_result);
+				return this->SendValue(a_object, a_native, a_result);
 			}
 
 			void Read(T& a_object, std::string_view a_text) const override
 			{
 				if (V parsed{}; FromText(a_text, parsed))
-					a_object.*this->member = m_limits.Apply(parsed);
+					this->access.Set(a_object, m_limits.Apply(parsed));
 			}
 
 		private:
@@ -633,11 +745,11 @@ namespace dmui
 
 		template <class T, class V>
 			requires TextValue<V> && std::equality_comparable<V>
-		class ChoiceField final : public MemberField<T, V>
+		class ChoiceField final : public ValueField<T, V>
 		{
 		public:
 			ChoiceField(const Choice<T, V>& a_entry, const T& a_defaults) :
-				MemberField<T, V>(DMUI_FIELD_KIND_CHOICE, a_entry.id, a_entry.member, a_entry.options),
+				ValueField<T, V>(DMUI_FIELD_KIND_CHOICE, a_entry.id, a_entry.access, a_entry.options),
 				m_unmatchedLabel(Owned(a_entry.options.unmatchedLabel))
 			{
 				const auto count = a_entry.options.options.size();
@@ -659,7 +771,7 @@ namespace dmui
 				m_native.options = m_options.data();
 				m_native.optionCount = static_cast<uint32_t>(m_options.size());
 				m_native.unmatchedLabel = OrNull(m_unmatchedLabel);
-				m_native.selected = IndexOf(a_defaults.*a_entry.member);
+				m_native.selected = IndexOf(a_entry.access.Default(a_defaults));
 				m_native.presentation = static_cast<DMUI_ChoicePresentation>(a_entry.options.style);
 			}
 
@@ -676,12 +788,12 @@ namespace dmui
 				}
 				else if (!Unstyled(a_options))
 					return DMUI_RESULT_INVALID_ARGUMENT;
-				auto selected = IndexOf(a_object.*this->member);
+				auto selected = IndexOf(this->access.Get(a_object));
 				const auto result = ui::checked::Field(this->id.c_str(), &selected, sizeof(selected), &a_native, &a_result);
 				if (a_result.changed == 0)
 					return result;
 				if (selected >= 0 && static_cast<size_t>(selected) < m_values.size())
-					a_object.*this->member = m_values[static_cast<size_t>(selected)];
+					this->access.Set(a_object, m_values[static_cast<size_t>(selected)]);
 				else
 					a_result.changed = a_result.completed = a_result.reset = 0;
 				return result;
@@ -691,7 +803,7 @@ namespace dmui
 			void Read(T& a_object, std::string_view a_text) const override
 			{
 				if (V parsed{}; FromText(a_text, parsed) && IndexOf(parsed) >= 0)
-					a_object.*this->member = std::move(parsed);
+					this->access.Set(a_object, parsed);
 			}
 
 		private:
@@ -710,11 +822,11 @@ namespace dmui
 		};
 
 		template <class T>
-		class ColorField final : public MemberField<T, uint32_t>
+		class ColorField final : public ValueField<T, uint32_t>
 		{
 		public:
 			ColorField(const Color<T>& a_entry, const T& a_defaults) :
-				MemberField<T, uint32_t>(DMUI_FIELD_KIND_COLOR, a_entry.id, a_entry.member, a_entry.options),
+				ValueField<T, uint32_t>(DMUI_FIELD_KIND_COLOR, a_entry.id, a_entry.access, a_entry.options),
 				m_presetsLabel(Owned(a_entry.options.presetsLabel))
 			{
 				const auto count = a_entry.options.presets.size();
@@ -734,7 +846,7 @@ namespace dmui
 				m_native.presets = m_presets.data();
 				m_native.presetCount = static_cast<uint32_t>(m_presets.size());
 				m_native.presetsLabel = OrNull(m_presetsLabel);
-				m_native.rgba = a_defaults.*a_entry.member;
+				m_native.rgba = a_entry.access.Default(a_defaults);
 				m_native.flags = a_entry.options.alpha ? DMUI_COLOR_EDIT_ALPHA : 0u;
 			}
 
@@ -745,14 +857,14 @@ namespace dmui
 			{
 				if (!Unstyled(a_options))
 					return DMUI_RESULT_INVALID_ARGUMENT;
-				return ui::checked::Field(this->id.c_str(), &(a_object.*this->member), sizeof(uint32_t), &a_native, &a_result);
+				return this->SendValue(a_object, a_native, a_result);
 			}
 
 			// Written #RRGGBBAA, which is how a person reads a color.
 			void Write(const T& a_object, std::string& a_out) const override
 			{
 				char buffer[16];
-				const auto length = std::snprintf(buffer, sizeof(buffer), "#%08X", a_object.*this->member);
+				const auto length = std::snprintf(buffer, sizeof(buffer), "#%08X", this->access.Get(a_object));
 				a_out.append(buffer, static_cast<size_t>(length));
 			}
 
@@ -764,7 +876,7 @@ namespace dmui
 				const auto* const end = a_text.data() + a_text.size();
 				const auto result = std::from_chars(a_text.data(), end, parsed, 16);
 				if (a_text.size() == 8 && result.ec == std::errc{} && result.ptr == end)
-					a_object.*this->member = parsed;
+					this->access.Set(a_object, parsed);
 			}
 
 		private:
@@ -776,15 +888,15 @@ namespace dmui
 		};
 
 		template <class T, Scalar V, size_t N>
-		class VectorField final : public MemberField<T, std::array<V, N>>
+		class VectorField final : public ValueField<T, std::array<V, N>>
 		{
 		public:
 			VectorField(const Vector<T, V, N>& a_entry, const T& a_defaults) :
-				MemberField<T, std::array<V, N>>(DMUI_FIELD_KIND_VECTOR, a_entry.id, a_entry.member, a_entry.options),
+				ValueField<T, std::array<V, N>>(DMUI_FIELD_KIND_VECTOR, a_entry.id, a_entry.access, a_entry.options),
 				m_format(Owned(a_entry.options.format)),
 				m_unit(Owned(a_entry.options.unit)),
 				m_limits(a_entry.options),
-				m_native(ui::detail::NativeVector(nullptr, a_defaults.*a_entry.member, a_entry.options))
+				m_native(ui::detail::NativeVector(nullptr, a_entry.access.Default(a_defaults), a_entry.options))
 			{
 				m_native.id = this->id.c_str();
 				m_native.format = OrNull(m_format);
@@ -799,8 +911,8 @@ namespace dmui
 			{
 				if (!Unstyled(a_options))
 					return DMUI_RESULT_INVALID_ARGUMENT;
-				return ui::checked::Field(this->id.c_str(), (a_object.*this->member).data(),
-					static_cast<uint32_t>(N * sizeof(V)), &a_native, &a_result);
+				// An array of N scalars is laid out as the host's N scalars.
+				return this->SendValue(a_object, a_native, a_result);
 			}
 
 			void Read(T& a_object, std::string_view a_text) const override
@@ -810,7 +922,7 @@ namespace dmui
 					return;
 				for (auto& component : parsed)
 					component = m_limits.Apply(component);
-				a_object.*this->member = parsed;
+				this->access.Set(a_object, parsed);
 			}
 
 		private:
@@ -821,12 +933,12 @@ namespace dmui
 		};
 
 		template <class T>
-		class KeyField final : public MemberField<T, std::string>
+		class KeyField final : public ValueField<T, std::string>
 		{
 		public:
 			KeyField(const Key<T>& a_entry, const T& a_defaults) :
-				MemberField<T, std::string>(DMUI_FIELD_KIND_KEY_CAPTURE, a_entry.id, a_entry.member, a_entry.options),
-				m_default(a_defaults.*a_entry.member)
+				ValueField<T, std::string>(DMUI_FIELD_KIND_KEY_CAPTURE, a_entry.id, a_entry.access, a_entry.options),
+				m_default(a_entry.access.Default(a_defaults))
 			{
 				m_native.id = this->id.c_str();
 				m_native.binding = m_default.c_str();
@@ -841,18 +953,127 @@ namespace dmui
 			{
 				if (!Unstyled(a_options))
 					return DMUI_RESULT_INVALID_ARGUMENT;
-				auto& chord = a_object.*this->member;
 				char buffer[DMUI_KEY_CHORD_CAPACITY]{};
-				chord.copy(buffer, sizeof(buffer) - 1);
+				this->access.Get(a_object).copy(buffer, sizeof(buffer) - 1);
 				const auto result = ui::checked::Field(this->id.c_str(), buffer, sizeof(buffer), &a_native, &a_result);
 				if (a_result.changed != 0)
-					chord.assign(buffer, strnlen(buffer, sizeof(buffer)));
+					this->access.Set(a_object, std::string{ buffer, strnlen(buffer, sizeof(buffer)) });
 				return result;
 			}
 
 		private:
 			std::string m_default;
 			DMUI_KeyCaptureDescriptor m_native{ Sized<DMUI_KeyCaptureDescriptor>() };
+		};
+
+		// Text as one line that survives Restore's trimming: backslash
+		// escapes for line breaks, tabs, and a space at either end.
+		inline void EscapeText(std::string_view a_text, std::string& a_out)
+		{
+			for (size_t i = 0; i < a_text.size(); ++i)
+			{
+				const auto edge = i == 0 || i + 1 == a_text.size();
+				switch (a_text[i])
+				{
+				case '\\':
+					a_out += "\\\\";
+					break;
+				case '\n':
+					a_out += "\\n";
+					break;
+				case '\r':
+					a_out += "\\r";
+					break;
+				case '\t':
+					a_out += "\\t";
+					break;
+				case ' ':
+					a_out += edge ? "\\s" : " ";
+					break;
+				default:
+					a_out += a_text[i];
+				}
+			}
+		}
+
+		[[nodiscard]] inline std::string UnescapeText(std::string_view a_text)
+		{
+			std::string text;
+			for (size_t i = 0; i < a_text.size(); ++i)
+			{
+				if (a_text[i] != '\\' || i + 1 == a_text.size())
+				{
+					text += a_text[i];
+					continue;
+				}
+				switch (a_text[++i])
+				{
+				case 'n':
+					text += '\n';
+					break;
+				case 'r':
+					text += '\r';
+					break;
+				case 't':
+					text += '\t';
+					break;
+				case 's':
+					text += ' ';
+					break;
+				default:
+					text += a_text[i];
+				}
+			}
+			return text;
+		}
+
+		template <class T>
+		class TextField final : public DeclaredField<T>
+		{
+		public:
+			TextField(const Text<T>& a_entry, const T& a_defaults) :
+				DeclaredField<T>(DMUI_FIELD_KIND_TEXT, a_entry.id, a_entry.options),
+				m_member(a_entry.member),
+				m_hint(Owned(a_entry.options.hint)),
+				m_default((a_defaults.*a_entry.member).Text())
+			{
+				m_native.hint = OrNull(m_hint);
+				m_native.maxBytes = a_entry.options.maxBytes;
+				m_native.lines = a_entry.options.lines;
+				this->defaultText = m_default.c_str();
+			}
+
+			const void* Descriptor() const noexcept override { return &m_native; }
+
+			DMUI_Result Send(T& a_object, const PlaceOptions& a_options,
+				DMUI_FieldOptions& a_native, DMUI_FieldResult& a_result) const override
+			{
+				if (!Unstyled(a_options))
+					return DMUI_RESULT_INVALID_ARGUMENT;
+				ui::detail::TextBufferLoan loan{ a_object.*m_member };
+				// Text replaced from code is shown by a one-frame override.
+				auto reloaded = m_native;
+				if (loan.Reloading())
+				{
+					reloaded.flags |= DMUI_TEXT_INPUT_RELOAD;
+					reloaded.cursor = loan.Cursor();
+					a_native.descriptor = &reloaded;
+				}
+				const auto result = ui::checked::Field(this->id.c_str(), loan.Native(), sizeof(DMUI_TextBuffer), &a_native, &a_result);
+				if (result == DMUI_RESULT_OK)
+					loan.Sent();
+				return result;
+			}
+
+			void Reset(T& a_object, const T& a_defaults) const override { a_object.*m_member = a_defaults.*m_member; }
+			void Write(const T& a_object, std::string& a_out) const override { EscapeText((a_object.*m_member).Text(), a_out); }
+			void Read(T& a_object, std::string_view a_text) const override { (a_object.*m_member).Replace(UnescapeText(a_text)); }
+
+		private:
+			TextInputValue T::* m_member;
+			std::string m_hint;
+			std::string m_default;
+			DMUI_TextInputOptions m_native{ Sized<DMUI_TextInputOptions>() };
 		};
 	}
 
@@ -870,6 +1091,29 @@ namespace dmui
 
 		Fields(const Fields&) = delete;
 		Fields& operator=(const Fields&) = delete;
+
+		// Appends one entry, for a list built at run time. Finish adding
+		// before the list is given to Client::AddPage.
+		void Add(const Section& a_section)
+		{
+			m_section = (m_entries.emplace_back().section = std::make_unique<detail::SectionItem>(a_section)).get();
+		}
+		void Add(const Note& a_note)
+		{
+			auto& entry = m_entries.emplace_back();
+			entry.note = detail::Owned(a_note.text);
+			entry.noteTone = a_note.tone;
+		}
+		void Add(const Bool<T>& a_entry) { AddValue<detail::ToggleField<T>>(a_entry); }
+		template <class V>
+		void Add(const Number<T, V>& a_entry) { AddValue<detail::NumberField<T, V>>(a_entry); }
+		template <class V>
+		void Add(const Choice<T, V>& a_entry) { AddValue<detail::ChoiceField<T, V>>(a_entry); }
+		void Add(const Color<T>& a_entry) { AddValue<detail::ColorField<T>>(a_entry); }
+		template <class V, size_t N>
+		void Add(const Vector<T, V, N>& a_entry) { AddValue<detail::VectorField<T, V, N>>(a_entry); }
+		void Add(const Key<T>& a_entry) { AddValue<detail::KeyField<T>>(a_entry); }
+		void Add(const Text<T>& a_entry) { AddField(std::make_unique<detail::TextField<T>>(a_entry, m_defaults), a_entry.member); }
 
 		// Draws every row, each section around its fields. The result is true
 		// when any value changed, and completed when any edit ended; a row's
@@ -912,14 +1156,24 @@ namespace dmui
 			return {};
 		}
 
-		// Writes every field's default: that of a fresh T, or of a_defaults.
+		// The same, by id: the way to place a bound field.
+		ui::Edit Place(T& a_object, std::string_view a_id, const PlaceOptions& a_options = {}) const
+		{
+			if (const auto* const field = Find(a_id))
+				return PlaceField(a_object, *field, a_options);
+			ui::detail::Record(DMUI_RESULT_FIELD_NOT_FOUND, "Fields::Place");
+			return {};
+		}
+
+		// Writes every field's default: for a member that of a fresh T, or of
+		// a_defaults; for a bound field the default given to Bind.
 		void Reset(T& a_object) const { Reset(a_object, m_defaults); }
 		void Reset(T& a_object, const T& a_defaults) const
 		{
 			for (const auto& entry : m_entries)
 			{
 				if (entry.field)
-					entry.field->Copy(a_object, a_defaults);
+					entry.field->Reset(a_object, a_defaults);
 			}
 		}
 
@@ -959,15 +1213,8 @@ namespace dmui
 				const auto equals = line.find('=');
 				if (line.empty() || line.front() == '[' || line.front() == ';' || equals == std::string_view::npos)
 					continue;
-				const auto id = detail::Trimmed(line.substr(0, equals));
-				for (const auto& entry : m_entries)
-				{
-					if (entry.field && entry.field->id == id)
-					{
-						entry.field->Read(a_object, detail::Trimmed(line.substr(equals + 1)));
-						break;
-					}
-				}
+				if (const auto* const field = Find(detail::Trimmed(line.substr(0, equals))))
+					field->Read(a_object, detail::Trimmed(line.substr(equals + 1)));
 			}
 		}
 
@@ -990,6 +1237,7 @@ namespace dmui
 				declaration.sectionCount = field.section ? 1u : 0u;
 				declaration.searchWords = detail::OrNull(field.searchWords);
 				declaration.descriptor = field.Descriptor();
+				declaration.defaultText = field.defaultText;
 				declaration.flags = field.acceptedFlags |
 					(field.restartRequired ? DMUI_FIELD_DECLARATION_RESTART_REQUIRED : 0u);
 				declaration.acceptedMinimum = field.acceptedMinimum;
@@ -1007,35 +1255,30 @@ namespace dmui
 			ui::Tone noteTone{};
 		};
 
-		void Add(const Section& a_section)
-		{
-			m_section = (m_entries.emplace_back().section = std::make_unique<detail::SectionItem>(a_section)).get();
-		}
-
-		void Add(const Note& a_note)
-		{
-			auto& entry = m_entries.emplace_back();
-			entry.note = detail::Owned(a_note.text);
-			entry.noteTone = a_note.tone;
-		}
-
-		void Add(const Bool<T>& a_entry) { AddField<detail::ToggleField<T>>(a_entry); }
-		template <class V>
-		void Add(const Number<T, V>& a_entry) { AddField<detail::NumberField<T, V>>(a_entry); }
-		template <class V>
-		void Add(const Choice<T, V>& a_entry) { AddField<detail::ChoiceField<T, V>>(a_entry); }
-		void Add(const Color<T>& a_entry) { AddField<detail::ColorField<T>>(a_entry); }
-		template <class V, size_t N>
-		void Add(const Vector<T, V, N>& a_entry) { AddField<detail::VectorField<T, V, N>>(a_entry); }
-		void Add(const Key<T>& a_entry) { AddField<detail::KeyField<T>>(a_entry); }
-
 		template <class Field, class Source>
-		void AddField(const Source& a_entry)
+		void AddValue(const Source& a_entry)
 		{
-			auto field = std::make_unique<Field>(a_entry, m_defaults);
-			field->offset = Offset(a_entry.member);
-			field->section = m_section ? &m_section->native : nullptr;
-			m_entries.emplace_back().field = std::move(field);
+			AddField(std::make_unique<Field>(a_entry, m_defaults), a_entry.access.Member());
+		}
+
+		// a_member is null for a bound field.
+		template <class V>
+		void AddField(std::unique_ptr<detail::DeclaredField<T>> a_field, V T::* a_member)
+		{
+			if (a_member)
+				a_field->offset = Offset(a_member);
+			a_field->section = m_section ? &m_section->native : nullptr;
+			m_entries.emplace_back().field = std::move(a_field);
+		}
+
+		[[nodiscard]] const detail::DeclaredField<T>* Find(std::string_view a_id) const noexcept
+		{
+			for (const auto& entry : m_entries)
+			{
+				if (entry.field && entry.field->id == a_id)
+					return entry.field.get();
+			}
+			return nullptr;
 		}
 
 		template <class V>
