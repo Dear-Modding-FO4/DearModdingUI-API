@@ -1,3 +1,4 @@
+#include <DearModdingUI/Client.h>
 #include <DearModdingUI/Draw.h>
 #include <DearModdingUI/Fields.h>
 #include <DearModdingUI/TextInput.h>

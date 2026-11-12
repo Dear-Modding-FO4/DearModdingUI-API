@@ -90,7 +90,8 @@
 // Registration. It is open from plugin load until the game presents its first
 // frame. A call marked "registration only" returns REGISTRATION_CLOSED after
 // that. Actions are the exception: they register and unregister at any time.
-// Nothing else registered can be removed.
+// Nothing else registered can be removed. The host puts a registration or a
+// field declaration it refuses on its diagnostics, under the id it refused.
 //
 // Threads. Every callback in this header runs on the render thread. The UI
 // table (CUIAPI.h) is callable only inside a DMUI_PageDrawCallback. Each host
@@ -2161,8 +2162,8 @@ typedef DMUI_Result (DMUI_CALL *DMUI_ResolveDialogSubmissionFn)(
 	uint64_t submissionId,
 	uint32_t accepted,
 	const char* error) DMUI_NOEXCEPT;
-// Any thread. BUSY while a submission waits for resolveDialogSubmission.
-// STALE_HANDLE.
+// Any thread. Closes the dialog and frees its handle before returning; a
+// submission still waiting for an answer is dropped. STALE_HANDLE.
 typedef DMUI_Result (DMUI_CALL *DMUI_CancelDialogFn)(
 	DMUI_ClientHandle client,
 	DMUI_DialogHandle dialog) DMUI_NOEXCEPT;

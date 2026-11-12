@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <deque>
 #include <exception>
+#include <expected>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -22,22 +23,21 @@
 // The client: one per mod, a global. It finds the host, registers the mod, and
 // carries the host calls. API.h holds each call's full contract.
 //
-//   inline dmui::Client g_client{ { .id = "weather", .name = "Weather Overhaul",
+//   inline dmui::Client g_client{ { .id = "weather", .name = "Weather",
 //       .version = { 1, 0 } } };
 //
 //   void Initialize()  // F4SE kPostPostLoad
 //   {
 //       if (!g_client.Connect())
 //           return;
-//       g_client.AddPage({ .id = "weather", .name = "Weather" }, DrawWeather, kWeatherFields);
+//       g_client.AddPage({ .id = "weather", .name = "Weather" }, DrawWeather,
+//           kWeatherFields);
 //   }
 //
 // - Pages, categories, and observers are added before the game's first frame.
 //   Actions are added and removed at any time.
-// - An Add call the host refuses also shows on the host's diagnostics, so it is
-//   seen even when its result is ignored.
-// - Every other call returns its Result and reports nothing: results such as
-//   BUSY are ordinary.
+// - A call returns its Result, or a handle that is empty when the host refused.
+//   The host puts a refused registration on its diagnostics by itself.
 // - Any thread may call anything here unless its comment names a place.
 // - What the client is given to run (a page function, a callback) may throw:
 //   the exception becomes a diagnostic and never reaches the host.
@@ -257,13 +257,40 @@ namespace dmui
 
 	namespace detail
 	{
-		[[nodiscard]] inline std::string Owned(CStr a_text) { return a_text.c_str() ? a_text.c_str() : ""; }
+		using GetAPI = const DMUI_HostAPI* (DMUI_CALL*)(uint32_t) noexcept;
 
-		// Null for none, which is how the host tells "not given" apart.
-		[[nodiscard]] inline const char* OrNull(const std::string& a_text) noexcept
+		struct HostLink
 		{
-			return a_text.empty() ? nullptr : a_text.c_str();
+			const DMUI_HostAPI* api{};
+			uint32_t minor{};
+			// HOST_NOT_INITIALIZED with no host, UNSUPPORTED_ABI for an old one.
+			DMUI_Result result{ DMUI_RESULT_HOST_NOT_INITIALIZED };
+		};
+
+		// Asks once per process: an old host logs every version it refuses.
+		[[nodiscard]] inline HostLink Link(GetAPI a_getAPI = nullptr) noexcept
+		{
+			static std::mutex s_mutex;
+			static HostLink s_link;
+			const std::scoped_lock lock{ s_mutex };
+			if (s_link.result != DMUI_RESULT_HOST_NOT_INITIALIZED)
+				return s_link;
+			if (!a_getAPI)
+				a_getAPI = ResolveHostSymbol<GetAPI>("DMUI_GetAPI");
+			if (!a_getAPI)
+				return s_link;
+			const auto* const api = NegotiateAPI(a_getAPI, s_link.minor);
+			if (api && api->abiMajor == DMUI_ABI_MAJOR && api->ui)
+			{
+				s_link.api = api;
+				s_link.result = DMUI_RESULT_OK;
+			}
+			else
+				s_link = { nullptr, 0, DMUI_RESULT_UNSUPPORTED_ABI };
+			return s_link;
 		}
+
+		[[nodiscard]] inline std::string Owned(CStr a_text) { return a_text.c_str() ? a_text.c_str() : ""; }
 
 		[[nodiscard]] inline DMUI_ImageDescriptor Native(const Pixels& a_pixels) noexcept
 		{
@@ -280,7 +307,7 @@ namespace dmui
 
 	// An image the host holds for this mod, released when this goes away. Pass
 	// it to ui::Image or a shape list. Empty when the host refused to make it;
-	// Info() then says why.
+	// Info() then says why. It must not outlive its client.
 	class Image
 	{
 	public:
@@ -291,7 +318,6 @@ namespace dmui
 		Image& operator=(const Image&) = delete;
 
 		Image(Image&& a_other) noexcept :
-			m_api(a_other.m_api),
 			m_client(a_other.m_client),
 			m_handle(std::exchange(a_other.m_handle, DMUI_INVALID_IMAGE_HANDLE)),
 			m_failure(a_other.m_failure)
@@ -302,7 +328,6 @@ namespace dmui
 			if (this != std::addressof(a_other))
 			{
 				Release();
-				m_api = a_other.m_api;
 				m_client = a_other.m_client;
 				m_handle = std::exchange(a_other.m_handle, DMUI_INVALID_IMAGE_HANDLE);
 				m_failure = a_other.m_failure;
@@ -315,44 +340,19 @@ namespace dmui
 
 		// A file or memory image is LOADING until decoded, then READY or
 		// FAILED with the reason in failure.
-		[[nodiscard]] DMUI_ImageInfo Info() const noexcept
-		{
-			auto info = detail::Sized<DMUI_ImageInfo>();
-			auto result = m_failure;
-			if (*this)
-				result = m_api->getImageInfo(m_client, m_handle, &info);
-			else if (result == DMUI_RESULT_OK)
-				info.status = DMUI_IMAGE_STATUS_RELEASED;
-			if (result != DMUI_RESULT_OK)
-			{
-				info.status = DMUI_IMAGE_STATUS_FAILED;
-				info.failure = result;
-			}
-			return info;
-		}
+		[[nodiscard]] DMUI_ImageInfo Info() const noexcept;
 
 		// Replaces the whole image, and its size may change. Only for an image
 		// made from Pixels, and only from a page function or another host
 		// callback.
-		Result Update(const Pixels& a_pixels) noexcept
-		{
-			if (!*this)
-				return DMUI_RESULT_STALE_HANDLE;
-			const auto native = detail::Native(a_pixels);
-			return m_api->updateImage(m_client, m_handle, &native);
-		}
+		Result Update(const Pixels& a_pixels) noexcept;
 
-		void Release() noexcept
-		{
-			if (*this)
-				m_api->releaseImage(m_client, std::exchange(m_handle, DMUI_INVALID_IMAGE_HANDLE));
-		}
+		void Release() noexcept;
 
 	private:
 		friend class Client;
 
-		const DMUI_HostAPI* m_api{};
-		DMUI_ClientHandle m_client{ DMUI_INVALID_CLIENT_HANDLE };
+		const Client* m_client{};
 		DMUI_ImageHandle m_handle{ DMUI_INVALID_IMAGE_HANDLE };
 		DMUI_Result m_failure{ DMUI_RESULT_OK };
 	};
@@ -362,8 +362,6 @@ namespace dmui
 	class Client
 	{
 	public:
-		using GetAPI = const DMUI_HostAPI* (DMUI_CALL*)(uint32_t) noexcept;
-
 		explicit Client(ClientInfo a_info) :
 			m_id(detail::Owned(a_info.id)),
 			m_name(detail::Owned(a_info.name)),
@@ -381,23 +379,15 @@ namespace dmui
 		// Call once, from F4SE's kPostPostLoad or later, before the game's
 		// first frame. HOST_NOT_INITIALIZED when the host is not installed, and
 		// UNSUPPORTED_ABI when it is older than this kit. Until it succeeds
-		// every other call fails with CLIENT_NOT_FOUND.
-		[[nodiscard]] Result Connect()
-		{
-			return Connect(detail::ResolveHostSymbol<GetAPI>("DMUI_GetAPI"));
-		}
-
-		// For a host that is not the installed DLL, such as a preview build.
-		[[nodiscard]] Result Connect(GetAPI a_getAPI)
+		// every other call fails with CLIENT_NOT_FOUND. a_getAPI is for a host
+		// that is not the installed DLL, such as a preview build.
+		[[nodiscard]] Result Connect(detail::GetAPI a_getAPI = nullptr)
 		{
 			if (Connected())
 				return DMUI_RESULT_OK;
-			if (!a_getAPI)
-				return DMUI_RESULT_HOST_NOT_INITIALIZED;
-			uint32_t minor{};
-			const auto* const api = detail::NegotiateAPI(a_getAPI, minor);
-			if (!api || api->abiMajor != DMUI_ABI_MAJOR || !api->ui)
-				return DMUI_RESULT_UNSUPPORTED_ABI;
+			const auto link = detail::Link(a_getAPI);
+			if (link.result != DMUI_RESULT_OK)
+				return link.result;
 
 			auto descriptor = detail::Sized<DMUI_ClientDescriptor>();
 			descriptor.version = DMUI_MAKE_VERSION(m_version.major, m_version.minor);
@@ -406,28 +396,17 @@ namespace dmui
 			descriptor.onHostReady = &OnHostReady;
 			descriptor.onHostUnavailable = &OnHostUnavailable;
 			descriptor.userData = this;
-			descriptor.icon = detail::OrNull(m_icon);
-			descriptor.bridgeSourceLabel = detail::OrNull(m_bridgeSource);
+			descriptor.icon = m_icon.c_str();
+			descriptor.bridgeSourceLabel = m_bridgeSource.c_str();
 			descriptor.capabilities = m_replacesRenderer ? DMUI_CLIENT_CAPABILITY_RENDERER_REPLACEMENT : DMUI_CLIENT_CAPABILITY_NONE;
 			descriptor.origin = m_bridgeSource.empty() ? DMUI_CLIENT_ORIGIN_NATIVE : DMUI_CLIENT_ORIGIN_BRIDGED;
 
-			// Set first: a callback may run before registerClient returns.
-			m_api = api;
-			m_minor = minor;
 			DMUI_ClientHandle handle{ DMUI_INVALID_CLIENT_HANDLE };
-			if (const auto result = api->registerClient(&descriptor, &handle); result != DMUI_RESULT_OK)
-			{
-				m_api = nullptr;
+			if (const auto result = link.api->registerClient(&descriptor, &handle); result != DMUI_RESULT_OK)
 				return result;
-			}
+			m_api = link.api;
+			m_minor = link.minor;
 			m_handle = handle;
-
-			// Frees the callbacks of removed actions; see RemoveAction.
-			auto observer = detail::Sized<DMUI_FrameObserverDescriptor>();
-			observer.callback = &OnSweepFrame;
-			observer.userData = this;
-			DMUI_FrameObserverHandle unused{};
-			Reported("Connect", m_id, Call<&DMUI_HostAPI::registerFrameObserver>(&observer, &unused));
 			return DMUI_RESULT_OK;
 		}
 
@@ -444,7 +423,7 @@ namespace dmui
 			native.id = a_info.id.c_str();
 			native.displayName = a_info.name.c_str();
 			native.icon = a_info.icon.c_str();
-			return Reported("AddCategory", a_info.id, Call<&DMUI_HostAPI::registerCategory>(&native));
+			return Call<&DMUI_HostAPI::registerCategory>(&native);
 		}
 
 		// A page in the menu. a_draw is the page function: the only place the
@@ -454,7 +433,7 @@ namespace dmui
 		template <class... Lists>
 		Page AddPage(const PageInfo& a_info, std::function<void()> a_draw, const Fields<Lists>&... a_fields)
 		{
-			const auto* const page = RegisterPage(DMUI_PAGE_KIND_SETTINGS, "AddPage", a_info, std::move(a_draw));
+			const auto* const page = RegisterPage(DMUI_PAGE_KIND_SETTINGS, a_info, std::move(a_draw));
 			if (!page)
 				return {};
 			if constexpr (sizeof...(Lists) > 0)
@@ -467,8 +446,7 @@ namespace dmui
 				std::vector<DMUI_FieldDeclaration> declarations;
 				for (const auto& list : m_fieldLists)
 					list(declarations);
-				Reported("AddPage fields", a_info.id,
-					Call<&DMUI_HostAPI::declareFields>(declarations.data(), static_cast<uint32_t>(declarations.size())));
+				Call<&DMUI_HostAPI::declareFields>(declarations.data(), static_cast<uint32_t>(declarations.size()));
 			}
 			return { page->handle };
 		}
@@ -477,10 +455,10 @@ namespace dmui
 		// takes the keyboard and mouse only while SetOverlayFocus is on.
 		Page AddOverlay(const PageInfo& a_info, std::function<void()> a_draw, const OverlayOptions& a_options = {})
 		{
-			const auto* const page = RegisterPage(DMUI_PAGE_KIND_OVERLAY, "AddOverlay", a_info, std::move(a_draw));
+			const auto* const page = RegisterPage(DMUI_PAGE_KIND_OVERLAY, a_info, std::move(a_draw));
 			if (!page)
 				return {};
-			Reported("AddOverlay", a_info.id, ConfigureOverlay({ page->handle }, a_options).code);
+			ConfigureOverlay({ page->handle }, a_options);
 			return { page->handle };
 		}
 
@@ -543,11 +521,6 @@ namespace dmui
 		// a_callback runs on the render thread and must not draw.
 		Action AddAction(const ActionInfo& a_info, std::function<void(const ActionEvent&)> a_callback)
 		{
-			if (!a_callback)
-			{
-				Reported("AddAction", a_info.id, DMUI_RESULT_INVALID_ARGUMENT);
-				return {};
-			}
 			auto state = std::make_unique<ActionState>(this, detail::Owned(a_info.id), std::move(a_callback));
 
 			auto native = detail::Sized<DMUI_ActionDescriptor>();
@@ -565,26 +538,15 @@ namespace dmui
 			native.contextPolicy = static_cast<DMUI_ActionContextPolicy>(a_info.context);
 
 			const std::scoped_lock lock{ m_mutex };
-			if (Reported("AddAction", a_info.id, Call<&DMUI_HostAPI::registerAction>(&native, &state->handle)) != DMUI_RESULT_OK)
+			if (Call<&DMUI_HostAPI::registerAction>(&native, &state->handle) != DMUI_RESULT_OK)
 				return {};
 			return { m_actions.emplace_back(std::move(state))->handle };
 		}
 
 		// The action's own callback may call this. The player's saved binding
-		// is kept and applies again when the id is added again.
-		Result RemoveAction(Action a_action)
-		{
-			const std::scoped_lock lock{ m_mutex };
-			const auto found = std::ranges::find(m_actions, a_action.value, [](const auto& a_state) { return a_state->handle; });
-			if (found == m_actions.end())
-				return DMUI_RESULT_ACTION_NOT_FOUND;
-			if (const auto result = Call<&DMUI_HostAPI::unregisterAction>(a_action.value); result != DMUI_RESULT_OK)
-				return result;
-			// Its callback may still be running, so a later frame frees it.
-			m_retired.push_back(std::move(*found));
-			m_actions.erase(found);
-			return DMUI_RESULT_OK;
-		}
+		// is kept and applies again when the id is added again. The callback
+		// itself is kept until the game exits, since one may still be running.
+		Result RemoveAction(Action a_action) noexcept { return Call<&DMUI_HostAPI::unregisterAction>(a_action.value); }
 
 		// Disabling stops new presses; a toolbar button stays, greyed.
 		Result SetActionEnabled(Action a_action, bool a_enabled) noexcept
@@ -614,10 +576,10 @@ namespace dmui
 			native.callback = &OnFrame;
 			native.userData = &observer;
 			DMUI_FrameObserverHandle unused{};
-			const auto result = observer.run ? Call<&DMUI_HostAPI::registerFrameObserver>(&native, &unused) : DMUI_RESULT_INVALID_ARGUMENT;
+			const auto result = Call<&DMUI_HostAPI::registerFrameObserver>(&native, &unused);
 			if (result != DMUI_RESULT_OK)
 				m_frameObservers.pop_back();
-			return Reported("AddFrameObserver", m_id, result);
+			return result;
 		}
 
 		// It cannot be removed.
@@ -629,10 +591,10 @@ namespace dmui
 			native.callback = &OnPageActivity;
 			native.userData = &observer;
 			DMUI_PageActivityObserverHandle unused{};
-			const auto result = observer.run ? Call<&DMUI_HostAPI::registerPageActivityObserver>(&native, &unused) : DMUI_RESULT_INVALID_ARGUMENT;
+			const auto result = Call<&DMUI_HostAPI::registerPageActivityObserver>(&native, &unused);
 			if (result != DMUI_RESULT_OK)
 				m_pageObservers.pop_back();
-			return Reported("AddPageActivityObserver", m_id, result);
+			return result;
 		}
 
 		// ---- Telling the user ----
@@ -711,43 +673,9 @@ namespace dmui
 		[[nodiscard]] DMUI_HostStateInfo State() const noexcept
 		{
 			auto state = detail::Sized<DMUI_HostStateInfo>();
-			Host<&DMUI_HostAPI::getState>(&state);
+			if (m_api)
+				m_api->getState(&state);
 			return state;
-		}
-
-		// A translation from Interface\Translations\<owner>_<language>.txt,
-		// for text the mod builds itself; the host already translates a whole
-		// "$key" it is given to draw. An empty owner is this client's id. It
-		// may read the file, so keep the answer.
-		[[nodiscard]] std::optional<std::string> ResolveText(CStr a_key, CStr a_owner = {}) const
-		{
-			const auto* const owner = a_owner.empty() ? m_id.c_str() : a_owner.c_str();
-			std::string text(64, '\0');
-			uint32_t required{};
-			auto result = Host<&DMUI_HostAPI::resolveText>(owner, a_key.c_str(), text.data(), static_cast<uint32_t>(text.size()), &required);
-			if (result == DMUI_RESULT_BUFFER_TOO_SMALL)
-			{
-				text.resize(required);
-				result = Host<&DMUI_HostAPI::resolveText>(owner, a_key.c_str(), text.data(), required, &required);
-			}
-			if (result != DMUI_RESULT_OK || required == 0)
-				return std::nullopt;
-			text.resize(required - 1);
-			return text;
-		}
-
-		// An icon's code point in the host's icon font, for a mod that puts one
-		// in its own text or drawing. a_title is text to pick an icon from when
-		// a_name is empty or unknown. Empty when nothing matched.
-		[[nodiscard]] std::optional<char32_t> ResolveIconGlyph(CStr a_name, CStr a_title = {}) const noexcept
-		{
-			auto request = detail::Sized<DMUI_IconResolutionRequest>();
-			request.explicitName = a_name.c_str();
-			request.primaryMetadata = a_title.c_str();
-			uint32_t glyph{};
-			if (Host<&DMUI_HostAPI::resolveIconGlyph>(&request, &glyph) != DMUI_RESULT_OK || glyph == 0)
-				return std::nullopt;
-			return static_cast<char32_t>(glyph);
 		}
 
 		// Starts opening a link, file, or folder. It runs on the caller's
@@ -768,6 +696,7 @@ namespace dmui
 
 	private:
 		friend class DialogSession;
+		friend class Image;
 
 		struct PageState
 		{
@@ -803,34 +732,9 @@ namespace dmui
 			return (m_api->*Slot)(m_handle, a_arguments...);
 		}
 
-		// A call that needs no client.
-		template <auto Slot, class... Arguments>
-		DMUI_Result Host(Arguments... a_arguments) const noexcept
-		{
-			if (!m_api)
-				return DMUI_RESULT_HOST_NOT_INITIALIZED;
-			if (m_minor < detail::SlotAbiMinor<Slot>)
-				return DMUI_RESULT_UNSUPPORTED_ABI;
-			return (m_api->*Slot)(a_arguments...);
-		}
-
 		void Diagnose(CStr a_scope, CStr a_summary, CStr a_detail = {}) const noexcept
 		{
 			ReportDiagnostic({ .summary = a_summary, .detail = a_detail, .scope = a_scope, .severity = Severity::kError });
-		}
-
-		// A refused Add goes on the host's diagnostics, under what was added.
-		DMUI_Result Reported(const char* a_call, CStr a_id, DMUI_Result a_result) const noexcept
-		{
-			if (a_result == DMUI_RESULT_OK)
-				return a_result;
-			try
-			{
-				Diagnose(a_id, std::string{ a_call } + " failed: " + DMUI_ResultToString(a_result));
-			}
-			catch (...)
-			{}
-			return a_result;
 		}
 
 		// Runs what the mod gave the client. False when it threw.
@@ -854,13 +758,8 @@ namespace dmui
 		}
 
 		// Null when the host refused.
-		const PageState* RegisterPage(DMUI_PageKind a_kind, const char* a_call, const PageInfo& a_info, std::function<void()> a_draw)
+		const PageState* RegisterPage(DMUI_PageKind a_kind, const PageInfo& a_info, std::function<void()> a_draw)
 		{
-			if (!a_draw)
-			{
-				Reported(a_call, a_info.id, DMUI_RESULT_INVALID_ARGUMENT);
-				return nullptr;
-			}
 			const std::scoped_lock lock{ m_mutex };
 			auto& page = m_pages.emplace_back(this, detail::Owned(a_info.id), std::move(a_draw));
 
@@ -874,7 +773,7 @@ namespace dmui
 			native.icon = a_info.icon.c_str();
 			native.draw = &OnDrawPage;
 			native.userData = &page;
-			if (Reported(a_call, a_info.id, Call<&DMUI_HostAPI::registerPage>(&native, &page.handle)) != DMUI_RESULT_OK)
+			if (Call<&DMUI_HostAPI::registerPage>(&native, &page.handle) != DMUI_RESULT_OK)
 			{
 				m_pages.pop_back();
 				return nullptr;
@@ -885,8 +784,7 @@ namespace dmui
 		[[nodiscard]] Image MakeImage(DMUI_ImageKind a_kind, const void* a_descriptor) const noexcept
 		{
 			Image image;
-			image.m_api = m_api;
-			image.m_client = m_handle;
+			image.m_client = this;
 			image.m_failure = Call<&DMUI_HostAPI::createImage>(a_kind, a_descriptor, &image.m_handle);
 			return image;
 		}
@@ -949,17 +847,6 @@ namespace dmui
 			observer.owner->Guarded(observer.owner->m_id, "A page activity observer threw", [&] { observer.run(activity); });
 		}
 
-		// Runs after any callback a removed action still had in flight.
-		static void DMUI_CALL OnSweepFrame(void* a_userData) noexcept
-		{
-			auto& client = *static_cast<Client*>(a_userData);
-			std::vector<std::unique_ptr<ActionState>> retired;
-			{
-				const std::scoped_lock lock{ client.m_mutex };
-				retired.swap(client.m_retired);
-			}
-		}
-
 		std::string m_id;
 		std::string m_name;
 		std::string m_icon;
@@ -980,13 +867,83 @@ namespace dmui
 		std::deque<Observer<void()>> m_frameObservers;
 		std::deque<Observer<void(const PageActivity&)>> m_pageObservers;
 		std::vector<std::function<void(std::vector<DMUI_FieldDeclaration>&)>> m_fieldLists;
+		// Kept after RemoveAction: a callback may still be running.
 		std::vector<std::unique_ptr<ActionState>> m_actions;
-		std::vector<std::unique_ptr<ActionState>> m_retired;
 	};
+
+	inline DMUI_ImageInfo Image::Info() const noexcept
+	{
+		auto info = detail::Sized<DMUI_ImageInfo>();
+		auto result = m_failure;
+		if (*this)
+			result = m_client->Call<&DMUI_HostAPI::getImageInfo>(m_handle, &info);
+		else if (result == DMUI_RESULT_OK)
+			info.status = DMUI_IMAGE_STATUS_RELEASED;
+		if (result != DMUI_RESULT_OK)
+		{
+			info.status = DMUI_IMAGE_STATUS_FAILED;
+			info.failure = result;
+		}
+		return info;
+	}
+
+	inline Result Image::Update(const Pixels& a_pixels) noexcept
+	{
+		if (!*this)
+			return DMUI_RESULT_STALE_HANDLE;
+		const auto native = detail::Native(a_pixels);
+		return m_client->Call<&DMUI_HostAPI::updateImage>(m_handle, &native);
+	}
+
+	inline void Image::Release() noexcept
+	{
+		if (*this)
+			m_client->Call<&DMUI_HostAPI::releaseImage>(std::exchange(m_handle, DMUI_INVALID_IMAGE_HANDLE));
+	}
+
+	// A translation from Interface\Translations\<owner>_<language>.txt, for
+	// text a mod builds itself; the host already translates a whole "$key" it
+	// is given to draw. It needs no client. HOST_NOT_READY until the game
+	// language is known, which is after plugins load; TEXT_NOT_FOUND. It may
+	// read the file, so keep a found answer.
+	[[nodiscard]] inline std::expected<std::string, DMUI_Result> ResolveText(CStr a_owner, CStr a_key)
+	{
+		const auto link = detail::Link();
+		if (link.result != DMUI_RESULT_OK)
+			return std::unexpected{ link.result };
+		std::string text(64, '\0');
+		uint32_t required{};
+		auto result = link.api->resolveText(a_owner.c_str(), a_key.c_str(), text.data(), static_cast<uint32_t>(text.size()), &required);
+		if (result == DMUI_RESULT_BUFFER_TOO_SMALL)
+		{
+			text.resize(required);
+			result = link.api->resolveText(a_owner.c_str(), a_key.c_str(), text.data(), required, &required);
+		}
+		if (result != DMUI_RESULT_OK)
+			return std::unexpected{ result };
+		text.resize(required != 0 ? required - 1 : 0);
+		return text;
+	}
+
+	// An icon's code point in the host's icon font, for a mod that puts one in
+	// its own text or drawing. a_title is text to pick an icon from when
+	// a_name is empty or unknown. It needs no client. Empty when nothing
+	// matched.
+	[[nodiscard]] inline std::optional<char32_t> ResolveIconGlyph(CStr a_name, CStr a_title = {}) noexcept
+	{
+		const auto link = detail::Link();
+		auto request = detail::Sized<DMUI_IconResolutionRequest>();
+		request.explicitName = a_name.c_str();
+		request.primaryMetadata = a_title.c_str();
+		uint32_t glyph{};
+		if (link.result != DMUI_RESULT_OK || link.api->resolveIconGlyph(&request, &glyph) != DMUI_RESULT_OK || glyph == 0)
+			return std::nullopt;
+		return static_cast<char32_t>(glyph);
+	}
 
 	// One host dialog, owned by whoever opens it: a confirmation, or a line of
 	// text to type. Call Open and Poll from a page function or a frame
-	// observer, while the menu is open.
+	// observer, while the menu is open; Cancel works from anywhere.
 	//
 	//   if (ui::Button({ .label = "Delete preset" }))
 	//       g_confirm.Open(g_client, { .title = "Delete this preset?",
@@ -1012,8 +969,6 @@ namespace dmui
 		{
 			if (Active())
 				return DMUI_RESULT_BUSY;
-			if (!a_submit)
-				return DMUI_RESULT_INVALID_ARGUMENT;
 			auto native = detail::Sized<DMUI_DialogDescriptor>();
 			native.kind = a_info.textBytes != 0 ? DMUI_DIALOG_KIND_TEXT_ENTRY : DMUI_DIALOG_KIND_CONFIRM;
 			native.maximumTextBytes = a_info.textBytes;
@@ -1049,29 +1004,19 @@ namespace dmui
 				std::optional<std::string> error;
 				const auto ran = m_client->Guarded(m_client->m_id, "A dialog's submit function threw",
 					[&] { error = m_submit(std::string_view{ m_text.data() }); });
-				// A submission must be answered before the dialog can close.
-				const auto accepted = ran && !error;
-				const auto resolved = m_client->Call<&DMUI_HostAPI::resolveDialogSubmission>(
-					m_handle, event.submissionId, accepted ? 1u : 0u, error ? error->c_str() : nullptr);
-				if (!ran || resolved != DMUI_RESULT_OK)
+				if (!ran || m_client->Call<&DMUI_HostAPI::resolveDialogSubmission>(
+					m_handle, event.submissionId, error ? 0u : 1u, error ? error->c_str() : nullptr) != DMUI_RESULT_OK)
 					return Cancel();
 			}
 		}
 
 		[[nodiscard]] bool Active() const noexcept { return m_client != nullptr; }
 
+		// Closes the dialog; what the player typed is dropped.
 		void Cancel() noexcept
 		{
-			if (!Active())
-				return;
-			auto event = detail::Sized<DMUI_DialogEvent>();
-			// BUSY means a submission waits; it is refused first.
-			if (m_client->Call<&DMUI_HostAPI::cancelDialog>(m_handle) == DMUI_RESULT_BUSY &&
-				PollEvent(event) == DMUI_RESULT_OK && event.kind == DMUI_DIALOG_EVENT_SUBMITTED &&
-				m_client->Call<&DMUI_HostAPI::resolveDialogSubmission>(m_handle, event.submissionId, 0u, nullptr) == DMUI_RESULT_OK)
+			if (Active())
 				m_client->Call<&DMUI_HostAPI::cancelDialog>(m_handle);
-			// Reads the dialog's last event, which is what frees it.
-			PollEvent(event);
 			Clear();
 		}
 
