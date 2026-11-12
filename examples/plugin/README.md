@@ -1,23 +1,16 @@
-# Example F4SE Plugin Integration
+# Example F4SE plugin
 
-This example demonstrates how an F4SE mod plugin integrates with DearModdingUI using the header-only C++ client (`<DearModdingUI/Client.h>`).
+`PluginExample.cpp` is a whole mod's menu written with the header-only kit. It links no host binary: `Client::Connect` finds `DearModdingUI.dll` at run time, from F4SE's `kPostPostLoad`.
 
-## Features Demonstrated
+It shows:
 
-- **Host Connection**: Discovers `DearModdingUI.dll` at runtime during F4SE `kPostPostLoad` without linking against host binaries.
-- **Categorized Navigation**: Groups related pages under structured categories (`kLightingCategory`, `kPresetsCategory`, `kToolsCategory`) with Phosphor icons and sort order keys.
-- **Multi-Page Layout**:
-  - **Overview & Status**: Displays system summary, formatted status banners (`DrawStyledText`), and live key-value readouts (`DrawLabeledValue`).
-  - **Volumetrics & Sun**: Two-column settings table using `SettingsTableScope` and reusable `FieldScope`, complete with reset button handling.
-  - **Color Grading**: Type-safe combo dropdown via `DrawChoice` with custom selection handling.
-  - **Telemetry**: Live frame time plotting via `dmui::ui::PlotLines` and host status reporting (`SetStatus`).
-  - **Console**: A focused overlay (`RequestOverlayFocus`) toggled by a hotkey action, with `dmui::ui::InputTextEditor` history, Tab completion, a caret-anchored `BeginTooltipAt` suggestion list, and Escape that closes the popup before the console (ABI 2.1).
-- **Command Palette Action**: Registers a callable global action (`AddAction`) accessible from the host menu search or action list.
-- **Frame Lifecycle Observer**: Samples frame deltas safely on the render thread via `AddFrameObserver`.
+- **A settings page from declared fields.** `Fields<Lighting>` lists the settings once; `PlaceAll` draws them under their sections, and `Reset` writes the defaults.
+- **A page drawn by hand**, with a plot and a table.
+- **A console overlay**: a `TextLog`, a `TextView`, and a `TextInput`, opened by a key the player can rebind.
+- **A toolbar command** that posts a notification.
+- **A frame observer** that samples frame times while the game runs.
 
-## Building the Example
-
-The example builds directly via xmake:
+Build it with xmake:
 
 ```powershell
 xmake build example-plugin
