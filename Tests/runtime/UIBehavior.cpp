@@ -1,23 +1,22 @@
+#include "Harness.h"
+
 #include <DearModdingUI/Draw.h>
-#include <DearModdingUI/UI.h>
 
 #include <array>
-#include <cstdio>
 #include <cstring>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
-// Runs the kit against a host table that records every call, to check what the
-// kit decides on its own: which calls it sends, in what order, and what it
-// writes back into the author's variables.
+// What the drawing wrappers decide on their own: which calls they send, in
+// what order, and what they write back into the author's variables.
 namespace
 {
 	namespace ui = dmui::ui;
+	using namespace kit_tests;
 
 	struct Host
 	{
-		std::vector<std::string> calls;
 		uint32_t visible{ 1 };
 		DMUI_Result beginResult{ DMUI_RESULT_OK };
 		uint32_t resetPressed{};
@@ -30,31 +29,6 @@ namespace
 	};
 
 	Host* g_host{};
-	int g_failures{};
-
-#define CHECK(condition) \
-	do \
-	{ \
-		if (!(condition)) \
-		{ \
-			std::printf("FAILED %s:%d: %s\n", __FILE__, __LINE__, #condition); \
-			++g_failures; \
-		} \
-	} while (false)
-
-	void Log(std::string a_call) { g_host->calls.push_back(std::move(a_call)); }
-
-	[[nodiscard]] std::string Calls()
-	{
-		std::string joined;
-		for (const auto& call : g_host->calls)
-		{
-			if (!joined.empty())
-				joined += " | ";
-			joined += call;
-		}
-		return joined;
-	}
 
 	DMUI_Result DMUI_CALL BeginSection(DMUI_ClientHandle, const DMUI_SectionDescriptor* a_section, uint32_t* a_visible) noexcept
 	{
@@ -167,22 +141,11 @@ namespace
 		return api;
 	}
 
-	// Runs a page function the way the client's trampoline will.
 	template <class Page>
 	DMUI_Result Run(Host& a_host, Page&& a_page)
 	{
 		g_host = &a_host;
-		a_host.calls.clear();
-		const ui::detail::ScopedContext context{ &Api(), DMUI_ClientHandle{ 1 } };
-		try
-		{
-			a_page();
-		}
-		catch (...)
-		{
-			return DMUI_RESULT_CALLBACK_FAILED;
-		}
-		return context.Result();
+		return kit_tests::Run(Api(), a_page);
 	}
 
 	void ScopeBodiesFollowVisibility()
@@ -227,9 +190,9 @@ namespace
 		CHECK(Calls() == "beginSection s");
 
 		// Outside a page function the host is never reached.
-		host.calls.clear();
+		g_calls.clear();
 		page();
-		CHECK(host.calls.empty());
+		CHECK(g_calls.empty());
 	}
 
 	void ScopesEndInnermostFirstEvenWhenThePageThrows()
@@ -410,7 +373,7 @@ namespace
 	}
 }
 
-int main()
+void RunUIBehavior()
 {
 	ScopeBodiesFollowVisibility();
 	FailedBeginsEndOnlyWhatTheHostOpened();
@@ -421,6 +384,4 @@ int main()
 	ChoicePicksByValue();
 	StringListAppliesTheEvent();
 	DrawSendsWholeAlignedCommands();
-	std::printf(g_failures == 0 ? "kit behavior: all checks passed\n" : "kit behavior: %d checks failed\n", g_failures);
-	return g_failures == 0 ? 0 : 1;
 }

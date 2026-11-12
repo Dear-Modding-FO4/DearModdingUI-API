@@ -187,8 +187,10 @@ namespace dmui::ui::detail
 		DMUI_Result result{ DMUI_RESULT_OK };
 		uint32_t abiMinor{ DMUI_ABI_MINOR };
 		DMUI_Result lastResult{ DMUI_RESULT_OK };
-		// The call that produced result, for the log.
+		// The call that produced result, for the log, and the id it was for
+		// when the kit knows one that outlives the page function.
 		const char* failedCall{};
+		const char* failedId{};
 		// Containers open in this page function; see Scope::Innermost.
 		uint32_t containerDepth{};
 	};
@@ -219,6 +221,7 @@ namespace dmui::ui::detail
 
 		[[nodiscard]] DMUI_Result Result() const noexcept { return m_context.result; }
 		[[nodiscard]] const char* FailedCall() const noexcept { return m_context.failedCall; }
+		[[nodiscard]] const char* FailedId() const noexcept { return m_context.failedId; }
 
 	private:
 		Context* m_previous;
@@ -226,7 +229,7 @@ namespace dmui::ui::detail
 	};
 
 	// Keeps the first failure; a call the host is too old for is not one.
-	inline void Record(DMUI_Result a_result, const char* a_call) noexcept
+	inline void Record(DMUI_Result a_result, const char* a_call, const char* a_id = nullptr) noexcept
 	{
 		auto* const context = currentContext;
 		if (!context || a_result == DMUI_RESULT_OK)
@@ -236,6 +239,7 @@ namespace dmui::ui::detail
 		{
 			context->result = a_result;
 			context->failedCall = a_call;
+			context->failedId = a_id;
 		}
 	}
 
@@ -900,10 +904,9 @@ namespace dmui::ui
 				(a_options.clamp ? DMUI_NUMERIC_CLAMP : 0u);
 		}
 
-		template <Scalar T>
-		[[nodiscard]] constexpr DMUI_NumericPresentation Presentation(const NumericOptions<T>& a_options) noexcept
+		[[nodiscard]] constexpr DMUI_NumericPresentation Presentation(NumericStyle a_style, bool a_bounded) noexcept
 		{
-			switch (a_options.style)
+			switch (a_style)
 			{
 			case NumericStyle::kSlider:
 				return DMUI_NUMERIC_PRESENTATION_SLIDER;
@@ -912,28 +915,56 @@ namespace dmui::ui
 			case NumericStyle::kInput:
 				return DMUI_NUMERIC_PRESENTATION_INPUT;
 			default:
-				return a_options.min.set && a_options.max.set ?
-					DMUI_NUMERIC_PRESENTATION_SLIDER : DMUI_NUMERIC_PRESENTATION_INPUT;
+				return a_bounded ? DMUI_NUMERIC_PRESENTATION_SLIDER : DMUI_NUMERIC_PRESENTATION_INPUT;
 			}
+		}
+
+		// Options is NumericOptions or a declared Number's, which has its
+		// members.
+		template <Scalar T, class Options>
+		[[nodiscard]] constexpr DMUI_NumericDescriptor NativeNumeric(CStr a_id, T a_value, const Options& a_options) noexcept
+		{
+			auto native = Sized<DMUI_NumericDescriptor>();
+			native.id = a_id.c_str();
+			native.type = NumericTypeOf<T>();
+			native.presentation = Presentation(a_options.style, a_options.min.set && a_options.max.set);
+			native.flags = BoundFlags(a_options) | (a_options.logarithmic ? DMUI_NUMERIC_LOGARITHMIC : 0u);
+			native.dragSpeed = a_options.dragSpeed;
+			native.format = a_options.format.c_str();
+			native.unit = a_options.unit.c_str();
+			native.value = ToNumeric(a_value);
+			native.minimum = ToNumeric(a_options.min.value);
+			native.maximum = ToNumeric(a_options.max.value);
+			native.step = ToNumeric(a_options.step.value);
+			native.stepOrigin = ToNumeric(a_options.stepOrigin);
+			return native;
+		}
+
+		// Options is VectorOptions or a declared Vector's.
+		template <Scalar T, size_t N, class Options>
+		[[nodiscard]] constexpr DMUI_VectorDescriptor NativeVector(CStr a_id, const std::array<T, N>& a_values, const Options& a_options) noexcept
+		{
+			auto native = Sized<DMUI_VectorDescriptor>();
+			native.id = a_id.c_str();
+			native.type = NumericTypeOf<T>();
+			native.flags = BoundFlags(a_options);
+			native.componentCount = static_cast<uint32_t>(N);
+			native.format = a_options.format.c_str();
+			native.unit = a_options.unit.c_str();
+			for (size_t i = 0; i < N; ++i)
+				native.values[i] = ToNumeric(a_values[i]);
+			native.minimum = ToNumeric(a_options.min.value);
+			native.maximum = ToNumeric(a_options.max.value);
+			native.step = ToNumeric(a_options.step.value);
+			native.stepOrigin = ToNumeric(a_options.stepOrigin);
+			return native;
 		}
 	}
 
 	template <detail::Scalar T>
 	Edit Numeric(CStr a_id, T& a_value, const NumericOptions<std::type_identity_t<T>>& a_options = {}) noexcept
 	{
-		auto native = detail::Sized<DMUI_NumericDescriptor>();
-		native.id = a_id.c_str();
-		native.type = detail::NumericTypeOf<T>();
-		native.presentation = detail::Presentation(a_options);
-		native.flags = detail::BoundFlags(a_options) | (a_options.logarithmic ? DMUI_NUMERIC_LOGARITHMIC : 0u);
-		native.dragSpeed = a_options.dragSpeed;
-		native.format = a_options.format.c_str();
-		native.unit = a_options.unit.c_str();
-		native.value = detail::ToNumeric(a_value);
-		native.minimum = detail::ToNumeric(a_options.min.value);
-		native.maximum = detail::ToNumeric(a_options.max.value);
-		native.step = detail::ToNumeric(a_options.step.value);
-		native.stepOrigin = detail::ToNumeric(a_options.stepOrigin);
+		const auto native = detail::NativeNumeric(a_id, a_value, a_options);
 		auto result = detail::Sized<DMUI_NumericResult>();
 		detail::Record(checked::Numeric(&native, &result), "numeric");
 		if (result.changed != 0)
@@ -946,19 +977,7 @@ namespace dmui::ui
 		requires(N >= 2 && N <= 4)
 	Edit Vector(CStr a_id, std::array<T, N>& a_values, const VectorOptions<std::type_identity_t<T>>& a_options = {}) noexcept
 	{
-		auto native = detail::Sized<DMUI_VectorDescriptor>();
-		native.id = a_id.c_str();
-		native.type = detail::NumericTypeOf<T>();
-		native.flags = detail::BoundFlags(a_options);
-		native.componentCount = static_cast<uint32_t>(N);
-		native.format = a_options.format.c_str();
-		native.unit = a_options.unit.c_str();
-		for (size_t i = 0; i < N; ++i)
-			native.values[i] = detail::ToNumeric(a_values[i]);
-		native.minimum = detail::ToNumeric(a_options.min.value);
-		native.maximum = detail::ToNumeric(a_options.max.value);
-		native.step = detail::ToNumeric(a_options.step.value);
-		native.stepOrigin = detail::ToNumeric(a_options.stepOrigin);
+		const auto native = detail::NativeVector(a_id, a_values, a_options);
 		auto result = detail::Sized<DMUI_VectorResult>();
 		detail::Record(checked::Vector(&native, &result), "vector");
 		if (result.changed != 0)
@@ -987,6 +1006,19 @@ namespace dmui::ui
 		bool enabled{ true };
 	};
 
+	namespace detail
+	{
+		template <class V>
+		[[nodiscard]] constexpr DMUI_ChoiceOption Native(const ChoiceOption<V>& a_option) noexcept
+		{
+			auto native = Sized<DMUI_ChoiceOption>();
+			native.label = a_option.label.c_str();
+			native.tooltip = a_option.tooltip.c_str();
+			native.enabled = a_option.enabled ? 1u : 0u;
+			return native;
+		}
+	}
+
 	struct ChoiceOptions
 	{
 		ChoiceStyle style{ ChoiceStyle::kDropdown };
@@ -1005,10 +1037,7 @@ namespace dmui::ui
 		int32_t selected{ -1 };
 		for (size_t i = 0; i < choices.size(); ++i)
 		{
-			natives[i] = detail::Sized<DMUI_ChoiceOption>();
-			natives[i].label = choices[i].label.c_str();
-			natives[i].tooltip = choices[i].tooltip.c_str();
-			natives[i].enabled = choices[i].enabled ? 1u : 0u;
+			natives[i] = detail::Native(choices[i]);
 			if (selected < 0 && choices[i].value == a_value)
 				selected = static_cast<int32_t>(i);
 		}
@@ -1035,12 +1064,24 @@ namespace dmui::ui
 		CStr tooltip;
 	};
 
+	namespace detail
+	{
+		[[nodiscard]] constexpr DMUI_ColorPreset Native(const ColorPreset& a_preset) noexcept
+		{
+			auto native = Sized<DMUI_ColorPreset>();
+			native.name = a_preset.name.c_str();
+			native.tooltip = a_preset.tooltip.c_str();
+			native.rgba = a_preset.rgba;
+			return native;
+		}
+	}
+
 	struct ColorEditOptions
 	{
 		// Edit the alpha byte too; without it alpha passes through unchanged.
 		bool alpha{};
 		// Swatches under the edit, at most 64.
-		std::span<const ColorPreset> presets;
+		View<ColorPreset> presets;
 		CStr presetsLabel;
 	};
 
@@ -1049,12 +1090,7 @@ namespace dmui::ui
 	{
 		detail::SmallArray<DMUI_ColorPreset, 16> presets{ a_options.presets.size() };
 		for (size_t i = 0; i < a_options.presets.size(); ++i)
-		{
-			presets[i] = detail::Sized<DMUI_ColorPreset>();
-			presets[i].name = a_options.presets[i].name.c_str();
-			presets[i].tooltip = a_options.presets[i].tooltip.c_str();
-			presets[i].rgba = a_options.presets[i].rgba;
-		}
+			presets[i] = detail::Native(a_options.presets.data()[i]);
 		auto native = detail::Sized<DMUI_ColorEditDescriptor>();
 		native.id = a_id.c_str();
 		native.presets = presets.data();
