@@ -919,10 +919,8 @@ namespace dmui::ui
 			}
 		}
 
-		// Options is NumericOptions or a declared Number's, which has its
-		// members.
-		template <Scalar T, class Options>
-		[[nodiscard]] constexpr DMUI_NumericDescriptor NativeNumeric(CStr a_id, T a_value, const Options& a_options) noexcept
+		template <Scalar T>
+		[[nodiscard]] constexpr DMUI_NumericDescriptor NativeNumeric(CStr a_id, T a_value, const NumericOptions<T>& a_options) noexcept
 		{
 			auto native = Sized<DMUI_NumericDescriptor>();
 			native.id = a_id.c_str();
@@ -940,9 +938,8 @@ namespace dmui::ui
 			return native;
 		}
 
-		// Options is VectorOptions or a declared Vector's.
-		template <Scalar T, size_t N, class Options>
-		[[nodiscard]] constexpr DMUI_VectorDescriptor NativeVector(CStr a_id, const std::array<T, N>& a_values, const Options& a_options) noexcept
+		template <Scalar T, size_t N>
+		[[nodiscard]] constexpr DMUI_VectorDescriptor NativeVector(CStr a_id, const std::array<T, N>& a_values, const VectorOptions<T>& a_options) noexcept
 		{
 			auto native = Sized<DMUI_VectorDescriptor>();
 			native.id = a_id.c_str();
@@ -1119,19 +1116,28 @@ namespace dmui::ui
 		bool readOnly{};
 	};
 
+	namespace detail
+	{
+		[[nodiscard]] constexpr DMUI_KeyCaptureDescriptor NativeKeyCapture(CStr a_id, CStr a_chord, const KeyCaptureOptions& a_options) noexcept
+		{
+			auto native = Sized<DMUI_KeyCaptureDescriptor>();
+			native.id = a_id.c_str();
+			native.binding = a_chord.c_str();
+			native.displayText = a_options.displayText.c_str();
+			native.tooltip = a_options.tooltip.c_str();
+			native.warning = a_options.warning.c_str();
+			native.slot = a_options.gamepad ? DMUI_KEY_CAPTURE_SLOT_GAMEPAD : DMUI_KEY_CAPTURE_SLOT_KEYBOARD_MOUSE;
+			native.flags =
+				(a_options.allowClear ? DMUI_KEY_CAPTURE_ALLOW_CLEAR : 0u) |
+				(a_options.readOnly ? DMUI_KEY_CAPTURE_READ_ONLY : 0u);
+			return native;
+		}
+	}
+
 	// a_chord is text such as "Ctrl+F5"; empty or "none" is unbound.
 	inline Edit KeyCapture(CStr a_id, std::string& a_chord, const KeyCaptureOptions& a_options = {})
 	{
-		auto native = detail::Sized<DMUI_KeyCaptureDescriptor>();
-		native.id = a_id.c_str();
-		native.binding = a_chord.c_str();
-		native.displayText = a_options.displayText.c_str();
-		native.tooltip = a_options.tooltip.c_str();
-		native.warning = a_options.warning.c_str();
-		native.slot = a_options.gamepad ? DMUI_KEY_CAPTURE_SLOT_GAMEPAD : DMUI_KEY_CAPTURE_SLOT_KEYBOARD_MOUSE;
-		native.flags =
-			(a_options.allowClear ? DMUI_KEY_CAPTURE_ALLOW_CLEAR : 0u) |
-			(a_options.readOnly ? DMUI_KEY_CAPTURE_READ_ONLY : 0u);
+		const auto native = detail::NativeKeyCapture(a_id, a_chord, a_options);
 		auto result = detail::Sized<DMUI_KeyCaptureResult>();
 		detail::Record(checked::KeyCapture(&native, &result), "keyCapture");
 		if (result.changed != 0)

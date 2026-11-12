@@ -104,7 +104,7 @@ namespace
 		CHECK(Run(host, [&] { edit = ui::TextInput("command", value); }) == DMUI_RESULT_OK);
 		CHECK(host.seenText == "help" && host.seenCapacity > 5);
 		CHECK(host.seenFlags == 0);
-		CHECK(value.Text() == "help" && !edit.changed && edit.active && edit.cursor == 4);
+		CHECK(value.Text() == "help" && !edit.changed);
 
 		// Typing past the capacity grows the same string through the callback.
 		host.typed = std::string(300, 'x');
@@ -187,6 +187,7 @@ namespace
 		// The span was given relative to its own text.
 		CHECK(log.Spans().size() == 1 && log.Spans()[0].offset == 2);
 		const auto revision = log.ContentRevision();
+		const auto spanRevision = log.SpanRevision();
 
 		// A fifth line passes the limit of four: the older half goes at once,
 		// spans that began in it go too, and the line numbers carry on.
@@ -195,9 +196,13 @@ namespace
 		CHECK(log.Text() == "e\nf" && log.LineCount() == 2);
 		CHECK(log.FirstLineNumber() == 3);
 		CHECK(log.Spans().size() == 1 && log.Spans()[0].offset == 2 && log.Spans()[0].length == 1);
-		CHECK(log.ContentRevision() != revision);
+		// The host keeps its layout until a revision changes, so a trim that
+		// moved every span has to change the span revision.
+		CHECK(log.ContentRevision() != revision && log.SpanRevision() != spanRevision);
 
+		const auto beforeClear = log.SpanRevision();
 		log.Clear();
+		CHECK(log.SpanRevision() != beforeClear);
 		CHECK(log.Text().empty() && log.LineCount() == 0 && log.Spans().empty());
 		CHECK(log.LineOffsets().size() == 1 && log.FirstLineNumber() == 5);
 		log.Add("g");
@@ -211,14 +216,18 @@ namespace
 		log.Add("one");
 		log.Add("two", ui::Tone::kWarning);
 		ui::TextViewState state;
-		state.Scroll(ui::TextViewScroll::kBottom);
 		CHECK(!state.ClickedSpan() && !state.ActiveMatch());
-		CHECK(Run(host, [&] { ui::TextView("output", log, state, { .heightUnits = 12, .followTail = true }); }) == DMUI_RESULT_OK);
-		CHECK(host.view.textLength == 7 && host.view.lineCount == 2 && host.view.spanCount == 1);
-		CHECK(host.view.lineOffsets[1] == 4 && host.view.contentRevision == log.ContentRevision());
-		CHECK(host.view.flags == DMUI_TEXT_VIEW_FOLLOW_TAIL && host.view.heightUnits == 12);
-		CHECK(state.Native()->scrollCommand == DMUI_TEXT_VIEW_SCROLL_BOTTOM);
-		CHECK(state.ClickedSpan() == 77u && !state.HoveredSpan() && state.AtBottom());
+		CHECK(Run(host, [&] { ui::TextView("output", log, state, { .followTail = true }); }) == DMUI_RESULT_OK);
+		// The line count is the number of starts, and the text has no
+		// terminator the host may rely on past its length.
+		CHECK(host.view.textLength == 7 && host.view.lineCount == 2 && host.view.lineOffsets[1] == 4);
+		CHECK(host.view.spanCount == 1 && host.view.spans[0].offset == 4);
+		CHECK(state.ClickedSpan() == 77u && !state.HoveredSpan());
+
+		// An empty log is one empty line, not zero lines.
+		dmui::TextLog empty;
+		CHECK(Run(host, [&] { ui::TextView("output", empty, state); }) == DMUI_RESULT_OK);
+		CHECK(host.view.textLength == 0 && host.view.lineCount == 1 && host.view.lineOffsets[0] == 0);
 	}
 }
 

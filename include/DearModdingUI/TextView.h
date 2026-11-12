@@ -144,7 +144,6 @@ namespace dmui::ui
 		{
 			return m_native.activeMatch == DMUI_TEXT_VIEW_NO_OFFSET ? std::nullopt : std::optional{ m_native.activeMatch };
 		}
-		// The view shows its end.
 		[[nodiscard]] bool AtBottom() const noexcept { return m_native.atBottom != 0; }
 		// The interactiveId of the span under the pointer, or clicked, in the
 		// last draw.

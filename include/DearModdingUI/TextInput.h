@@ -22,9 +22,9 @@ namespace dmui
 		class TextBufferLoan;
 	}
 
-	// The text one text input edits. Read it with Text(). To change it from
-	// code use Replace, Take, or assign another TextInputValue: each tells the
-	// input to show the new text. A std::string cannot be assigned to it.
+	// The text one text input edits. To change it from code use Replace, Take,
+	// or assign another TextInputValue: each tells the input to show the new
+	// text. A std::string cannot be assigned to it.
 	class TextInputValue
 	{
 	public:
@@ -107,11 +107,23 @@ namespace dmui::ui
 			TextBufferLoan& operator=(const TextBufferLoan&) = delete;
 
 			[[nodiscard]] DMUI_TextBuffer* Native() noexcept { return &m_native; }
-			// The text was replaced from code since the host last saw it.
+			// The text was replaced from code since the host last showed it.
 			[[nodiscard]] bool Reloading() const noexcept { return m_value.m_reload; }
-			[[nodiscard]] size_t Cursor() const noexcept { return m_value.m_cursor; }
-			// The host took the replaced text; a failed call asks again.
-			void Sent() noexcept { m_value.m_reload = false; }
+			// Asks the host to show replaced text and where to put the caret.
+			void Prepare(DMUI_TextInputOptions& a_options) const noexcept
+			{
+				if (!m_value.m_reload)
+					return;
+				a_options.flags |= DMUI_TEXT_INPUT_RELOAD;
+				a_options.cursor = m_value.m_cursor;
+			}
+			// A call the host refused did not show the text, so it is asked
+			// again.
+			void Finish(DMUI_Result a_result) noexcept
+			{
+				if (a_result == DMUI_RESULT_OK)
+					m_value.m_reload = false;
+			}
 
 		private:
 			static constexpr size_t kSlack{ 63 };
@@ -150,13 +162,13 @@ namespace dmui::ui
 		kSearch = DMUI_TEXT_INPUT_STYLE_SEARCH
 	};
 
-	// Colors a single-line input: given the text as it will draw, returns
-	// spans that stay valid until the input returns. It must not draw.
+	// Colors an input: given the text as it will draw, returns spans that stay
+	// valid until the input returns. It must not draw.
 	using TextStyler = std::function<std::span<const TextSpan>(std::string_view)>;
 
 	struct TextInputOptions
 	{
-		// Shown while the input is empty. Single line only.
+		// Shown while the input is empty.
 		CStr hint;
 		TextInputStyle style{ TextInputStyle::kPlain };
 		// Limit on the text, in bytes; zero is unlimited.
@@ -218,32 +230,40 @@ namespace dmui::ui
 		}
 	}
 
+	namespace detail
+	{
+		// Points at a_options' styler, which must outlive the descriptor.
+		[[nodiscard]] inline DMUI_TextInputOptions NativeTextInput(const TextInputOptions& a_options) noexcept
+		{
+			auto native = Sized<DMUI_TextInputOptions>();
+			native.style = static_cast<DMUI_TextInputStyle>(a_options.style);
+			native.hint = a_options.hint.c_str();
+			native.maxBytes = a_options.maxBytes;
+			native.lines = a_options.lines;
+			native.flags =
+				(a_options.historyKeys ? DMUI_TEXT_INPUT_HISTORY_KEYS : 0u) |
+				(a_options.completionKey ? DMUI_TEXT_INPUT_COMPLETION_KEY : 0u) |
+				(a_options.captureCancel ? DMUI_TEXT_INPUT_CAPTURE_CANCEL : 0u) |
+				(a_options.keepFocusOnSubmit ? DMUI_TEXT_INPUT_KEEP_FOCUS_ON_SUBMIT : 0u) |
+				(a_options.requestFocus ? DMUI_TEXT_INPUT_REQUEST_FOCUS : 0u);
+			if (a_options.styler)
+			{
+				native.styleSpans = &StyleText;
+				native.styleUserData = const_cast<TextStyler*>(&a_options.styler);
+			}
+			return native;
+		}
+	}
+
 	inline TextEdit TextInput(CStr a_id, TextInputValue& a_value, const TextInputOptions& a_options = {})
 	{
 		detail::TextBufferLoan loan{ a_value };
-		auto native = detail::Sized<DMUI_TextInputOptions>();
-		native.style = static_cast<DMUI_TextInputStyle>(a_options.style);
-		native.hint = a_options.hint.c_str();
-		native.maxBytes = a_options.maxBytes;
-		native.lines = a_options.lines;
-		native.cursor = loan.Cursor();
-		native.flags =
-			(a_options.historyKeys ? DMUI_TEXT_INPUT_HISTORY_KEYS : 0u) |
-			(a_options.completionKey ? DMUI_TEXT_INPUT_COMPLETION_KEY : 0u) |
-			(a_options.captureCancel ? DMUI_TEXT_INPUT_CAPTURE_CANCEL : 0u) |
-			(a_options.keepFocusOnSubmit ? DMUI_TEXT_INPUT_KEEP_FOCUS_ON_SUBMIT : 0u) |
-			(a_options.requestFocus ? DMUI_TEXT_INPUT_REQUEST_FOCUS : 0u) |
-			(loan.Reloading() ? DMUI_TEXT_INPUT_RELOAD : 0u);
-		if (a_options.styler)
-		{
-			native.styleSpans = &detail::StyleText;
-			native.styleUserData = const_cast<TextStyler*>(&a_options.styler);
-		}
+		auto native = detail::NativeTextInput(a_options);
+		loan.Prepare(native);
 		auto state = detail::Sized<DMUI_TextInputState>();
 		const auto result = checked::TextInput(a_id.c_str(), loan.Native(), &native, &state);
 		detail::Record(result, "textInput");
-		if (result == DMUI_RESULT_OK)
-			loan.Sent();
+		loan.Finish(result);
 
 		const auto has = [&](DMUI_TextInputEvents a_event) { return (state.events & a_event) != 0; };
 		TextEdit edit;

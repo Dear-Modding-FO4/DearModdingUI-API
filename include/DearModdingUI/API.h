@@ -1162,7 +1162,7 @@ typedef struct DMUI_FieldOptions
 	// Null keeps the declared label.
 	const char* label;
 	// Null keeps the declared one. Otherwise a descriptor of the declared kind,
-	// for this frame.
+	// for this frame; its value is this frame's default.
 	const void* descriptor;
 	// Null for none.
 	const DMUI_FieldFeedback* feedback;
