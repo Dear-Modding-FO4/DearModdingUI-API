@@ -22,7 +22,7 @@
 //
 //   kWeatherFields.PlaceAll(g_weather);
 //
-// - The list describes the type and holds no values; a page passes the object.
+// - The list describes the type; a page passes the object it edits.
 // - An entry takes the field's id, the member it edits, what the row says,
 //   then the options of the ui:: control it draws.
 // - Field ids are unique within the mod.
@@ -76,10 +76,9 @@ namespace dmui
 		V defaultValue{};
 	};
 
-	// Takes a member's place for a value that lives outside T, such as a game
-	// setting. Name T; V is the type of a_default, which Reset writes:
+	// Takes a member's place for a value outside T; such a field is placed by
+	// id. Name T; V is the type of a_default, which Reset writes:
 	//   dmui::Bind<Game>(GetTimescale, SetTimescale, 20.0f)
-	// A bound field is placed by id.
 	template <class T, class V>
 	[[nodiscard]] Binding<T, V> Bind(
 		std::type_identity_t<std::function<V(const T&)>> a_get,
@@ -89,9 +88,8 @@ namespace dmui
 		return { std::move(a_get), std::move(a_set), std::move(a_default) };
 	}
 
-	// What a Choice picks from: a list, or a function called each frame for a
-	// list that changes. The function's result stays valid until the row is
-	// drawn.
+	// What a Choice picks from: a list, or a function called each frame whose
+	// result stays valid until the row is drawn.
 	template <class T, class V>
 	class Choices
 	{
@@ -145,8 +143,7 @@ namespace dmui
 			Binding<T, V> m_binding;
 		};
 
-		// What every entry holds. Each kind below adds the constructors that
-		// deduce T and V, and its control's options.
+		// Each kind adds the constructors that deduce T and V, and its options.
 		template <class T, class V>
 		struct Entry
 		{
@@ -237,8 +234,7 @@ namespace dmui
 		ui::VectorOptions<V> options;
 	};
 
-	// A key binding as chord text such as "Ctrl+F5"; empty or "none" is
-	// unbound.
+	// Chord text such as "Ctrl+F5"; empty or "none" is unbound.
 	template <class T>
 	struct Key : detail::Entry<T, std::string>
 	{
@@ -250,8 +246,8 @@ namespace dmui
 		ui::KeyCaptureOptions options;
 	};
 
-	// A text input. A member is a TextInputValue; a binding is over a
-	// std::string and keeps one editing buffer, so place it for one object.
+	// A member is a TextInputValue. A binding is over a std::string and the
+	// list keeps its one editing buffer, so place it for one object.
 	template <class T>
 	struct Text
 	{
@@ -315,8 +311,7 @@ namespace dmui
 			DMUI_FieldSection native{ Sized<DMUI_FieldSection>() };
 		};
 
-		// One declared field of T. It owns everything its descriptor points
-		// at.
+		// One declared field of T; owns everything its descriptor points at.
 		template <class T>
 		class DeclaredField
 		{
@@ -365,8 +360,7 @@ namespace dmui
 				visibleIf(a_info.visibleIf)
 			{}
 
-			// A copy of a_text that lives and stays put as long as the field;
-			// null for none.
+			// A copy that stays put as long as the field; null for none.
 			[[nodiscard]] const char* Keep(CStr a_text)
 			{
 				return a_text.c_str() ? m_strings.emplace_back(a_text.c_str()).c_str() : nullptr;
@@ -468,8 +462,7 @@ namespace dmui
 				m_source(a_entry.choices.Source()),
 				m_default(a_entry.access.Default(a_defaults))
 			{
-				// A list given once is copied; one from a function is read
-				// each frame, and declares no options.
+				// A list from a function declares no options.
 				for (const auto& option : a_entry.choices.List())
 				{
 					auto& kept = m_options.emplace_back(option);
@@ -656,8 +649,7 @@ namespace dmui
 
 			DMUI_Result Send(T& a_object, const PlaceOptions&, DMUI_FieldOptions& a_native, DMUI_FieldResult& a_result) const override
 			{
-				// A bound string is edited through the buffer kept here, which
-				// follows the string when something else changes it.
+				// The buffer follows a bound string that something else changed.
 				if (!m_member)
 				{
 					if (auto current = m_binding.get(a_object); current != m_buffer.Text())
@@ -918,8 +910,7 @@ namespace dmui
 
 	namespace detail
 	{
-		// For Client::AddPage, which gives the host every list's declarations
-		// in one call.
+		// For Client::AddPage, which declares every list in one call.
 		struct FieldsAccess
 		{
 			template <class T>

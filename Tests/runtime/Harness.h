@@ -12,8 +12,6 @@ namespace kit_tests
 {
 	inline int g_failures{};
 	inline std::vector<std::string> g_calls;
-	// The id the kit named for the page's failure, or empty.
-	inline std::string g_failedId;
 
 	inline void Log(std::string a_call) { g_calls.push_back(std::move(a_call)); }
 
@@ -34,7 +32,6 @@ namespace kit_tests
 	DMUI_Result Run(const DMUI_UIAPI& a_api, Page&& a_page)
 	{
 		g_calls.clear();
-		g_failedId.clear();
 		const dmui::ui::detail::ScopedContext context{ &a_api, DMUI_ClientHandle{ 1 } };
 		try
 		{
@@ -44,8 +41,6 @@ namespace kit_tests
 		{
 			return DMUI_RESULT_CALLBACK_FAILED;
 		}
-		if (context.FailedId())
-			g_failedId = context.FailedId();
 		return context.Result();
 	}
 }

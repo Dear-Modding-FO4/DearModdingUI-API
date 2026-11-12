@@ -1,4 +1,7 @@
 #include <DearModdingUI/Draw.h>
+#include <DearModdingUI/Fields.h>
+#include <DearModdingUI/TextInput.h>
+#include <DearModdingUI/TextView.h>
 #include <DearModdingUI/UI.h>
 
 #include <array>
@@ -6,7 +9,7 @@
 #include <vector>
 
 // Pages written the way the kit is meant to be used, so a change that breaks
-// an author's code breaks here first. Tests/runtime checks what they do.
+// an author's code breaks here first.
 namespace
 {
 	namespace ui = dmui::ui;
@@ -185,5 +188,113 @@ namespace
 				ui::Text(std::to_string(g_samples[index]));
 		}
 		ui::Draw([&](ui::Shapes& a_shapes) { a_shapes.Circle(canvas.pointer, 4, theme.warning); }, ui::DrawTarget::kForeground);
+	}
+
+	enum class Quality
+	{
+		kLow,
+		kMedium,
+		kHigh
+	};
+
+	struct Weather
+	{
+		bool fog = true;
+		float fogDistance = 40.0f;
+		int samples = 16;
+		Quality quality = Quality::kMedium;
+		uint32_t tint = 0x336699FF;
+		std::array<float, 3> wind{ 1.0f, 0.0f, 0.0f };
+		std::string key = "Ctrl+F5";
+		dmui::TextInputValue name{ "Dusk" };
+		bool advanced = false;
+		int hidden = 3;
+	};
+
+	const dmui::Fields<Weather> kWeatherFields{
+		dmui::Section{ "fog", "Fog" },
+		dmui::Bool{ "fog", &Weather::fog, { .label = "Fog", .help = "Draws fog.", .restartRequired = true } },
+		dmui::Number{ "fogDistance", &Weather::fogDistance, { .label = "Distance", .enabledIf = &Weather::fog },
+			{ .min = 0, .max = 100, .format = "%.0f", .unit = "m" } },
+		dmui::Note{ "Costs frame time." },
+		dmui::Number{ "samples", &Weather::samples, { .label = "Samples", .searchWords = "quality" } },
+		dmui::Section{ "look", "Look" },
+		dmui::Choice{ "quality", &Weather::quality, { .label = "Quality" },
+			{ { Quality::kLow, "Low" }, { Quality::kMedium, "Medium" }, { Quality::kHigh, "High" } } },
+		dmui::Color{ "tint", &Weather::tint, { .label = "Tint" }, { .presets = { { "White", 0xFFFFFFFF } } } },
+		dmui::Vector{ "wind", &Weather::wind, { .label = "Wind" }, { .min = -1, .max = 1 } },
+		dmui::Key{ "key", &Weather::key, { .label = "Key" }, { .allowClear = true } },
+		dmui::Text{ "name", &Weather::name, { .label = "Name" }, { .hint = "Preset name" } },
+		dmui::Number{ "hidden", &Weather::hidden,
+			{ .label = "Hidden", .visibleIf = [](const Weather& a_weather) { return a_weather.advanced; } } },
+	};
+	Weather g_weather;
+
+	[[maybe_unused]] void DrawWeather()
+	{
+		if (kWeatherFields.PlaceAll(g_weather).completed)
+			kWeatherFields.Reset(g_weather);
+		kWeatherFields.Place(g_weather, &Weather::quality, { .label = "Q", .noLabel = true,
+			.feedback = { dmui::Severity::kWarning, "Slow" }, .style = ui::ChoiceStyle::kButtons });
+		kWeatherFields.Place(g_weather, "fogDistance", { .unavailable = !g_weather.fog, .style = ui::NumericStyle::kDrag });
+	}
+
+	// What the MCM bridge does: no struct members, values behind functions, a
+	// list built at run time, and a menu whose options change while it is open.
+	struct Game
+	{};
+	float g_timescale{ 20.0f };
+	std::string g_mode{ "b" };
+	std::string g_title{ "First" };
+	std::vector<ui::ChoiceOption<std::string>> g_modes;
+
+	[[maybe_unused]] void DrawBoundFields()
+	{
+		dmui::Fields<Game> fields;
+		fields.Add(dmui::Section{ "game", "Game" });
+		fields.Add(dmui::Number{ "timescale",
+			dmui::Bind<Game>([](const Game&) { return g_timescale; }, [](Game&, float a_value) { g_timescale = a_value; }, 20.0f),
+			{ .label = "Timescale" }, { .min = 1, .max = 60 } });
+		fields.Add(dmui::Choice{ "mode",
+			dmui::Bind<Game, std::string>([](const Game&) { return g_mode; }, [](Game&, const std::string& a_value) { g_mode = a_value; }, "b"),
+			{ .label = "Mode" },
+			[](const Game&) { return dmui::View<ui::ChoiceOption<std::string>>(g_modes); } });
+		fields.Add(dmui::Text{ "title",
+			dmui::Bind<Game, std::string>([](const Game&) { return g_title; }, [](Game&, const std::string& a_value) { g_title = a_value; }, "Untitled"),
+			{ .label = "Title" } });
+		Game game;
+		if (fields.Place(game, "timescale").changed)
+			fields.Reset(game);
+	}
+
+	dmui::TextInputValue g_command;
+	dmui::TextLog g_log{ 1000 };
+	ui::TextViewState g_logState;
+	std::vector<ui::TextSpan> g_commandSpans;
+	std::vector<size_t> g_matches;
+
+	[[maybe_unused]] void DrawConsole()
+	{
+		ui::TextView("output", g_log, g_logState,
+			{ .heightUnits = 12, .followTail = true, .selectable = true, .matches = g_matches, .matchLength = 4, .matchRevision = 1 });
+		if (const auto span = g_logState.ClickedSpan())
+			g_command.Replace(std::to_string(*span));
+		if (!g_logState.AtBottom() && !g_logState.ActiveMatch())
+			g_logState.Scroll(ui::TextViewScroll::kBottom);
+
+		const auto edit = ui::TextInput("command", g_command, { .hint = "Command", .style = ui::TextInputStyle::kPlain,
+			.historyKeys = true, .completionKey = true, .keepFocusOnSubmit = true,
+			.styler = [](std::string_view a_text) -> std::span<const ui::TextSpan> {
+				g_commandSpans.assign(1, ui::MakeSpan(0, a_text.size(), { .tone = ui::Tone::kAccent }));
+				return g_commandSpans;
+			} });
+		if (edit.submitted)
+		{
+			const std::array spans{ ui::MakeSpan(0, 1, { .tone = ui::Tone::kMuted, .interactiveId = 7 }) };
+			g_log.Add("> " + g_command.Take(), spans);
+			g_log.Add("Unknown command.", ui::Tone::kError);
+		}
+		else if (edit.historyPrevious || edit.completion)
+			g_command.Replace("help", 4);
 	}
 }

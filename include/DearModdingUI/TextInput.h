@@ -117,8 +117,7 @@ namespace dmui::ui
 				a_options.flags |= DMUI_TEXT_INPUT_RELOAD;
 				a_options.cursor = m_value.m_cursor;
 			}
-			// A call the host refused did not show the text, so it is asked
-			// again.
+			// A refused call did not show the text, so it is asked again.
 			void Finish(DMUI_Result a_result) noexcept
 			{
 				if (a_result == DMUI_RESULT_OK)

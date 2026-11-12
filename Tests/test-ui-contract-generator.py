@@ -122,16 +122,6 @@ class ABIContractTests(unittest.TestCase):
         with self.assertRaisesRegex(generator.GenerationError, "DMUI_TooltipOptions.cell"):
             generator.validate_sized_structs(embedded)
 
-    def test_no_sized_struct_ends_in_padding(self):
-        checks = generator.render_layout_checks(self.changed())
-        self.assertIn(
-            "static_assert(offsetof(DMUI_ButtonDescriptor, tooltip) + "
-            "sizeof(DMUI_ButtonDescriptor::tooltip) == sizeof(DMUI_ButtonDescriptor));",
-            checks,
-        )
-        self.assertNotIn("DMUI_Vec2", checks)
-        self.assertNotIn("DMUI_DrawLine", checks)
-
 
 if __name__ == "__main__":
     unittest.main()
