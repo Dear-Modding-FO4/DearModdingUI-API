@@ -54,6 +54,7 @@ namespace dmui
 	template <class T>
 	struct FieldInfo
 	{
+		// Required: it titles the row and its search result.
 		CStr label;
 		// The row's tooltip.
 		CStr help;
@@ -662,7 +663,8 @@ namespace dmui
 					ui::detail::TextBufferLoan loan{ value };
 					auto frame = m_native;
 					loan.Prepare(frame);
-					if (loan.Reloading())
+					// The declaration keeps no styler, so each placement brings it.
+					if (loan.Reloading() || m_styler)
 						a_native.descriptor = &frame;
 					result = ui::checked::Field(this->id, loan.Native(), sizeof(DMUI_TextBuffer), &a_native, &a_result);
 					loan.Finish(result);

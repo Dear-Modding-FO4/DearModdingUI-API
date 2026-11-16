@@ -1133,6 +1133,7 @@ typedef struct DMUI_FieldDeclaration
 	DMUI_FieldKind kind;
 	// Unique within the client.
 	const char* id;
+	// Required: it titles the row and its search result.
 	const char* label;
 	const char* help;
 	// The id of the page that places it.
@@ -1142,7 +1143,7 @@ typedef struct DMUI_FieldDeclaration
 	// Matched by search and never shown.
 	const char* searchWords;
 	// The kind's descriptor (see DMUI_FieldKind). Its range is how far the
-	// control reaches.
+	// control reaches. A TEXT styler is not kept: pass it with each placement.
 	const void* descriptor;
 	// TEXT only: the default value.
 	const char* defaultText;
