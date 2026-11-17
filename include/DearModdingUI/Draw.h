@@ -13,7 +13,7 @@
 // together. Positions are screen pixels, usually inside a ui::Canvas, and
 // colors are packed 0xRRGGBBAA, usually from ui::Theme().
 //
-//   const auto area = ui::Canvas({ .id = "graph", .heightUnits = 8 });
+//   const auto area = ui::Canvas("graph", { .heightUnits = 8 });
 //   ui::Draw([&](ui::Shapes& a_shapes) {
 //       a_shapes.RectFilled(area.min, area.max, ui::Theme().rowAlt, 4);
 //   });

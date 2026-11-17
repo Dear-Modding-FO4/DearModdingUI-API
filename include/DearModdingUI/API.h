@@ -1826,6 +1826,9 @@ typedef struct DMUI_DrawPushClip
 
 // ---- Dear ImGui hatch ----
 
+// The Dear ImGui commit the host is built from, on the docking branch.
+#define DMUI_IMGUI_COMMIT "b916186e66aa3c02b72c6ca17455516512ed8049"
+
 typedef void* (DMUI_CALL *DMUI_ImGuiAllocateFn)(size_t size, void* userData);
 typedef void (DMUI_CALL *DMUI_ImGuiFreeFn)(void* pointer, void* userData);
 
@@ -1848,7 +1851,8 @@ typedef struct DMUI_ImGuiRequest
 } DMUI_ImGuiRequest;
 
 // The host's Dear ImGui context and allocator, valid for the page draw callback
-// that asked. The host promises nothing about what is drawn with it.
+// that asked. The host promises nothing about what is drawn with it. A null
+// context means nothing draws here now, as in a closed section: make no call.
 typedef struct DMUI_ImGuiAccess
 {
 	uint32_t structSize;

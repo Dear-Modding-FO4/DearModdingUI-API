@@ -28,10 +28,11 @@
 namespace dmui::ui
 {
 	// The Dear ImGui commit the host is built from.
-	inline constexpr const char* kImGuiCommit{ "b916186e66aa3c02b72c6ca17455516512ed8049" };
+	inline constexpr const char* kImGuiCommit{ DMUI_IMGUI_COMMIT };
 
-	// Makes ImGui:: calls work until the page function returns. False when the
-	// host refused, which also fails the page: make no ImGui:: call then.
+	// Makes ImGui:: calls work until the page function returns. False where
+	// nothing draws now, as in a closed section, and when the host refused,
+	// which also fails the page: make no ImGui:: call then.
 	[[nodiscard]] inline bool AcquireImGui() noexcept
 	{
 		auto request = detail::Sized<DMUI_ImGuiRequest>();
@@ -46,7 +47,7 @@ namespace dmui::ui
 		auto access = detail::Sized<DMUI_ImGuiAccess>();
 		const auto result = checked::AcquireImGui(&request, &access);
 		detail::Record(result, "acquireImGui");
-		if (result != DMUI_RESULT_OK)
+		if (result != DMUI_RESULT_OK || !access.context)
 			return false;
 		// The mod's copy of Dear ImGui has its own globals; these fill them.
 		ImGui::SetAllocatorFunctions(access.allocate, access.free, access.allocatorUserData);
