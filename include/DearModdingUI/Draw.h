@@ -95,6 +95,7 @@ namespace dmui::ui
 			Append(shape);
 		}
 
+		// At most DMUI_DRAW_MAX_POINTS points, as for PolygonFilled.
 		void Polyline(std::span<const Vec2> a_points, uint32_t a_color, float a_thickness = 1.0f, bool a_closed = false)
 		{
 			AppendPath(DMUI_DRAW_POLYLINE, a_points, a_color, a_thickness, a_closed);

@@ -576,6 +576,8 @@ typedef uint32_t DMUI_DrawCommandKind;
 
 // The most bytes of commands one draw call takes.
 #define DMUI_DRAW_MAX_BYTES 1048576u
+// The most points one POLYLINE or POLYGON_FILLED takes.
+#define DMUI_DRAW_MAX_POINTS 8192u
 
 typedef uint32_t DMUI_ActionFlags;
 
@@ -1778,8 +1780,8 @@ typedef struct DMUI_DrawBezier
 	uint32_t segments;
 } DMUI_DrawBezier;
 
-// POLYLINE and POLYGON_FILLED, followed by pointCount DMUI_Vec2 points. A
-// filled polygon may be concave.
+// POLYLINE and POLYGON_FILLED, followed by pointCount DMUI_Vec2 points, at
+// most DMUI_DRAW_MAX_POINTS. A filled polygon may be concave.
 typedef struct DMUI_DrawPath
 {
 	DMUI_DrawCommand command;
