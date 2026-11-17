@@ -2085,8 +2085,9 @@ typedef DMUI_Result (DMUI_CALL *DMUI_RegisterPageActivityObserverFn)(
 	const DMUI_PageActivityObserverDescriptor* descriptor,
 	DMUI_PageActivityObserverHandle* observer) DMUI_NOEXCEPT;
 // Any thread, any time. Replaces the client's whole list. The list feeds search
-// across pages, so a field is found before its page was ever drawn.
-// DUPLICATE_FIELD for a repeated id.
+// across pages, so a field is found before its page was ever drawn. A field the
+// host refuses is left out and the rest are kept; the result is that of the
+// first one refused, DUPLICATE_FIELD for a repeated id.
 typedef DMUI_Result (DMUI_CALL *DMUI_DeclareFieldsFn)(
 	DMUI_ClientHandle client,
 	const DMUI_FieldDeclaration* fields,
