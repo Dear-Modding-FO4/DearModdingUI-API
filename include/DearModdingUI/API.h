@@ -121,9 +121,6 @@ typedef uint32_t DMUI_Result;
 #define DMUI_RESULT_INVALID_PAGE_KIND 16u
 #define DMUI_RESULT_NO_FRAME_DEMAND 17u
 #define DMUI_RESULT_CALLBACK_FAILED 18u
-#define DMUI_RESULT_CLIENT_CAPABILITY_REQUIRED 19u
-#define DMUI_RESULT_SWAPCHAIN_REJECTED 20u
-#define DMUI_RESULT_RENDERER_BUSY 21u
 #define DMUI_RESULT_DUPLICATE_ACTION_ID 22u
 #define DMUI_RESULT_ACTION_NOT_FOUND 23u
 #define DMUI_RESULT_MALFORMED_ACTION_ID 24u
@@ -194,12 +191,6 @@ static inline const char* DMUI_ResultToString(DMUI_Result result) DMUI_NOEXCEPT
 		return "NO_FRAME_DEMAND";
 	case DMUI_RESULT_CALLBACK_FAILED:
 		return "CALLBACK_FAILED";
-	case DMUI_RESULT_CLIENT_CAPABILITY_REQUIRED:
-		return "CLIENT_CAPABILITY_REQUIRED";
-	case DMUI_RESULT_SWAPCHAIN_REJECTED:
-		return "SWAPCHAIN_REJECTED";
-	case DMUI_RESULT_RENDERER_BUSY:
-		return "RENDERER_BUSY";
 	case DMUI_RESULT_DUPLICATE_ACTION_ID:
 		return "DUPLICATE_ACTION_ID";
 	case DMUI_RESULT_ACTION_NOT_FOUND:
@@ -614,12 +605,6 @@ typedef uint32_t DMUI_ActionBindingState;
 #define DMUI_ACTION_BINDING_UNBOUND_OVERRIDE_CONFLICT 4u
 #define DMUI_ACTION_BINDING_UNBOUND_INVALID_OVERRIDE 5u
 
-typedef uint32_t DMUI_ClientCapabilities;
-
-#define DMUI_CLIENT_CAPABILITY_NONE 0u
-// Required by attachSwapChain.
-#define DMUI_CLIENT_CAPABILITY_RENDERER_REPLACEMENT 0x00000001u
-
 typedef uint32_t DMUI_ClientOrigin;
 
 #define DMUI_CLIENT_ORIGIN_NATIVE 0u
@@ -854,7 +839,6 @@ typedef struct DMUI_ClientDescriptor
 	// BRIDGED only: names the source being bridged. A NATIVE client leaves it
 	// null.
 	const char* bridgeSourceLabel;
-	DMUI_ClientCapabilities capabilities;
 	DMUI_ClientOrigin origin;
 } DMUI_ClientDescriptor;
 
@@ -2250,13 +2234,6 @@ typedef DMUI_Result (DMUI_CALL *DMUI_OpenExternalFn)(
 	DMUI_ClientHandle client,
 	const DMUI_ExternalOpenDescriptor* descriptor,
 	uint32_t* nativeError) DMUI_NOEXCEPT;
-// Any thread. Points the host at a swap chain a renderer-replacing client
-// created; the host keeps a reference. CLIENT_CAPABILITY_REQUIRED without
-// DMUI_CLIENT_CAPABILITY_RENDERER_REPLACEMENT; RENDERER_BUSY while the host is
-// initializing; SWAPCHAIN_REJECTED.
-typedef DMUI_Result (DMUI_CALL *DMUI_AttachSwapChainFn)(
-	DMUI_ClientHandle client,
-	void* nativeSwapChain) DMUI_NOEXCEPT;
 
 // Slots are appended in minor versions; the table never shrinks within a major.
 typedef struct DMUI_HostAPI
@@ -2295,7 +2272,6 @@ typedef struct DMUI_HostAPI
 	DMUI_ResolveTextFn resolveText;
 	DMUI_ResolveIconGlyphFn resolveIconGlyph;
 	DMUI_OpenExternalFn openExternal;
-	DMUI_AttachSwapChainFn attachSwapChain;
 } DMUI_HostAPI;
 
 #if defined(_MSC_VER)

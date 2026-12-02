@@ -1098,9 +1098,6 @@
       "DMUI_RESULT_INVALID_PAGE_KIND": "16u",
       "DMUI_RESULT_NO_FRAME_DEMAND": "17u",
       "DMUI_RESULT_CALLBACK_FAILED": "18u",
-      "DMUI_RESULT_CLIENT_CAPABILITY_REQUIRED": "19u",
-      "DMUI_RESULT_SWAPCHAIN_REJECTED": "20u",
-      "DMUI_RESULT_RENDERER_BUSY": "21u",
       "DMUI_RESULT_DUPLICATE_ACTION_ID": "22u",
       "DMUI_RESULT_ACTION_NOT_FOUND": "23u",
       "DMUI_RESULT_MALFORMED_ACTION_ID": "24u",
@@ -1299,8 +1296,6 @@
       "DMUI_ACTION_BINDING_UNBOUND_NEVER_SET": "3u",
       "DMUI_ACTION_BINDING_UNBOUND_OVERRIDE_CONFLICT": "4u",
       "DMUI_ACTION_BINDING_UNBOUND_INVALID_OVERRIDE": "5u",
-      "DMUI_CLIENT_CAPABILITY_NONE": "0u",
-      "DMUI_CLIENT_CAPABILITY_RENDERER_REPLACEMENT": "0x00000001u",
       "DMUI_CLIENT_ORIGIN_NATIVE": "0u",
       "DMUI_CLIENT_ORIGIN_BRIDGED": "1u",
       "DMUI_INVALID_CLIENT_HANDLE": "((DMUI_ClientHandle)0u)",
@@ -1402,7 +1397,6 @@
       "DMUI_ActionSource": "uint32_t",
       "DMUI_ActionContextPolicy": "uint32_t",
       "DMUI_ActionBindingState": "uint32_t",
-      "DMUI_ClientCapabilities": "uint32_t",
       "DMUI_ClientOrigin": "uint32_t",
       "DMUI_ClientHandle": "uint64_t",
       "DMUI_PageHandle": "uint64_t",
@@ -1465,8 +1459,7 @@
       "DMUI_GetOverlayInfoFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_PageHandle page, DMUI_OverlayInfo* info) DMUI_NOEXCEPT",
       "DMUI_ResolveTextFn": "DMUI_Result (const char* owner, const char* key, char* buffer, uint32_t capacity, uint32_t* requiredCapacity) DMUI_NOEXCEPT",
       "DMUI_ResolveIconGlyphFn": "DMUI_Result (const DMUI_IconResolutionRequest* request, uint32_t* glyph) DMUI_NOEXCEPT",
-      "DMUI_OpenExternalFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_ExternalOpenDescriptor* descriptor, uint32_t* nativeError) DMUI_NOEXCEPT",
-      "DMUI_AttachSwapChainFn": "DMUI_Result (DMUI_ClientHandle client, void* nativeSwapChain) DMUI_NOEXCEPT"
+      "DMUI_OpenExternalFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_ExternalOpenDescriptor* descriptor, uint32_t* nativeError) DMUI_NOEXCEPT"
     },
     "structs": {
       "DMUI_Vec2": [
@@ -1512,7 +1505,6 @@
         "void* userData",
         "const char* icon",
         "const char* bridgeSourceLabel",
-        "DMUI_ClientCapabilities capabilities",
         "DMUI_ClientOrigin origin"
       ],
       "DMUI_CategoryDescriptor": [
@@ -2228,8 +2220,7 @@
         "DMUI_GetOverlayInfoFn getOverlayInfo",
         "DMUI_ResolveTextFn resolveText",
         "DMUI_ResolveIconGlyphFn resolveIconGlyph",
-        "DMUI_OpenExternalFn openExternal",
-        "DMUI_AttachSwapChainFn attachSwapChain"
+        "DMUI_OpenExternalFn openExternal"
       ]
     }
   }

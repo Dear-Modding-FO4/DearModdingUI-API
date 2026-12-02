@@ -93,8 +93,6 @@ namespace dmui
 		CStr name;
 		Version version;
 		CStr icon;
-		// Required by AttachSwapChain.
-		bool replacesRenderer{};
 		// Set only by a bridge: names what it bridges.
 		CStr bridgeSource;
 		// The host runs exactly one of these, once, on the render thread.
@@ -368,7 +366,6 @@ namespace dmui
 			m_icon(detail::Owned(a_info.icon)),
 			m_bridgeSource(detail::Owned(a_info.bridgeSource)),
 			m_version(a_info.version),
-			m_replacesRenderer(a_info.replacesRenderer),
 			m_onReady(std::move(a_info.onReady)),
 			m_onUnavailable(std::move(a_info.onUnavailable))
 		{}
@@ -398,7 +395,6 @@ namespace dmui
 			descriptor.userData = this;
 			descriptor.icon = m_icon.c_str();
 			descriptor.bridgeSourceLabel = m_bridgeSource.c_str();
-			descriptor.capabilities = m_replacesRenderer ? DMUI_CLIENT_CAPABILITY_RENDERER_REPLACEMENT : DMUI_CLIENT_CAPABILITY_NONE;
 			descriptor.origin = m_bridgeSource.empty() ? DMUI_CLIENT_ORIGIN_NATIVE : DMUI_CLIENT_ORIGIN_BRIDGED;
 
 			DMUI_ClientHandle handle{ DMUI_INVALID_CLIENT_HANDLE };
@@ -687,13 +683,6 @@ namespace dmui
 			return Call<&DMUI_HostAPI::openExternal>(&native, a_nativeError);
 		}
 
-		// Points the host at a swap chain this mod created. Needs
-		// ClientInfo::replacesRenderer.
-		Result AttachSwapChain(void* a_nativeSwapChain) noexcept
-		{
-			return Call<&DMUI_HostAPI::attachSwapChain>(a_nativeSwapChain);
-		}
-
 	private:
 		friend class DialogSession;
 		friend class Image;
@@ -852,7 +841,6 @@ namespace dmui
 		std::string m_icon;
 		std::string m_bridgeSource;
 		Version m_version;
-		bool m_replacesRenderer{};
 		std::function<void()> m_onReady;
 		std::function<void(DMUI_UnavailableReason)> m_onUnavailable;
 
