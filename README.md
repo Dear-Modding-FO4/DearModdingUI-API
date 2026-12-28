@@ -130,7 +130,9 @@ void InitializeUI()
     [] {
         dmui::ui::TextUnformatted("Configure plugin options below:");
         dmui::ui::Checkbox("Enable feature", &g_enabled);
-        dmui::ui::SliderScalar("Scale factor", &g_scale, 0.5f, 2.0f);
+        constexpr float minimum = 0.5f;
+        constexpr float maximum = 2.0f;
+        dmui::ui::SliderScalar("Scale factor", &g_scale, &minimum, &maximum);
     });
 }
 ```
