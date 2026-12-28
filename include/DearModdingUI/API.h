@@ -1813,7 +1813,7 @@ typedef struct DMUI_DrawPushClip
 // ---- Dear ImGui hatch ----
 
 // The Dear ImGui commit the host is built from, on the docking branch.
-#define DMUI_IMGUI_COMMIT "b916186e66aa3c02b72c6ca17455516512ed8049"
+#define DMUI_IMGUI_COMMIT "144727fad6ded3055d388dadc4072c9c25ee1891"
 
 typedef void* (DMUI_CALL *DMUI_ImGuiAllocateFn)(size_t size, void* userData);
 typedef void (DMUI_CALL *DMUI_ImGuiFreeFn)(void* pointer, void* userData);

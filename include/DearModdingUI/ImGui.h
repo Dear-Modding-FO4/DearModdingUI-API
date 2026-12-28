@@ -21,7 +21,7 @@
 // - A host built from another commit refuses, tells the player, and the page
 //   is disabled. Rebuild the mod when kImGuiCommit changes.
 
-#if IMGUI_VERSION_NUM != 19300 || !defined(IMGUI_HAS_DOCK)
+#if IMGUI_VERSION_NUM != 19310 || !defined(IMGUI_HAS_DOCK)
 #error "DearModdingUI/ImGui.h needs Dear ImGui's docking branch at dmui::ui::kImGuiCommit"
 #endif
 
