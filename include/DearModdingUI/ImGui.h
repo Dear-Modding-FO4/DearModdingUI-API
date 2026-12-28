@@ -25,6 +25,9 @@
 #error "DearModdingUI/ImGui.h needs Dear ImGui's docking branch at dmui::ui::kImGuiCommit"
 #endif
 
+// From imgui_internal.h, which this header keeps out of the mod.
+IMGUI_API void ImTextInitClassifiers();
+
 namespace dmui::ui
 {
 	// The Dear ImGui commit the host is built from.
@@ -52,6 +55,8 @@ namespace dmui::ui
 		// The mod's copy of Dear ImGui has its own globals; these fill them.
 		ImGui::SetAllocatorFunctions(access.allocate, access.free, access.allocatorUserData);
 		ImGui::SetCurrentContext(static_cast<ImGuiContext*>(access.context));
+		// Only a font atlas fills the word breaks, and the host's copy made it.
+		ImTextInitClassifiers();
 		return true;
 	}
 }
