@@ -507,6 +507,8 @@ typedef uint32_t DMUI_FieldDeclarationFlags;
 #define DMUI_FIELD_DECLARATION_RESTART_REQUIRED 0x00000001u
 #define DMUI_FIELD_DECLARATION_HAS_ACCEPTED_MINIMUM 0x00000002u
 #define DMUI_FIELD_DECLARATION_HAS_ACCEPTED_MAXIMUM 0x00000004u
+// The declared default is a placeholder: no changed mark and no Reset.
+#define DMUI_FIELD_DECLARATION_NO_DEFAULT 0x00000008u
 
 typedef uint32_t DMUI_LayoutDirection;
 

@@ -60,6 +60,8 @@ namespace dmui
 		CStr help;
 		// Shows the restart badge beside the label.
 		bool restartRequired{};
+		// For a value with no known default: no changed mark and no Reset.
+		bool noDefault{};
 		// The row is greyed out while this is false.
 		Condition<T> enabledIf;
 		// The row is left out while this is false. It stays in search.
@@ -342,6 +344,7 @@ namespace dmui
 			const char* help;
 			const char* searchWords;
 			bool restartRequired;
+			bool noDefault;
 			Condition<T> enabledIf;
 			Condition<T> visibleIf;
 			// Where the member sits in T, which is how Place finds it by
@@ -357,6 +360,7 @@ namespace dmui
 				help(Keep(a_info.help)),
 				searchWords(Keep(a_info.searchWords)),
 				restartRequired(a_info.restartRequired),
+				noDefault(a_info.noDefault),
 				enabledIf(a_info.enabledIf),
 				visibleIf(a_info.visibleIf)
 			{}
@@ -770,13 +774,14 @@ namespace dmui
 		}
 
 		// Writes every field's default: for a member that of a fresh T, or of
-		// a_defaults; for a bound field the default given to Bind.
+		// a_defaults; for a bound field the default given to Bind. A field
+		// with noDefault keeps its value.
 		void Reset(T& a_object) const { Reset(a_object, m_defaults); }
 		void Reset(T& a_object, const T& a_defaults) const
 		{
 			for (const auto& entry : m_entries)
 			{
-				if (entry.field)
+				if (entry.field && !entry.field->noDefault)
 					entry.field->Reset(a_object, a_defaults);
 			}
 		}
@@ -809,7 +814,9 @@ namespace dmui
 				declaration.sections = field.section;
 				declaration.sectionCount = field.section ? 1u : 0u;
 				declaration.searchWords = field.searchWords;
-				declaration.flags = field.restartRequired ? DMUI_FIELD_DECLARATION_RESTART_REQUIRED : 0u;
+				declaration.flags =
+					(field.restartRequired ? DMUI_FIELD_DECLARATION_RESTART_REQUIRED : 0u) |
+					(field.noDefault ? DMUI_FIELD_DECLARATION_NO_DEFAULT : 0u);
 				field.Describe(declaration);
 				a_declarations.push_back(declaration);
 			}
