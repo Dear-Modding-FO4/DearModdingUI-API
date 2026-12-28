@@ -228,14 +228,16 @@ namespace dmui::ui::detail
 		Context m_context;
 	};
 
-	// Keeps the first failure; a call the host is too old for is not one.
+	// Keeps the first failure; an old host or an unopened link is not one.
 	inline void Record(DMUI_Result a_result, const char* a_call, const char* a_id = nullptr) noexcept
 	{
 		auto* const context = currentContext;
 		if (!context || a_result == DMUI_RESULT_OK)
 			return;
 		context->lastResult = a_result;
-		if (a_result != DMUI_RESULT_UNSUPPORTED_ABI && context->result == DMUI_RESULT_OK)
+		if (a_result != DMUI_RESULT_UNSUPPORTED_ABI &&
+			!DMUI_IsFailedExternalOpen(a_result) &&
+			context->result == DMUI_RESULT_OK)
 		{
 			context->result = a_result;
 			context->failedCall = a_call;

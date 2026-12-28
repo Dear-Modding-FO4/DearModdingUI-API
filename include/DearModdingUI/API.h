@@ -248,6 +248,14 @@ static inline const char* DMUI_ResultToString(DMUI_Result result) DMUI_NOEXCEPT
 	}
 }
 
+// A link that did not open drew correctly, so its page keeps working.
+static inline int DMUI_IsFailedExternalOpen(DMUI_Result result) DMUI_NOEXCEPT
+{
+	return result == DMUI_RESULT_EXTERNAL_OPEN_FAILED ||
+		result == DMUI_RESULT_EXTERNAL_RESOLUTION_FAILED ||
+		result == DMUI_RESULT_EXTERNAL_RESOLUTION_UNSUPPORTED;
+}
+
 // ---- Values ----
 
 typedef uint32_t DMUI_HostState;
