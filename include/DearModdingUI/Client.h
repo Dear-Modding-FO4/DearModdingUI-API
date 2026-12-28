@@ -675,17 +675,40 @@ namespace dmui
 		std::string noteId;
 	};
 
+	// Lowercases the UTF-8 byte at a_index for Latin, Greek and Cyrillic capitals.
+	[[nodiscard]] constexpr char FoldedByte(
+		std::string_view a_text,
+		size_t a_index) noexcept
+	{
+		const auto byte = [&](size_t a_offset) constexpr noexcept -> uint32_t {
+			return a_offset < a_text.size() ? static_cast<unsigned char>(a_text[a_offset]) : 0;
+		};
+		const auto value = byte(a_index);
+		if (value >= 'A' && value <= 'Z')
+			return static_cast<char>(value + ('a' - 'A'));
+		const auto trailing = (value & 0xC0) == 0x80;
+		if (value < 0x80 || (trailing && a_index == 0))
+			return a_text[a_index];
+		const auto lead = trailing ? byte(a_index - 1) : value;
+		const auto trail = trailing ? value : byte(a_index + 1);
+		if ((lead & 0xE0) != 0xC0 || (trail & 0xC0) != 0x80)
+			return a_text[a_index];
+		auto code = (lead & 0x1F) << 6 | (trail & 0x3F);
+		if ((code >= 0xC0 && code <= 0xDE && code != 0xD7) ||
+			(code >= 0x391 && code <= 0x3A9) ||
+			(code >= 0x410 && code <= 0x42F))
+			code += 0x20;
+		else if (code >= 0x400 && code <= 0x40F)
+			code += 0x50;
+		return static_cast<char>(trailing ? 0x80 | (code & 0x3F) : 0xC0 | code >> 6);
+	}
+
 	[[nodiscard]] inline bool ContainsFolded(
 		std::string_view a_text,
 		std::string_view a_search) noexcept
 	{
 		if (a_search.size() > a_text.size())
 			return false;
-		const auto fold = [](unsigned char a_character) noexcept {
-			return a_character >= 'A' && a_character <= 'Z' ?
-				static_cast<unsigned char>(a_character - 'A' + 'a') :
-				a_character;
-		};
 		for (size_t offset = 0;
 			 offset + a_search.size() <= a_text.size();
 			 ++offset)
@@ -693,8 +716,7 @@ namespace dmui
 			auto matches = true;
 			for (size_t index = 0; index < a_search.size(); ++index)
 			{
-				if (fold(static_cast<unsigned char>(a_text[offset + index])) !=
-					fold(static_cast<unsigned char>(a_search[index])))
+				if (FoldedByte(a_text, offset + index) != FoldedByte(a_search, index))
 				{
 					matches = false;
 					break;

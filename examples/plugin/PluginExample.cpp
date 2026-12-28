@@ -574,7 +574,7 @@ void InitializeDearModdingUI()
 			.allowArrangement = 1
 		});
 		(void)g_client.AddHotkeyAction(
-			"toggle_console",
+			"demo_lighting_overhaul.toggle_console",
 			"Toggle console",
 			"Grave",
 			[](bool a_pressed) {
