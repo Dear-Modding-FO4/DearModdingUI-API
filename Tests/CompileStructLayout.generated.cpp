@@ -9,7 +9,7 @@
 static_assert(offsetof(DMUI_HostReadyInfo, abiMajor) + sizeof(DMUI_HostReadyInfo::abiMajor) == sizeof(DMUI_HostReadyInfo));
 static_assert(offsetof(DMUI_PageActivityInfo, activePage) + sizeof(DMUI_PageActivityInfo::activePage) == sizeof(DMUI_PageActivityInfo));
 static_assert(offsetof(DMUI_ActionEvent, action) + sizeof(DMUI_ActionEvent::action) == sizeof(DMUI_ActionEvent));
-static_assert(offsetof(DMUI_ClientDescriptor, origin) + sizeof(DMUI_ClientDescriptor::origin) == sizeof(DMUI_ClientDescriptor));
+static_assert(offsetof(DMUI_ClientDescriptor, bridgeSourceLabel) + sizeof(DMUI_ClientDescriptor::bridgeSourceLabel) == sizeof(DMUI_ClientDescriptor));
 static_assert(offsetof(DMUI_CategoryDescriptor, icon) + sizeof(DMUI_CategoryDescriptor::icon) == sizeof(DMUI_CategoryDescriptor));
 static_assert(offsetof(DMUI_PageDescriptor, userData) + sizeof(DMUI_PageDescriptor::userData) == sizeof(DMUI_PageDescriptor));
 static_assert(offsetof(DMUI_ActionDescriptor, contextPolicy) + sizeof(DMUI_ActionDescriptor::contextPolicy) == sizeof(DMUI_ActionDescriptor));

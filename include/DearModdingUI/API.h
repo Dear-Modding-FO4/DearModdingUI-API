@@ -68,8 +68,14 @@
 // Booleans. A uint32_t that is zero for false and anything else for true.
 //
 // Sizes. A size the client gives is in units. One unit is the body font's
-// height at the current scale, whatever font is pushed. Pixels appear only in
-// drawing, in rectangles the host reports, and in overlay options.
+// height at the current scale, whatever font is pushed. Pixels appear in
+// drawing, in positions and rectangles the host reports, in a DMUI_Placement,
+// which takes those positions, and where DMUI_OVERLAY_MEASURE_PIXELS asks.
+//
+// Times. Seconds.
+//
+// Text limits. Bytes, without the terminator. Only a buffer's capacity counts
+// the terminator.
 //
 // Colors. Packed 0xRRGGBBAA.
 //
@@ -674,11 +680,17 @@ typedef uint32_t DMUI_OverlayAnchor;
 #define DMUI_OVERLAY_ANCHOR_TOP_RIGHT 1u
 #define DMUI_OVERLAY_ANCHOR_BOTTOM_LEFT 2u
 #define DMUI_OVERLAY_ANCHOR_BOTTOM_RIGHT 3u
-// offset is the window's top-left, scaled by the UI scale.
+// offset is the window's top-left.
 #define DMUI_OVERLAY_ANCHOR_FREE 4u
-// offset is the window's top-left in unscaled screen pixels; arrangement cannot
-// move it.
+// offset is the window's top-left; arrangement cannot move it.
 #define DMUI_OVERLAY_ANCHOR_SCREEN_POSITION 5u
+
+typedef uint32_t DMUI_OverlayMeasure;
+
+// Sizes grow with the text, so the overlay looks alike at every resolution.
+#define DMUI_OVERLAY_MEASURE_UNITS 0u
+// Screen pixels, for geometry worked out from the viewport.
+#define DMUI_OVERLAY_MEASURE_PIXELS 1u
 
 typedef uint32_t DMUI_OverlayFocusEndReason;
 
@@ -838,6 +850,7 @@ typedef struct DMUI_ClientDescriptor
 	uint32_t structSize;
 	// DMUI_MAKE_VERSION; shown to the player.
 	uint32_t version;
+	DMUI_ClientOrigin origin;
 	// Unique across all clients, and the owner name of its translation files.
 	const char* id;
 	const char* displayName;
@@ -849,7 +862,6 @@ typedef struct DMUI_ClientDescriptor
 	// BRIDGED only: names the source being bridged. A NATIVE client leaves it
 	// null.
 	const char* bridgeSourceLabel;
-	DMUI_ClientOrigin origin;
 } DMUI_ClientDescriptor;
 
 // Strings are copied.
@@ -1220,7 +1232,8 @@ typedef struct DMUI_NumericDescriptor
 	// CLAMP keeps every result inside the bounds present; without it a typed
 	// value may leave them.
 	DMUI_NumericFlags flags;
-	// DRAG only. Zero is 1 for integers and 0.01 for FLOAT and DOUBLE.
+	// DRAG only: change per pixel dragged. Zero is 1 for integers and 0.01 for
+	// FLOAT and DOUBLE.
 	float dragSpeed;
 	const char* id;
 	// printf-style with one conversion (f F e E g G, or d i u x X for
@@ -1467,8 +1480,9 @@ typedef struct DMUI_PlotDescriptor
 	const DMUI_PlotReferenceLine* referenceLines;
 	uint32_t sampleOffset;
 	uint32_t referenceLineCount;
-	float scaleMinimum;
-	float scaleMaximum;
+	// The sample values at the bottom and the top of the plot.
+	float minimum;
+	float maximum;
 	// Zero is the host default.
 	float heightUnits;
 	// The line's color.
@@ -1625,7 +1639,7 @@ typedef struct DMUI_StyleMetrics
 	// fontSize and frameHeight are the current font's.
 	float fontSize;
 	float frameHeight;
-	// The body font's height: one unit.
+	// The body font's height here: one unit.
 	float unit;
 	float alpha;
 	float frameRounding;
@@ -1876,8 +1890,9 @@ typedef struct DMUI_NotificationDescriptor
 {
 	uint32_t structSize;
 	DMUI_Severity severity;
-	// Counted from when it is first shown. Zero is the host default.
-	uint32_t durationMilliseconds;
+	// 0.25 to 30, clamped, counted from when it is first shown. Zero is the
+	// host default.
+	float durationSeconds;
 	// Required. At most 1024 bytes.
 	const char* message;
 	// Null for none. At most 256 bytes.
@@ -1889,8 +1904,8 @@ typedef struct DMUI_DialogDescriptor
 {
 	uint32_t structSize;
 	DMUI_DialogKind kind;
-	// TEXT_ENTRY: 1 to 4096, terminator included. CONFIRM ignores it.
-	uint32_t maximumTextBytes;
+	// TEXT_ENTRY: 1 to 4096. CONFIRM ignores it.
+	uint32_t maxBytes;
 	// Required, at most 1024 bytes, as are the optional body and hint.
 	const char* title;
 	const char* body;
@@ -1923,10 +1938,10 @@ typedef struct DMUI_ImageDescriptor
 	uint32_t height;
 	DMUI_PixelFormat pixelFormat;
 	// Bytes per row; at least width * 4.
-	uint64_t rowPitch;
+	size_t rowPitch;
 	// At least (height - 1) * rowPitch + width * 4; the last row's padding need
 	// not be readable.
-	uint64_t accessibleByteCount;
+	size_t accessibleByteCount;
 	const void* pixels;
 } DMUI_ImageDescriptor;
 
@@ -1973,14 +1988,15 @@ typedef struct DMUI_ImageInfo
 
 // ---- Overlays ----
 
-// An overlay page's default placement, in screen pixels. A placement the player
-// arranged and saved wins over these until resetOverlay.
+// An overlay page's default placement. A placement the player arranged and saved
+// wins over these until resetOverlay.
 typedef struct DMUI_ManagedOverlayOptions
 {
 	uint32_t structSize;
 	DMUI_OverlayAnchor anchor;
-	// Inset from the anchored corner, scaled by the UI scale; see
-	// SCREEN_POSITION.
+	// What offset and the three sizes are in.
+	DMUI_OverlayMeasure measure;
+	// Inset from the anchored corner.
 	DMUI_Vec2 offset;
 	// Applied once whenever it changes. Zero uses minimumSize, or fits the
 	// content.
@@ -1990,7 +2006,8 @@ typedef struct DMUI_ManagedOverlayOptions
 	DMUI_Vec2 maximumSize;
 	// 0 to 1.
 	float opacity;
-	// 0.5 to 3.
+	// 0.5 to 3. Multiplies the text and every unit inside the overlay, and with
+	// it sizes in UNITS.
 	float contentScale;
 	uint32_t backgroundVisible;
 	uint32_t borderVisible;
@@ -1999,11 +2016,12 @@ typedef struct DMUI_ManagedOverlayOptions
 	uint32_t allowArrangement;
 } DMUI_ManagedOverlayOptions;
 
-// Positions and sizes are screen pixels.
+// position and size are screen pixels.
 typedef struct DMUI_OverlayInfo
 {
 	uint32_t structSize;
 	DMUI_OverlayAnchor anchor;
+	// In the measure the overlay was configured with.
 	DMUI_Vec2 offset;
 	DMUI_Vec2 position;
 	DMUI_Vec2 size;

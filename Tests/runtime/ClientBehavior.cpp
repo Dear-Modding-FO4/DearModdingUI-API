@@ -158,7 +158,7 @@ namespace
 		g_host = &host;
 		dmui::Client client{ { .id = "test", .name = "Test" } };
 		CHECK(client.Connect(&GetAPI));
-		const dmui::DialogInfo info{ .title = "Name", .acceptLabel = "OK", .cancelLabel = "Cancel", .textBytes = 4096 };
+		const dmui::DialogInfo info{ .title = "Name", .acceptLabel = "OK", .cancelLabel = "Cancel", .maxBytes = 4096 };
 
 		// Text longer than the session's buffer arrives whole.
 		dmui::DialogSession session;

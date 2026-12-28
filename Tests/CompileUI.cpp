@@ -103,7 +103,7 @@ namespace
 
 		ui::Spinner("busy");
 		ui::ProgressBar(0.5f, { .overlayText = "Half", .tone = ui::Tone::kWarning });
-		ui::Plot("frames", g_samples, { .scaleMax = 33.3f, .heightUnits = 5 });
+		ui::Plot("frames", g_samples, { .max = 33.3f, .heightUnits = 5 });
 		ui::Separator();
 		ui::Spacing();
 		ui::Image(dmui::ImageHandle{});

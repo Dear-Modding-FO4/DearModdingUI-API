@@ -180,8 +180,8 @@ namespace dmui
 		CStr message;
 		CStr title;
 		Severity severity{ Severity::kInfo };
-		// Zero is the host's default.
-		uint32_t durationMilliseconds{};
+		// 0.25 to 30. Zero is the host's default.
+		float durationSeconds{};
 	};
 
 	// A lasting report on the host's diagnostics; a repeat is counted on it.
@@ -200,17 +200,28 @@ namespace dmui
 		kTopRight = DMUI_OVERLAY_ANCHOR_TOP_RIGHT,
 		kBottomLeft = DMUI_OVERLAY_ANCHOR_BOTTOM_LEFT,
 		kBottomRight = DMUI_OVERLAY_ANCHOR_BOTTOM_RIGHT,
-		// offset is the window's top-left, scaled by the UI scale.
+		// offset is the window's top-left.
 		kFree = DMUI_OVERLAY_ANCHOR_FREE,
-		// offset is the window's top-left in unscaled screen pixels.
+		// offset is the window's top-left, and the player cannot move it.
 		kScreenPosition = DMUI_OVERLAY_ANCHOR_SCREEN_POSITION
 	};
 
-	// An overlay's default placement, in screen pixels. What the player
-	// arranged and saved wins until ResetOverlay.
+	enum class Measure : uint32_t
+	{
+		// Sizes grow with the text, so the overlay looks alike at every
+		// resolution.
+		kUnits = DMUI_OVERLAY_MEASURE_UNITS,
+		// Screen pixels, for geometry worked out from the viewport.
+		kPixels = DMUI_OVERLAY_MEASURE_PIXELS
+	};
+
+	// An overlay's default placement. What the player arranged and saved wins
+	// until ResetOverlay.
 	struct OverlayOptions
 	{
 		Anchor anchor{ Anchor::kTopLeft };
+		// What offset and the three sizes are in.
+		Measure measure{ Measure::kUnits };
 		// Inset from the anchored corner.
 		ui::Vec2 offset{};
 		// Zero uses minimumSize, or fits the content.
@@ -219,7 +230,8 @@ namespace dmui
 		// Zero on an axis is no maximum.
 		ui::Vec2 maximumSize{};
 		float opacity{ 1.0f };
-		// 0.5 to 3.
+		// 0.5 to 3. Multiplies the text and every unit inside the overlay, and
+		// with it sizes in units.
 		float contentScale{ 1.0f };
 		bool background{ true };
 		bool border{ true };
@@ -247,8 +259,8 @@ namespace dmui
 		CStr acceptLabel;
 		CStr cancelLabel;
 		// Zero asks to confirm. Otherwise the player types text of at most
-		// this many bytes, terminator included; the most is 4096.
-		uint32_t textBytes{};
+		// this many bytes; the most is 4096.
+		uint32_t maxBytes{};
 		CStr hint;
 		CStr initialText;
 	};
@@ -474,6 +486,7 @@ namespace dmui
 		{
 			auto native = detail::Sized<DMUI_ManagedOverlayOptions>();
 			native.anchor = static_cast<DMUI_OverlayAnchor>(a_options.anchor);
+			native.measure = static_cast<DMUI_OverlayMeasure>(a_options.measure);
 			native.offset = a_options.offset;
 			native.size = a_options.size;
 			native.minimumSize = a_options.minimumSize;
@@ -606,7 +619,7 @@ namespace dmui
 		{
 			auto native = detail::Sized<DMUI_NotificationDescriptor>();
 			native.severity = static_cast<DMUI_Severity>(a_notification.severity);
-			native.durationMilliseconds = a_notification.durationMilliseconds;
+			native.durationSeconds = a_notification.durationSeconds;
 			native.message = a_notification.message.c_str();
 			native.title = a_notification.title.c_str();
 			return Call<&DMUI_HostAPI::postNotification>(&native);
@@ -958,8 +971,8 @@ namespace dmui
 			if (Active())
 				return DMUI_RESULT_BUSY;
 			auto native = detail::Sized<DMUI_DialogDescriptor>();
-			native.kind = a_info.textBytes != 0 ? DMUI_DIALOG_KIND_TEXT_ENTRY : DMUI_DIALOG_KIND_CONFIRM;
-			native.maximumTextBytes = a_info.textBytes;
+			native.kind = a_info.maxBytes != 0 ? DMUI_DIALOG_KIND_TEXT_ENTRY : DMUI_DIALOG_KIND_CONFIRM;
+			native.maxBytes = a_info.maxBytes;
 			native.title = a_info.title.c_str();
 			native.body = a_info.body.c_str();
 			native.acceptLabel = a_info.acceptLabel.c_str();

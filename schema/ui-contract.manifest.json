@@ -1325,6 +1325,8 @@
       "DMUI_OVERLAY_ANCHOR_BOTTOM_RIGHT": "3u",
       "DMUI_OVERLAY_ANCHOR_FREE": "4u",
       "DMUI_OVERLAY_ANCHOR_SCREEN_POSITION": "5u",
+      "DMUI_OVERLAY_MEASURE_UNITS": "0u",
+      "DMUI_OVERLAY_MEASURE_PIXELS": "1u",
       "DMUI_OVERLAY_FOCUS_END_NONE": "0u",
       "DMUI_OVERLAY_FOCUS_END_RELEASED": "1u",
       "DMUI_OVERLAY_FOCUS_END_CANCELED": "2u",
@@ -1411,6 +1413,7 @@
       "DMUI_ImageStatus": "uint32_t",
       "DMUI_PixelFormat": "uint32_t",
       "DMUI_OverlayAnchor": "uint32_t",
+      "DMUI_OverlayMeasure": "uint32_t",
       "DMUI_OverlayFocusEndReason": "uint32_t",
       "DMUI_PointerButtons": "uint32_t",
       "DMUI_DialogKind": "uint32_t",
@@ -1499,14 +1502,14 @@
       "DMUI_ClientDescriptor": [
         "uint32_t structSize",
         "uint32_t version",
+        "DMUI_ClientOrigin origin",
         "const char* id",
         "const char* displayName",
         "DMUI_HostReadyCallback onHostReady",
         "DMUI_HostUnavailableCallback onHostUnavailable",
         "void* userData",
         "const char* icon",
-        "const char* bridgeSourceLabel",
-        "DMUI_ClientOrigin origin"
+        "const char* bridgeSourceLabel"
       ],
       "DMUI_CategoryDescriptor": [
         "uint32_t structSize",
@@ -1865,8 +1868,8 @@
         "const DMUI_PlotReferenceLine* referenceLines",
         "uint32_t sampleOffset",
         "uint32_t referenceLineCount",
-        "float scaleMinimum",
-        "float scaleMaximum",
+        "float minimum",
+        "float maximum",
         "float heightUnits",
         "DMUI_Tone tone"
       ],
@@ -2102,14 +2105,14 @@
       "DMUI_NotificationDescriptor": [
         "uint32_t structSize",
         "DMUI_Severity severity",
-        "uint32_t durationMilliseconds",
+        "float durationSeconds",
         "const char* message",
         "const char* title"
       ],
       "DMUI_DialogDescriptor": [
         "uint32_t structSize",
         "DMUI_DialogKind kind",
-        "uint32_t maximumTextBytes",
+        "uint32_t maxBytes",
         "const char* title",
         "const char* body",
         "const char* acceptLabel",
@@ -2128,8 +2131,8 @@
         "uint32_t width",
         "uint32_t height",
         "DMUI_PixelFormat pixelFormat",
-        "uint64_t rowPitch",
-        "uint64_t accessibleByteCount",
+        "size_t rowPitch",
+        "size_t accessibleByteCount",
         "const void* pixels"
       ],
       "DMUI_FileImageDescriptor": [
@@ -2158,6 +2161,7 @@
       "DMUI_ManagedOverlayOptions": [
         "uint32_t structSize",
         "DMUI_OverlayAnchor anchor",
+        "DMUI_OverlayMeasure measure",
         "DMUI_Vec2 offset",
         "DMUI_Vec2 size",
         "DMUI_Vec2 minimumSize",

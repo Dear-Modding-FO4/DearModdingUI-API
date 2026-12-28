@@ -1368,8 +1368,9 @@ namespace dmui::ui
 
 	struct PlotOptions
 	{
-		float scaleMin{};
-		float scaleMax{ 1.0f };
+		// The sample values at the bottom and the top of the plot.
+		float min{};
+		float max{ 1.0f };
 		// Zero is the host default.
 		float heightUnits{};
 		// Where the ring of samples starts.
@@ -1393,8 +1394,8 @@ namespace dmui::ui
 		native.samples = a_samples.data();
 		native.sampleCount = static_cast<uint32_t>(a_samples.size());
 		native.sampleOffset = a_options.sampleOffset;
-		native.scaleMinimum = a_options.scaleMin;
-		native.scaleMaximum = a_options.scaleMax;
+		native.minimum = a_options.min;
+		native.maximum = a_options.max;
 		native.heightUnits = a_options.heightUnits;
 		native.overlayText = a_options.overlayText.c_str();
 		native.tone = static_cast<DMUI_Tone>(a_options.tone);

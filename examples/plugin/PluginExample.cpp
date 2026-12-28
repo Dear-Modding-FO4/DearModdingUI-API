@@ -75,7 +75,7 @@ namespace
 
 	void DrawTelemetry()
 	{
-		ui::Plot("frames", g_frameMilliseconds, { .scaleMax = 33.3f, .heightUnits = 6, .overlayText = "Frame time, ms" });
+		ui::Plot("frames", g_frameMilliseconds, { .max = 33.3f, .heightUnits = 6, .overlayText = "Frame time, ms" });
 
 		const auto [fastest, slowest] = std::ranges::minmax(g_frameMilliseconds);
 		const std::array rows{ std::pair{ "Fastest", fastest }, std::pair{ "Slowest", slowest } };
@@ -148,7 +148,7 @@ void InitializeDearModdingUI()
 		DrawLighting, kLightingFields);
 	g_client.AddPage({ .id = "telemetry", .name = "Telemetry", .category = "tools", .icon = "chart-line" }, DrawTelemetry);
 	g_console.page = g_client.AddOverlay({ .id = "console", .name = "Console" }, DrawConsole,
-		{ .anchor = dmui::Anchor::kFree, .offset = { 32, 32 }, .size = { 720, 320 }, .minimumSize = { 360, 160 },
+		{ .anchor = dmui::Anchor::kFree, .offset = { 1.5f, 1.5f }, .size = { 34, 15 }, .minimumSize = { 17, 7.5f },
 			.opacity = 0.94f, .allowArrangement = true });
 
 	// A chord makes an action something the player can rebind.
