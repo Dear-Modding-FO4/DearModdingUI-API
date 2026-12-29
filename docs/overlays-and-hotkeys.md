@@ -30,11 +30,11 @@ void AddCounter()
 
 `SetFrameDemand` is the overlay's on and off switch. While it is on, the overlay draws every frame, with the menu open or closed.
 
-`offset` is the inset from the anchored corner. `offset` and `size` are in units, so the overlay looks alike at every resolution. Set `.measure = dmui::Measure::kPixels` for a position worked out from the screen size.
+`offset` is the distance from the anchored corner. `offset` and `size` are in units, so the overlay looks alike at every resolution. Set `.measure = dmui::Measure::kPixels` for a position worked out from the screen size.
 
-`Anchor::kFree` uses `offset` as the window's top-left corner. `Anchor::kScreenPosition` does too, and the player cannot move it.
+`Anchor::kFree` and `Anchor::kScreenPosition` use `offset` as the window's top-left corner.
 
-With `allowArrangement` the player can move and resize the overlay while it has focus or the menu is open. A corner anchor stays the reference, so an overlay dragged from the top right keeps its distance from the top right at every resolution. A `kScreenPosition` overlay can only be resized. The host saves the arrangement, and it wins over the mod's defaults. `ResetOverlay` forgets it.
+`allowArrangement` lets the player move and resize the overlay while it has focus or the menu is open. A `kScreenPosition` overlay cannot be moved, and one with `.border = false` cannot be resized. A moved overlay keeps its anchor, so it stays near the same corner at every resolution. The host saves the arrangement and uses it in place of the mod's defaults until `ResetOverlay` clears it.
 
 `OverlayInfo` reports where the overlay is, in pixels, and whether it is visible.
 
@@ -63,7 +63,7 @@ void DrawConsole()
 
 Turn frame demand on first, because focus needs it. `SetOverlayFocus` returns `BUSY` while the menu is open or another overlay has focus. That includes an action the player runs from the menu's search.
 
-Focus ends when the mod releases it, when the player presses Escape, when the menu opens, when a game load interrupts it, or when the overlay fails. Escape first leaves an active text input or closes a popup. `OverlayInfo().focusEndReason` says which.
+Focus ends when the mod releases it, the player presses Escape, the menu opens, a game load interrupts it, or the overlay fails. `OverlayInfo().focusEndReason` says which. While a text input is active or a popup is open, Escape leaves that first.
 
 `ui::Pointer()` reports clicks and wheel input that landed on no window while the overlay has focus. Use it to pick objects in the world.
 
@@ -116,7 +116,6 @@ A chord is `Shift`, `Ctrl`, and `Alt` in any combination, then one to three keys
 | Editing | `Space`, `Tab`, `Enter`, `Backspace` |
 | Number pad | `Numpad0` to `Numpad9`, `NumpadAdd`, `NumpadSubtract`, `NumpadMultiply`, `NumpadDivide`, `NumpadDecimal`, `NumpadEnter` |
 | Mouse | `Mouse3` to `Mouse8`, `WheelUp`, `WheelDown` |
-
 | Controller, for a `Key` field with `.gamepad` | `PadUp`, `PadDown`, `PadLeft`, `PadRight`, `PadStart`, `PadBack`, `PadLS`, `PadRS`, `PadLB`, `PadRB`, `PadLT`, `PadRT`, `PadA`, `PadB`, `PadX`, `PadY` |
 
 `Escape`, `Mouse1`, and `Mouse2` belong to the menu. An action also cannot use the key that opens the menu, which is `End` unless the player changed it. The player can assign a controller chord to any bindable action.

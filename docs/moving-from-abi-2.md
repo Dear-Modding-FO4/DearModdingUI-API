@@ -12,7 +12,7 @@ A mod built with the ABI 2 kit keeps working on an ABI 3 host without a rebuild.
 - Frame demand is a switch. Calling it twice with `true` needs only one `false`.
 - Overlay sizes are in units. `.measure = dmui::Measure::kPixels` keeps pixels.
 - Times are in seconds, and colors are packed `0xRRGGBBAA`.
-- The host translates a `$key` in all text it shows, dialogs and notifications included, so most calls to `Localize` can go.
+- The host translates a `$key` in labels, dialogs, notifications, and other text it shows, so most calls to `Localize` can go. [Translate text](getting-started.md#translate-text) lists the exceptions.
 
 ## Client calls
 
@@ -32,7 +32,7 @@ A mod built with the ABI 2 kit keeps working on an ABI 3 host without a rebuild.
 | `LoadImageFile` | `CreateImageFromFile` |
 | `ImportD3D11Image` | `CreateImageFromD3D11` |
 | `QueryImage`, `UpdateImage` | `Image::Info`, `Image::Update` |
-| `Client::Localize`, `LocalizeString` | `Client::Translate` |
+| `Client::Localize`, `LocalizeString` | `Client::Translate`. It takes no default text, so put that in `<client id>_en.txt`. |
 | `Client::ResolveText` | `dmui::ResolveText` |
 | `Client::ResolveIconGlyph` | `dmui::ResolveIconGlyph` |
 | `RequestDialog`, `PollDialogEvent` | `dmui::DialogSession` |

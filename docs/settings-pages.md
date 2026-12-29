@@ -97,9 +97,16 @@ void AddWeatherPage()
 }
 ```
 
-`PlaceAll` draws every field under its section. Give the list to `AddPage` too. Placing a field no page declared fails with `FIELD_NOT_FOUND` and disables the page. Search uses the same list, so it finds the fields before the page is first opened. An overlay can place fields that one of the mod's pages declared. The list must live as long as the client.
+`PlaceAll` draws every field under its section.
 
-Every edit reports two events. `changed` is true on each frame the value changes, for a live preview. `completed` is true once when the edit ends, such as when a slider is released, and is the time to save. A row's Reset sets both. A `Text` field also reports `completed` when it loses focus unchanged.
+Pass the list to `AddPage` too, and keep it alive as long as the client. This declares the fields, so search finds them before the page is first opened. Placing a field that no page declared fails with `FIELD_NOT_FOUND` and disables the page. An overlay can place fields that one of the mod's pages declared.
+
+Every edit reports two events:
+
+- `changed` is true on each frame the value changes. Use it for a live preview.
+- `completed` is true once, when the edit ends, such as when a slider is released. Use it to save.
+
+A row's Reset sets both. A `Text` field also reports `completed` when it loses focus unchanged.
 
 The host never stores a mod's settings. Load the file into the struct when the plugin loads, and keep the struct's initializers as the defaults.
 
@@ -149,7 +156,7 @@ A `Choice` can take a function instead of a list when its options change while t
 
 ## Write a row by hand
 
-`ui::Field` draws a row's label, and the page draws the controls. The page's own search box finds the row. The menu's search lists declared fields only.
+`ui::Field` draws a row's label, and the page draws the controls. The page's own search box finds the row, but the menu's search lists only declared fields.
 
 ```cpp
 std::string g_preset{ "Default" };
@@ -185,11 +192,13 @@ The host sizes everything. A page says how cells share a line and never computes
 | `ui::Fill(weight)` | A share of the space left over |
 | `ui::Units(n)` | `n` body font heights |
 
-Call `Next()` before each cell's content. A layout holds up to 8 cells, and `Next()` past the last one starts a new line. `ui::kVertical` stacks the cells, and a `Fill` cell then takes the rest of the page's height. A vertical layout has no new line, so an extra `Next()` disables the page.
+Call `Next()` before each cell's content. A layout holds up to 8 cells, and `Next()` past the last one starts a new line.
+
+`ui::kVertical` stacks the cells, and a `Fill` cell then takes the rest of the page's height. A vertical layout has no new line, so an extra `Next()` disables the page.
 
 `ui::Section` groups rows under a header that can collapse. `ui::Panel` is a boxed region with an optional fixed height and scrolling.
 
-A scope is written `if (ui::Section section{ "id", { ... } }) { ... }`. It needs a name, and it ends at the closing brace. Ids are unique among siblings, so wrap a loop's body in `const ui::Id id{ index };`.
+A scope is written `if (ui::Section section{ "id", { ... } }) { ... }`. It ends at the closing brace, so the variable needs a name. Ids are unique among siblings, so wrap a loop's body in `const ui::Id id{ index };`.
 
 `const ui::Disabled disabled{ busy };` greys out the rest of its block while `busy` is true.
 

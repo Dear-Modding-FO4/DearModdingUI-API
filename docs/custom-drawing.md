@@ -4,7 +4,7 @@ A page can hold more than settings rows: styled text, tables, plots, images, a l
 
 ## Text
 
-`ui::Text` draws text as written, so `%` and `##` are plain characters. A tone is a color by meaning that follows the player's theme.
+`ui::Text` draws text as written, so `%` and `##` are plain characters. A tone names a meaning, such as muted or error, and the player's theme gives it a color.
 
 ```cpp
 #include <DearModdingUI/Client.h>
@@ -31,7 +31,7 @@ void DrawText()
 }
 ```
 
-Spans are sorted, do not overlap, and count bytes.
+List spans in order, without overlaps. Their positions and lengths count bytes.
 
 ## Tables
 
@@ -120,9 +120,12 @@ void DrawBanner(dmui::Client& a_client)
 }
 ```
 
-Files decode in the background. `ui::Image` returns false and draws nothing until the image is ready. A file can be up to 64 MiB and 8192 pixels a side, and formats other than DDS must also decode to at most 64 MiB. A DDS file must hold one 2D texture without premultiplied alpha.
+Files decode in the background. `ui::Image` returns false and draws nothing until the image is ready. Drawing an empty image disables the page.
 
-A mod can have 4 files loading at a time. A fifth returns an empty image, so try again on a later frame, as the sample does. Drawing an empty image disables the page.
+- A file can be up to 64 MiB and 8192 pixels a side.
+- Formats other than DDS must also decode to at most 64 MiB.
+- A DDS file must hold one 2D texture without premultiplied alpha.
+- A mod can have 4 files loading at a time. A fifth returns an empty image, so try again on a later frame, as the sample does.
 
 ## Popups and tooltips
 

@@ -2006,7 +2006,7 @@ typedef struct DMUI_ManagedOverlayOptions
 	uint32_t backgroundVisible;
 	uint32_t borderVisible;
 	// The player may move and resize it while it holds focus or the shell is
-	// open.
+	// open. SCREEN_POSITION cannot move, and no border means no resizing.
 	uint32_t allowArrangement;
 } DMUI_ManagedOverlayOptions;
 

@@ -68,13 +68,13 @@ The client id is unique across all mods and names the mod's translation files. P
 
 Page functions, action callbacks, and observers run on the render thread. Action callbacks and observers must not draw.
 
-`ClientInfo::onReady` runs once when the host can draw. `onUnavailable` runs instead when it will not. A mod with a fallback menu starts it there, and also when `Connect` fails.
+`ClientInfo::onReady` runs once when the host can draw. `onUnavailable` runs instead when it cannot. Start a fallback menu there, and also when `Connect` fails.
 
 These callbacks run while the game holds its menu lock. Open or close a game menu through the game's UI message queue, because a direct call can deadlock. Queue other changes to the game with F4SE's `TaskInterface`.
 
 The menu also opens at the main menu, before a save is loaded. Check that a game object exists before a page reads it.
 
-The host cannot forget a page, an observer, or a client. A mod that registers must stay loaded until the game exits.
+Pages, observers, and clients cannot be removed, so a mod must stay loaded until the game exits.
 
 ## Handle failures
 
@@ -103,13 +103,17 @@ Text is UTF-8. A `dmui::CStr` parameter takes a literal or a `std::string` and n
 
 ## Translate text
 
-Ship `Interface\Translations\<client id>_<language>.txt`, with `<client id>_en.txt` as the fallback. The files hold one `$key`, a tab, and the text per line, in UTF-8, or in UTF-16 LE with a byte order mark.
+Ship `<client id>_en.txt` and one `<client id>_<language>.txt` per language in `Interface\Translations`. Each line holds a `$key`, a tab, and the text. The files are UTF-8, or UTF-16 LE with a byte order mark.
 
-Pass the key wherever the host shows text, such as `.label = "$MyMod_Enabled"`. That covers names given at registration, labels, titles, tooltips, options, units, plain and drawn text, dialogs, notifications, status lines, and diagnostics. The host translates a string that is one whole key and draws any other string as written. A key without a translation shows as the key.
+Pass the key wherever the host shows text, such as `.label = "$MyMod_Enabled"`. The key must be the whole string. The host uses the first translation it finds:
 
-The host looks in the mod's file for the game's language, then in the mod's English file, then in its own two files. Text that is data stays as passed: text views, text input contents, and string list items. One span over a whole key styles the whole translation, and any other span on a key is dropped.
+1. The mod's file for the game's language.
+2. The mod's English file.
+3. The host's own files.
 
-`Client::Translate` returns the same translation as a string. Use it for text with values in it, so a translator can move the value within the sentence.
+A key found in none of them is shown as the key. Text views, text input contents, and string list items hold data, so the host never translates them. One text span over a whole key styles the whole translation, and other spans on a key are dropped.
+
+For a sentence with a value in it, call `Client::Translate` and format the result. The translator can then put the value anywhere in the sentence.
 
 ```cpp
 #include <format>
@@ -121,7 +125,7 @@ std::string LoadedText(const dmui::Client& a_client, int a_count)
 }
 ```
 
-A translation with a broken placeholder makes `std::vformat` throw, and a throw from a page function disables the page. `Translate` returns the key itself until `onReady`. `dmui::ResolveText` takes the owner's id, needs no client, and reports why a lookup failed.
+`std::vformat` throws when a translation has a broken placeholder, and that disables the page. Call `Translate` from `onReady` on, because it can return the key itself before that. `dmui::ResolveText` needs only the client id, and reports why a lookup failed.
 
 ## Pick icons
 
