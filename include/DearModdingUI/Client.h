@@ -34,8 +34,8 @@
 //           kWeatherFields);
 //   }
 //
-// - Pages, categories, and observers are added before the game's first frame.
-//   Actions are added and removed at any time.
+// - Pages, categories, and observers are added before the game has loaded its
+//   data. Actions are added and removed at any time.
 // - A call returns its Result, or a handle that is empty when the host refused.
 //   The host puts a refused registration on its diagnostics by itself.
 // - Any thread may call anything here unless its comment names a place.
@@ -385,11 +385,11 @@ namespace dmui
 		Client(const Client&) = delete;
 		Client& operator=(const Client&) = delete;
 
-		// Call once, from F4SE's kPostPostLoad or later, before the game's
-		// first frame. HOST_NOT_INITIALIZED when the host is not installed, and
-		// UNSUPPORTED_ABI when it is older than this kit. Until it succeeds
-		// every other call fails with CLIENT_NOT_FOUND. a_getAPI is for a host
-		// that is not the installed DLL, such as a preview build.
+		// Call once, from F4SE's kPostPostLoad or later, before the game
+		// has loaded its data. HOST_NOT_INITIALIZED when the host is not
+		// installed, and UNSUPPORTED_ABI when it is older than this kit. Until
+		// it succeeds every other call fails with CLIENT_NOT_FOUND. a_getAPI is
+		// for a host that is not the installed DLL, such as a preview build.
 		[[nodiscard]] Result Connect(detail::GetAPI a_getAPI = nullptr)
 		{
 			if (Connected())
@@ -575,8 +575,8 @@ namespace dmui
 
 		// ---- Observers ----
 
-		// After each presented frame, on the render thread. It must not draw,
-		// and it cannot be removed.
+		// Once per frame, before the host draws, on the render thread. It
+		// must not draw, and it cannot be removed.
 		Result AddFrameObserver(std::function<void()> a_callback)
 		{
 			const std::scoped_lock lock{ m_mutex };
@@ -905,7 +905,7 @@ namespace dmui
 	// A translation from Interface\Translations\<owner>_<language>.txt, for
 	// text a mod builds itself; the host already translates a whole "$key" it
 	// is given to draw. It needs no client. HOST_NOT_READY until the game
-	// language is known, which is after plugins load; TEXT_NOT_FOUND. It may
+	// language is known, which is when game data loads; TEXT_NOT_FOUND. It may
 	// read the file, so keep a found answer.
 	[[nodiscard]] inline std::expected<std::string, DMUI_Result> ResolveText(CStr a_owner, CStr a_key)
 	{

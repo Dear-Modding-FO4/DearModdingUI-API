@@ -62,15 +62,23 @@ namespace
 	dmui::Client g_client{ { .id = "demo_lighting", .name = "Commonwealth Lighting",
 		.version = { 1, 0 }, .icon = "sun-horizon" } };
 
+	// The mod owns its file; write g_lighting to it here.
+	void SaveLighting()
+	{
+		g_client.SetStatus(dmui::Severity::kSuccess, "Lighting saved.");
+	}
+
 	void DrawLighting()
 	{
 		ui::Text("Changes apply at once.", { .tone = ui::Tone::kMuted });
-		// Every field, under its sections. The mod writes its own settings
-		// file when an edit ends.
+		// Every field, under its sections. An edit is saved when it ends.
 		if (kLightingFields.PlaceAll(g_lighting).completed)
-			g_client.SetStatus(dmui::Severity::kSuccess, "Lighting saved.");
+			SaveLighting();
 		if (ui::Button({ .label = "Reset all", .icon = "arrow-counter-clockwise" }))
+		{
 			kLightingFields.Reset(g_lighting);
+			SaveLighting();
+		}
 	}
 
 	void DrawTelemetry()
@@ -95,11 +103,12 @@ namespace
 
 	void SetConsoleOpen(bool a_open)
 	{
-		g_console.open = a_open;
 		// An overlay draws while it is demanded and takes input while focused.
-		g_client.SetFrameDemand(g_console.page, a_open);
-		if (a_open)
+		// Focus is refused while the menu is open, as from its search.
+		g_console.open = a_open && g_client.SetFrameDemand(g_console.page, true) &&
 			g_client.SetOverlayFocus(g_console.page, true);
+		if (!g_console.open)
+			g_client.SetFrameDemand(g_console.page, false);
 	}
 
 	void RunCommand(const std::string& a_command)
@@ -142,7 +151,7 @@ void InitializeDearModdingUI()
 	if (!g_client.Connect())
 		return;
 
-	// Pages and categories are added now, before the game's first frame.
+	// Pages and categories are added now, before the game loads its data.
 	g_client.AddCategory({ .id = "tools", .name = "Tools", .icon = "wrench" });
 	g_client.AddPage({ .id = "lighting", .name = "Lighting", .summary = "Sun, shadows, and color.", .icon = "sun" },
 		DrawLighting, kLightingFields);
@@ -163,7 +172,7 @@ void InitializeDearModdingUI()
 			g_client.PostNotification({ .message = "Lighting presets reloaded.", .severity = dmui::Severity::kSuccess });
 		});
 
-	// After every presented frame, menu open or closed.
+	// Once per frame, menu open or closed.
 	g_client.AddFrameObserver([] {
 		static auto s_last = std::chrono::steady_clock::now();
 		const auto now = std::chrono::steady_clock::now();

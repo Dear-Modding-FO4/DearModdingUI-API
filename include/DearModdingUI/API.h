@@ -93,9 +93,10 @@
 // digits, '.', '_', and '-'. A display name is at most 256 bytes, a summary or
 // tooltip 1024, and an icon name 128, with no control character but tab.
 //
-// Registration. It is open from plugin load until the game presents its first
-// frame. A call marked "registration only" returns REGISTRATION_CLOSED after
-// that. Actions are the exception: they register and unregister at any time.
+// Registration. It is open from plugin load until the game has loaded its data,
+// after every kGameDataReady handler. A call marked "registration only" returns
+// REGISTRATION_CLOSED after that. Actions are the exception: they register and
+// unregister at any time.
 // Nothing else registered can be removed. The host puts a registration or a
 // field declaration it refuses on its diagnostics, under the id it refused.
 //
@@ -730,6 +731,7 @@ typedef uint32_t DMUI_ExternalTargetKind;
 #define DMUI_EXTERNAL_TARGET_FILE 2u
 #define DMUI_EXTERNAL_TARGET_DIRECTORY 3u
 // A path inside a mod manager's virtual file system, resolved to its real file.
+// It is the absolute path of a file that exists and is not empty.
 #define DMUI_EXTERNAL_TARGET_VIRTUAL_FILE 4u
 #define DMUI_EXTERNAL_TARGET_VIRTUAL_FILE_PARENT 5u
 
@@ -821,7 +823,7 @@ typedef DMUI_Result (DMUI_CALL *DMUI_PageDrawCallback)(void* userData);
 typedef void (DMUI_CALL *DMUI_PageActivityCallback)(
 	const DMUI_PageActivityInfo* info,
 	void* userData);
-// After each presented frame while the host is ready. It must not draw.
+// Once per frame, before the host draws, while it is ready. It must not draw.
 typedef void (DMUI_CALL *DMUI_FrameCallback)(void* userData);
 // Beside frame observers; return promptly, and do not draw. Events arrive in
 // order and are never merged: one physical press is one PRESSED and one

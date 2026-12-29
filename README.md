@@ -4,8 +4,8 @@
 
 **Client-facing C ABI and header-only C++ integration library for DearModdingUI.**
 
-DearModdingUI-API enables Fallout 4 F4SE plugins to register settings pages,
-draw custom interfaces, and interact with the shared DearModdingUI host menu.
+Fallout 4 F4SE plugins use it to add settings pages, overlays, and hotkeys
+to the shared [DearModdingUI](https://github.com/Dear-Modding-FO4/DearModdingUI) menu.
 
 <br>
 
@@ -13,300 +13,79 @@ draw custom interfaces, and interact with the shared DearModdingUI host menu.
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
 [![C++23](https://img.shields.io/badge/C%2B%2B-23-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)](xmake.lua)
 
-<sub>[Features](#features) · [Integration](#integration) · [Quick Example](#quick-example) · [Complete Example](#complete-example) · [Documentation](#documentation) · [Header Guide](#header-guide) · [License](#license)</sub>
-
 </div>
 
----
-
-## Features
-
-- **No Dear ImGui dependencies**: Client plugins do not compile Dear ImGui sources or link against ImGui libraries.
-- **Header-only C++ client**: Include `<DearModdingUI/Client.h>` to handle discovery, registration, and drawing.
-- **Versioned C ABI**: Additive minor versions keep existing clients working across host updates. Breaking changes are batched into major versions, and schema generation enforces both rules.
-- **Familiar drawing facade**: Draw controls using `dmui::ui::*` functions that mirror familiar ImGui APIs.
-- **Host theming and layouts**: Built-in helpers for standardized settings rows, standalone fields, semantic feedback, color tones, and font scaling.
-
----
-
-## Integration
-
-The C++ client negotiates automatically; operations newer than the host return `UNSUPPORTED_ABI`.
-
-### File images
-
-`Client::LoadImageFile(utf8Path)` returns an owned image in `LOADING` immediately.
-Use `QueryImage` for `READY`/`FAILED` and the failure result, and `ui::Image` to
-draw it. Loading and failed images are not drawn and do not set a UI error.
-Loading, query, and release are any-thread; GPU publication occurs only at a
-render-frame boundary. Releasing during loading cancels publication, and
-device changes automatically reload file images.
-
-Relative paths are under the game's `Data` directory and cannot escape it.
-Absolute local paths are allowed; UNC/network and device paths are rejected.
-The host opens the virtual Win32 path so MO2 redirection still applies.
-PNG/JPEG/BMP/GIF (first frame)/TIFF decode to straight RGBA8. DDS accepts single
-2D textures and mip chains in BC1-BC7 and common uncompressed formats, not
-arrays, cubemaps, volumes, or premultiplied alpha. sRGB tags are ignored so
-DDS stored colors match the PNG UNORM path.
-
-Limits are 8192 pixels per dimension, 64 MiB encoded/decoded, 32 queued jobs
-globally, and four per client. Capacity exhaustion returns `BUSY` without a
-handle. Failed handles retain `FILE_NOT_FOUND`, `ACCESS_DENIED`,
-`UNSUPPORTED_RESOURCE`, `IMAGE_TOO_LARGE`, `IMAGE_DECODE_FAILED`,
-`IMAGE_DEVICE_FAILED`, or `RESOURCE_EXHAUSTED` until released.
-
-### Popups and modals
-
-Inside a page callback, call `ui::OpenPopup(id)` once (set `open=true` for a modal) and draw each frame with
-`ui::PopupScope{id}` or `ui::ModalScope{id, open}`. The modal takes a `bool& open`,
-an optional `hasCloseButton` (true), and `WindowFlags` (AlwaysAutoResize).
-Successful raw `BeginPopup`/`BeginPopupModal` calls require `EndPopup`.
-`CloseCurrentPopup` closes one level; `IsPopupOpen` includes pending requests.
-
-IDs use the current ID stack with an additional page scope. Popup lifetimes
-belong to the calling page. Leaving the page, closing
-the menu, or callback failure closes its popups. One page or the host dialog
-service owns the modal chain; same-page nested modals are allowed. Host dialog
-requests return `BUSY` while another owner holds the chain. A blocked client
-begin returns false without error and retains its open request until the chain
-is free. Escape/controller B closes one level; the next modal begin updates
-`open` to false. Use `SetItemDefaultFocus` to override initial navigation focus.
-
-### Using CommonLibF4
-
-The [Dear-Modding-FO4 CommonLibF4 fork](https://github.com/Dear-Modding-FO4/commonlibf4) includes this repository as a public dependency. If your plugin uses that fork, you can include the headers directly without modifying build scripts:
-
-```cpp
-#include <DearModdingUI/Client.h>
-```
-
-### Standalone with xmake
-
-Add this repository as an include directory or target dependency:
-
-```lua
-includes("path/to/dearmoddingui-api")
-target("MyPlugin", function()
-    -- ...
-    add_deps("dearmoddingui-api", { public = true })
-end)
-```
-
-### Other build systems
-
-Add the `include/` directory of this repository to your compiler include search paths. C++20 or later is recommended.
-
----
-
-## Quick Example
-
-Register your mod during F4SE `kPostPostLoad` after plugins have loaded:
+## Example
 
 ```cpp
 #include <DearModdingUI/Client.h>
 
-static dmui::Client g_client{
-    "my_mod_id",
-    "My Mod Display Name",
-    dmui::Version{ 1, 0 },
-    "sliders" // Optional Phosphor icon name
+struct Settings
+{
+	bool enabled = true;
+	float scale = 1.0f;
 };
 
-static bool g_enabled = true;
-static float g_scale = 1.0f;
+const dmui::Fields<Settings> kFields{
+	dmui::Bool{ "enabled", &Settings::enabled, { .label = "Enabled" } },
+	dmui::Number{ "scale", &Settings::scale, { .label = "Scale" }, { .min = 0.5f, .max = 2 } },
+};
 
-void InitializeUI()
+Settings g_settings;
+dmui::Client g_client{ { .id = "my_mod", .name = "My Mod", .version = { 1, 0 } } };
+
+// Call from F4SE's kPostPostLoad message.
+void InitializeMenu()
 {
-    if (!g_client.Connect()) {
-        return;
-    }
-
-    g_client.AddPage({
-        .id = "general",
-        .displayName = "General Settings",
-        .iconName = "gear"
-    },
-    [] {
-        dmui::ui::TextUnformatted("Configure plugin options below:");
-        dmui::ui::Checkbox("Enable feature", &g_enabled);
-        constexpr float minimum = 0.5f;
-        constexpr float maximum = 2.0f;
-        dmui::ui::SliderScalar("Scale factor", &g_scale, &minimum, &maximum);
-    });
+	if (!g_client.Connect())
+		return;
+	g_client.AddPage({ .id = "general", .name = "General" }, [] { kFields.PlaceAll(g_settings); }, kFields);
 }
 ```
 
----
+The kit is header-only C++23. A mod links no DLL and does not compile Dear ImGui.
 
-## Complete Example
+## Guide
 
-A fully featured, compilable sample plugin is provided in [`examples/plugin/`](examples/plugin/):
-
-- **Multiple categories & icons**: Organizes pages under structured headings with custom Phosphor icon glyphs.
-- **Reusable fields**: `FieldScope` supports standalone controls and `SettingsTableScope` rows, with feedback and Reset.
-- **Growable search input**: `Client::DrawSearchInput` accepts large same-frame edits without a default text cap.
-- **Large text viewing**: `TextViewRequest` borrows pre-indexed UTF-8 text for clipped, scrollable rendering and exact byte-offset navigation.
-- **Dropdown choices**: Typed combo selectors using `DrawChoice`.
-- **Status & telemetry**: Status banners with `DrawStyledText`, live key-value readouts via `DrawLabeledValue`, and real-time graphs with `dmui::ui::PlotLines`.
-- **Global actions & notifications**: Registers palette commands and triggers toast notifications.
-
-Build the example directly:
-
-```powershell
-xmake build example-plugin
-```
-
-### Host-owned automatic icons
-
-Use the client query when procedural drawing needs the host's current icon
-vocabulary:
-
-```cpp
-bool DrawDisplayHeading(dmui::Client& client)
-{
-    const auto glyph = client.ResolveIconGlyph(
-        "Display Settings", nullptr, "Graphics");
-    if (!glyph)
-        return false;
-    return client.DrawSectionHeader(
-        "Display Settings",
-        *glyph ? *glyph : DearModdingUI::PhosphorGlyph::kQuestion);
-}
-```
-
-An engaged zero means the host found no match. A missing optional host entry or
-other failure returns `std::nullopt`; the wrapper never falls back to its local
-header vocabulary. `SettingGroup` performs this query automatically whenever
-its `glyph` is zero. Mods need one rebuild to adopt this path, then later host
-vocabulary updates apply without rebuilding the mod. Explicit nonzero glyphs
-and divider groups bypass automatic resolution. The underlying C query is
-thread-safe and performs no rendering. The C++ wrapper has no render-thread
-requirement, but calls sharing one `Client` must be serialized because they
-update its `LastResult()`.
-
----
-
-## Documentation
-
-- **[Controls Guide](docs/controls-guide.md)**: Visual guide and code snippets for `dmui::ui` widgets, settings tables, choice dropdowns, styled text, font roles, and notifications.
-- **[Full Specification](docs/specification.md)**: Deep dive into binary memory layouts, structure sizes, thread affinity rules, and ownership contracts.
-
----
-
-## Header Guide
-
-| Header | Description |
+| Page | Covers |
 |---|---|
-| `<DearModdingUI/Client.h>` | High-level C++ client interface. Handles discovery, callbacks, and registration. |
-| `<DearModdingUI/TextInput.h>` | Frame-local owned text buffer with transactional fixed or growable storage. |
-| `<DearModdingUI/TextView.h>` | Large-text request state, match navigation, and wrapped jump-button layout. |
-| `<DearModdingUI/UI.h>` | Safe C++ drawing facade (`dmui::ui::*`). |
-| `<DearModdingUI/Presentation.h>` | Presentation umbrella for layout geometry, UI scopes, choice controls, and styled text helpers. |
-| `<DearModdingUI/Presentation/Layout.h>` | Reusable, renderer-independent geometry for icons, rows, and trailing actions. Also remains available through the legacy `<DearModdingUI/VisualDecisions.h>` include. |
-| `<DearModdingUI/API.h>` | Pure C ABI declarations for host interaction. |
-| `<DearModdingUI/CUIAPI.h>` | Low-level C function table for drawing primitives. |
-| `<DearModdingUI/Localization.h>` | `LocalizeString` values refreshed from the owner's translation files through the host. |
-| `<DearModdingUI/IconGlyphs.h>` | Phosphor glyph constants. The host owns the icon vocabulary; ask it with `Client::ResolveIconGlyph`. |
+| [Getting started](docs/getting-started.md) | Adding the kit, the first page, threads, failures, units, translation, icons, versions |
+| [Settings pages](docs/settings-pages.md) | Declared fields, saving, hand-written rows, layout, dialogs |
+| [Custom drawing](docs/custom-drawing.md) | Text, tables, plots, images, logs, shapes, raw Dear ImGui |
+| [Overlays and hotkeys](docs/overlays-and-hotkeys.md) | Windows over the game, focus, actions, key names, notifications |
+| [Moving from ABI 2](docs/moving-from-abi-2.md) | What each ABI 2 call became |
 
----
+[`examples/plugin`](examples/plugin/) is a complete mod menu that compiles in CI.
 
-## Layout and panels
+The comments in the headers are the exact reference for each call.
 
-The host owns default spacing and panel appearance. `ui::PanelScope` wraps
-`BeginPanel` / `EndPanel`; end only a begin that returned true. Panels clip their
-contents and use the `DMUI_ThemeColors::panel` surface, border, rounding, and padding.
-Zero size fills available width or fits content height; positive components are
-fixed, and negative components fill minus that amount. Scrolling is opt-in with
-`PanelFlags::kScrollable`; `kNoBackground` gives a layout-only panel.
+| Header | Holds |
+|---|---|
+| `Client.h` | The client, declared fields, and `dmui::ui` controls. Most mods include only this. |
+| `Fields.h`, `UI.h`, `TextInput.h` | The options of each field and control. `Client.h` includes them. |
+| `Draw.h` | Shapes |
+| `TextView.h` | The log and the text view |
+| `ImGui.h` | Raw Dear ImGui access |
+| `API.h`, `CUIAPI.h` | The C ABI under the C++ kit |
 
-`GetStyleMetrics` exposes `sectionGap` and `panelPadding`. Consecutive panels use
-the section gap vertically and with default `SameLine()`. Override them through
-`PushStyleVar(StyleVar::kSectionGap, float)` or
-`PushStyleVar(StyleVar::kPanelPadding, Vec2)`, then `PopStyleVar`.
-Raw cursor positioning, explicit `SameLine` spacing, `Dummy`, and draw lists remain
-available. Rebuild ABI 2 clients for the added operations and metrics.
+## Changing the ABI
 
-## Custom draw lists
+`API.h` declares the host table, and `schema/ui-contract.json` declares the drawing table. The version is `DMUI_ABI_MAJOR.DMUI_ABI_MINOR`.
 
-Use theme colors so custom drawing follows the user's accent:
-`ui::GetColorU32(&DMUI_ThemeColors::accent)` or `ui::GetColorU32(ui::Color::kText)`.
-Both accept an alpha multiplier and apply live style alpha. For raw `0xRRGGBBAA`
-packing without style alpha, use `ui::ColorConvertFloat4ToU32(Vec4)`.
-`ui::GetThemeColors()` returns the current theme; `ui::GetStyleMetrics` supplies
-spacing, padding, frame rounding, and border thickness. Rebuild ABI 2 clients
-for the expanded style metrics and UI table.
-Theme colors have one ABI path: `DMUI_UIAPI::getThemeColors`.
-`Client::GetThemeColors` delegates to it; the host-table slot is removed.
+- A minor only appends: table slots, fields at the end of a struct that starts with `structSize`, and new types, constants, and result codes.
+- A major is the only place for removals and changes. A mod needs source changes to move to it.
+- From DearModdingUI 1.0, a host serves its current major and the one before it.
 
-## Actions
+`Tools/generate-ui-contract.py` writes `CUIAPI.h`, `UIChecked.generated.h`, and the host's bindings. It compares both tables with `schema/ui-contract.manifest.json`, the last published version, and rejects a change the version number does not allow. Pass `--update-baseline` to record a new version. Never edit a generated header.
 
-`AddAction` callbacks run inside the render-thread ImGui frame with the same scoped UI context and failure isolation as page callbacks; frame observers and hotkeys remain non-drawing.
-ABI 2 C action callbacks now return `DMUI_Result` (`OK` on success); rebuild clients.
-
-## Dialog sessions
-
-`dmui::DialogSession` owns one host dialog and is non-copyable/non-movable. Its
-`Submit` callback is `std::function<std::optional<std::string>(std::string_view)>`:
-return an error to show it and keep the dialog open, or `std::nullopt` to complete.
-Use `Open(Client&, const DMUI_DialogDescriptor&, Submit)`, then call `Poll()` once
-per frame in that client's render callback. It drains events until pending or
-terminal, including required text-buffer growth and terminal release. `Active()`
-reports ownership and `LastResult()` reports request, polling, resolution, and
-callback failures; `BUSY` does not replace an active session. Callback exceptions
-cancel the session and report `CALLBACK_FAILED` (`RESOURCE_EXHAUSTED` for allocation).
-`Cancel()` rejects unresolved submissions and consumes cancellation. Destroy or
-cancel active sessions in the same render-callback context; destruction cancels,
-and the `Client` must outlive the session.
-
-## Managed overlays
-
-`DMUI_OVERLAY_ANCHOR_SCREEN_POSITION` (ABI 2.2) takes `offset` as the overlay's
-top-left in screen pixels, the units of `size`, so clients position it exactly at
-any UI scale. See the [placement contract](docs/specification.md#managed-overlay-placement).
-`Client::ConfigureOverlay` treats `offset` and `size` as author defaults. The host
-restores the user's completed arrangement from its `imgui.ini`, keyed by stable
-client ID and page ID, even if that mod is absent in a later session. Only free
-overlays persist offset, in host-unscaled viewport units; anchored
-overlays retain the author's inset and persist size only. Saved offsets restore
-only when both saved and current anchors are free. Size uses the same pixel units
-as `QueryOverlay().size`, without content scaling.
-Changing a default applies that component once; unchanged configuration preserves
-the arrangement. `[[nodiscard]] bool Client::ResetOverlay(DMUI_PageHandle) noexcept`
-discards the saved arrangement and reapplies defaults once. Clients do not persist
-placement. Rebuild ABI 2 clients for the added host-table slot.
-
-`Client::RequestOverlayFocus(page)` makes a demanded managed overlay interactive
-while the shell stays closed: the host blocks game input and routes keyboard and
-mouse input to it until `ReleaseOverlayFocus`, Escape, the shell opening, or a game
-interruption. Poll `QueryOverlayFocus(page)` each frame to learn that focus ended and why.
-See the [focused overlay contract](docs/specification.md#focused-overlays-abi-21) (ABI 2.1).
-`ui::GetPointerState()` reports world clicks and wheel input that no DMUI window took, for picking
-(see [pointer state](docs/specification.md#pointer-state-abi-22), ABI 2.2).
-`ui::TableGetSortSpecs()` and `ui::TableSetBgColor()` read a table's sort state and color rows or cells
-(see [table sort state and backgrounds](docs/specification.md#table-sort-state-and-backgrounds-abi-22), ABI 2.2).
-
-## Localization
-
-Pass translation keys such as `"$MyMod_General"` as registration display names, summaries,
-and action labels, and ship `Interface\Translations\<client id>_<language>.txt`, with
-`<client id>_en.txt` as the fallback; the host translates them when registration closes.
-Translate drawn text with `Client::Localize(clientId, key, fallback)`, ideally once in
-`onHostReady`. The built-in `SettingsPage` text (buttons, search hint, tooltips) follows the game language
-through the host's own translations; an explicit `searchHint` or `unmatchedLabel` overrides it.
-See the [localization contract](docs/specification.md#localization-abi-22) (ABI 2.2).
-
-## Verification
-
-Build the test suites and example plugin:
+## Building and testing
 
 ```powershell
-xmake
 xmake build api-header-checks
+xmake build kit-tests
+xmake run kit-tests
 xmake build example-plugin
 ```
-
----
 
 ## License
 

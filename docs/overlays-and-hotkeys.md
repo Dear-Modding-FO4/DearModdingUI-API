@@ -1,0 +1,138 @@
+# Overlays and hotkeys
+
+An overlay is a window over the game, such as a frame counter or a console. An action is a command the player runs from a key, the toolbar, or search.
+
+## Add an overlay
+
+```cpp
+#include <DearModdingUI/Client.h>
+
+#include <string>
+
+namespace ui = dmui::ui;
+
+dmui::Client g_client{ { .id = "my_mod", .name = "My Mod", .version = { 1, 0 } } };
+dmui::Page g_counter;
+float g_framesPerSecond = 0.0f;
+
+void DrawCounter()
+{
+	ui::Text(std::to_string(static_cast<int>(g_framesPerSecond)) + " FPS");
+}
+
+void AddCounter()
+{
+	g_counter = g_client.AddOverlay({ .id = "counter", .name = "Frame counter" }, DrawCounter,
+		{ .anchor = dmui::Anchor::kTopRight, .offset = { 1, 1 }, .opacity = 0.8f, .allowArrangement = true });
+	g_client.SetFrameDemand(g_counter, true);
+}
+```
+
+`SetFrameDemand` is the overlay's on and off switch. While it is on, the overlay draws every frame, with the menu open or closed.
+
+`offset` is the inset from the anchored corner. `offset` and `size` are in units, so the overlay looks alike at every resolution. Set `.measure = dmui::Measure::kPixels` for a position worked out from the screen size.
+
+`Anchor::kFree` uses `offset` as the window's top-left corner. `Anchor::kScreenPosition` does too, and the player cannot move it.
+
+With `allowArrangement` the player can resize the overlay while it has focus or the menu is open. The player can also move it when its anchor is `kFree`. The host saves that arrangement, and it wins over the mod's defaults. `ResetOverlay` forgets it.
+
+`OverlayInfo` reports where the overlay is, in pixels, and whether it is visible.
+
+## Take the keyboard and mouse
+
+An overlay takes no input until it has focus. Focus blocks the game's input and shows the cursor. It also pauses the game unless the player turned on FallSouls mode.
+
+```cpp
+dmui::Page g_console;
+bool g_consoleOpen = false;
+
+void SetConsoleOpen(bool a_open)
+{
+	g_consoleOpen = a_open && g_client.SetFrameDemand(g_console, true) && g_client.SetOverlayFocus(g_console, true);
+	if (!g_consoleOpen)
+		g_client.SetFrameDemand(g_console, false);
+}
+
+void DrawConsole()
+{
+	if (g_consoleOpen && !g_client.OverlayInfo(g_console).focused)
+		SetConsoleOpen(false);
+	ui::Text("Console");
+}
+```
+
+Turn frame demand on first, because focus needs it. `SetOverlayFocus` returns `BUSY` while the menu is open or another overlay has focus. That includes an action the player runs from the menu's search.
+
+Focus ends when the mod releases it, when the player presses Escape, when the menu opens, when a game load interrupts it, or when the overlay fails. Escape first leaves an active text input or closes a popup. `OverlayInfo().focusEndReason` says which.
+
+`ui::Pointer()` reports clicks and wheel input that landed on no window while the overlay has focus. Use it to pick objects in the world.
+
+The [example plugin](../examples/plugin/PluginExample.cpp) has a complete console with a log and a command input.
+
+## Add an action
+
+```cpp
+void AddActions()
+{
+	g_client.AddAction({ .id = "my_mod.console", .name = "Toggle console", .chord = "Ctrl+Grave" },
+		[](const dmui::ActionEvent& a_event) {
+			if (a_event.pressed)
+				SetConsoleOpen(!g_consoleOpen);
+		});
+	g_client.AddAction({ .id = "my_mod.reload", .name = "Reload presets", .icon = "arrow-clockwise", .toolbar = true },
+		[](const dmui::ActionEvent&) {
+			g_client.PostNotification({ .message = "Presets reloaded.", .severity = dmui::Severity::kSuccess });
+		});
+}
+```
+
+Every action appears in the menu's search. `.toolbar` adds a button to the mod's pages. `.chord` adds a key the player can rebind on the host's Settings page. Pass `dmui::kUnbound` to allow a binding without a default key.
+
+An action id has at least two parts joined by dots, and it is unique across all mods. The player's binding is saved under that id, so keep it stable.
+
+A key sends one press and one release. A toolbar button and search send only a press. The callback runs on the render thread and must not draw.
+
+`context` limits when the key works:
+
+| Context | The key works |
+|---|---|
+| `kAlways` | Always |
+| `kHostInputInactive` | While the menu is closed and no overlay or dialog has focus |
+| `kGameplayUnobstructed` | As above, and while no game menu is open |
+
+A key that also closes a focused overlay needs `kAlways`, the default.
+
+`ActionBinding` returns the current key, which can differ from the suggested one or be empty. `SetActionEnabled` greys out the action, and `RemoveAction` removes it.
+
+## Name keys
+
+A chord is `Shift`, `Ctrl`, and `Alt` in any combination, then one to three keys, joined by `+`. Names follow the US layout.
+
+| Keys | Names |
+|---|---|
+| Letters, digits, function keys | `A`, `5`, `F1` to `F15` |
+| Navigation | `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown`, `Insert`, `Delete` |
+| Punctuation | `Grave`, `Minus`, `Equals`, `LeftBracket`, `RightBracket`, `Backslash`, `Semicolon`, `Apostrophe`, `Comma`, `Period`, `Slash` |
+| Editing | `Space`, `Tab`, `Enter`, `Backspace` |
+| Number pad | `Numpad0` to `Numpad9`, `NumpadAdd`, `NumpadSubtract`, `NumpadMultiply`, `NumpadDivide`, `NumpadDecimal`, `NumpadEnter` |
+| Mouse | `Mouse3` to `Mouse8`, `WheelUp`, `WheelDown` |
+
+| Controller, for a `Key` field with `.gamepad` | `PadUp`, `PadDown`, `PadLeft`, `PadRight`, `PadStart`, `PadBack`, `PadLS`, `PadRS`, `PadLB`, `PadRB`, `PadLT`, `PadRT`, `PadA`, `PadB`, `PadX`, `PadY` |
+
+`Escape`, `Mouse1`, and `Mouse2` belong to the menu. An action also cannot use the key that opens the menu, which is `End` unless the player changed it. The player can assign a controller chord to any bindable action.
+
+`ui::Shortcut("Ctrl+L")` checks a chord inside a page function, for a key that matters only on that page. It takes modifiers and one keyboard key, and any other chord disables the page.
+
+## Watch frames and pages
+
+`AddFrameObserver` runs a callback once per frame before the host draws, with the menu open or closed. `AddPageActivityObserver` reports when the player enters, switches between, or leaves the mod's pages. Closing the menu counts as leaving, so a live preview can end there. Neither may draw, and neither can be removed.
+
+## Tell the player
+
+| Call | Shows |
+|---|---|
+| `SetStatus` | A line at the bottom of the menu. Every mod shares it, and a new status replaces the old one. Warnings and errors otherwise stay until dismissed. |
+| `PostNotification` | A toast over the game, for 0.25 to 30 seconds. A repeat of the newest one is counted on it. |
+| `ReportDiagnostic` | A lasting entry on the host's Health page. The host keeps 16 different reports per mod. |
+
+All three work from any thread.
