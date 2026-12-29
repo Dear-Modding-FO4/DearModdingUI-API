@@ -75,7 +75,8 @@
 // Times. Seconds.
 //
 // Text limits. Bytes, without the terminator. Only a buffer's capacity counts
-// the terminator.
+// the terminator. Unless a rule below or a field says otherwise, an id is at
+// most 256 bytes, help and search words 16384, and any other text 1024.
 //
 // Colors. Packed 0xRRGGBBAA.
 //
@@ -2168,7 +2169,7 @@ typedef DMUI_Result (DMUI_CALL *DMUI_CancelDialogFn)(
 	DMUI_ClientHandle client,
 	DMUI_DialogHandle dialog) DMUI_NOEXCEPT;
 // descriptor is the struct DMUI_ImageKind names. PIXELS and D3D11_VIEW: host
-// callback, with the host READY. FILE and MEMORY: any thread, any time; a
+// callback, with the host READY. FILE: any thread, any time; a
 // decode failure shows later in getImageInfo. BUSY when the client has too many
 // loads queued. UNSUPPORTED_RESOURCE for a format the host cannot use.
 typedef DMUI_Result (DMUI_CALL *DMUI_CreateImageFn)(
