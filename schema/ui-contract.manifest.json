@@ -2140,8 +2140,7 @@
         "DMUI_ImageStatus status",
         "DMUI_Result failure",
         "uint32_t contentWidth",
-        "uint32_t contentHeight",
-        "uint64_t deviceGeneration"
+        "uint32_t contentHeight"
       ],
       "DMUI_ManagedOverlayOptions": [
         "uint32_t structSize",

@@ -1123,7 +1123,6 @@ typedef struct DMUI_FieldFeedback
 typedef struct DMUI_FieldSection
 {
 	uint32_t structSize;
-	const char* id;
 	// Shown in search results for a page that has not been drawn yet.
 	const char* title;
 } DMUI_FieldSection;
@@ -1965,7 +1964,6 @@ typedef struct DMUI_ImageInfo
 	DMUI_Result failure;
 	uint32_t contentWidth;
 	uint32_t contentHeight;
-	uint64_t deviceGeneration;
 } DMUI_ImageInfo;
 
 // ---- Overlays ----

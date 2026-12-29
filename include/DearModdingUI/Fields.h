@@ -299,7 +299,6 @@ namespace dmui
 				collapsible(a_section.collapsible),
 				collapsed(a_section.collapsed)
 			{
-				native.id = id.c_str();
 				native.title = title.c_str();
 			}
 
