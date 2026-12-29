@@ -1344,8 +1344,7 @@
       "DMUI_EXTERNAL_TARGET_VIRTUAL_FILE": "4u",
       "DMUI_EXTERNAL_TARGET_VIRTUAL_FILE_PARENT": "5u",
       "DMUI_LINK_ACTION_COPY_TARGET": "0u",
-      "DMUI_LINK_ACTION_OPEN_EXTERNAL": "1u",
-      "DMUI_IMGUI_COMMIT": "\"144727fad6ded3055d388dadc4072c9c25ee1891\""
+      "DMUI_LINK_ACTION_OPEN_EXTERNAL": "1u"
     },
     "types": {
       "DMUI_Result": "uint32_t",
@@ -1653,7 +1652,6 @@
       ],
       "DMUI_FieldSection": [
         "uint32_t structSize",
-        "const char* id",
         "const char* title"
       ],
       "DMUI_FieldDeclaration": [

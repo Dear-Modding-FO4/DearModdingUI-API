@@ -70,6 +70,7 @@
       "name": "DrawTarget",
       "cName": "DMUI_DrawTarget",
       "kind": "value",
+      "cxx": true,
       "values": [
         ["Window", 1],
         ["Foreground", 2],

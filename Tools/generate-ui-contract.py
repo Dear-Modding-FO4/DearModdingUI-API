@@ -168,11 +168,11 @@ def render_checked_header(schema: dict) -> str:
         "namespace dmui::ui",
         "{",
         "\tusing Vec2 = DMUI_Vec2;",
-        "\tusing Color32 = uint32_t;",
-        "\tusing ID = uint32_t;",
         "",
     ])
     for enum in schema["enums"]:
+        if not enum.get("cxx"):
+            continue
         name = enum["name"]
         c_name = enum["cName"]
         lines.extend(
@@ -190,34 +190,6 @@ def render_checked_header(schema: dict) -> str:
             comma = "," if index + 1 < len(values) else ""
             lines.append(f"\t\tk{value_name} = {value}{comma}")
         lines.extend(["\t};", ""])
-        if enum["kind"] == "flags":
-            lines.extend(
-                [
-                    f"\t[[nodiscard]] constexpr {name} operator|(",
-                    f"\t\t{name} a_left, {name} a_right) noexcept",
-                    "\t{",
-                    f"\t\treturn static_cast<{name}>(",
-                    "\t\t\tstatic_cast<uint32_t>(a_left) |",
-                    "\t\t\tstatic_cast<uint32_t>(a_right));",
-                    "\t}",
-                    "",
-                    f"\t[[nodiscard]] constexpr {name} operator&(",
-                    f"\t\t{name} a_left, {name} a_right) noexcept",
-                    "\t{",
-                    f"\t\treturn static_cast<{name}>(",
-                    "\t\t\tstatic_cast<uint32_t>(a_left) &",
-                    "\t\t\tstatic_cast<uint32_t>(a_right));",
-                    "\t}",
-                    "",
-                    f"\tconstexpr {name}& operator|=(",
-                    f"\t\t{name}& a_left, {name} a_right) noexcept",
-                    "\t{",
-                    "\t\ta_left = a_left | a_right;",
-                    "\t\treturn a_left;",
-                    "\t}",
-                    "",
-                ]
-            )
     lines.extend(["\tnamespace checked", "\t{"])
     for _, name, field, _ in schema["operations"]:
         parameters = schema["signatures"][name][1:]
@@ -288,6 +260,8 @@ UNVERSIONED_DEFINES = {
     "DMUI_EXPORT",
     "DMUI_ABI_MINOR",
     "DMUI_ABI_VERSION",
+    # The host compares this one when a client asks for raw ImGui.
+    "DMUI_IMGUI_COMMIT",
 }
 
 

@@ -10,8 +10,6 @@ namespace dmui::detail
 namespace dmui::ui
 {
 	using Vec2 = DMUI_Vec2;
-	using Color32 = uint32_t;
-	using ID = uint32_t;
 
 	enum class DrawTarget : uint32_t
 	{
@@ -20,49 +18,6 @@ namespace dmui::ui
 		kForeground = DMUI_DRAW_TARGET_FOREGROUND,
 		kBackground = DMUI_DRAW_TARGET_BACKGROUND
 	};
-
-	enum class ScopeKind : uint32_t
-	{
-		kNone = 0u,
-		kSection = DMUI_UI_SCOPE_KIND_SECTION,
-		kPanel = DMUI_UI_SCOPE_KIND_PANEL,
-		kLayout = DMUI_UI_SCOPE_KIND_LAYOUT,
-		kTable = DMUI_UI_SCOPE_KIND_TABLE,
-		kDisabled = DMUI_UI_SCOPE_KIND_DISABLED,
-		kFont = DMUI_UI_SCOPE_KIND_FONT,
-		kID = DMUI_UI_SCOPE_KIND_ID,
-		kPopup = DMUI_UI_SCOPE_KIND_POPUP,
-		kTooltip = DMUI_UI_SCOPE_KIND_TOOLTIP
-	};
-
-	enum class ShortcutFlags : uint32_t
-	{
-		kNone = 0u,
-		kRepeat = DMUI_UI_SHORTCUT_FLAGS_REPEAT
-	};
-
-	[[nodiscard]] constexpr ShortcutFlags operator|(
-		ShortcutFlags a_left, ShortcutFlags a_right) noexcept
-	{
-		return static_cast<ShortcutFlags>(
-			static_cast<uint32_t>(a_left) |
-			static_cast<uint32_t>(a_right));
-	}
-
-	[[nodiscard]] constexpr ShortcutFlags operator&(
-		ShortcutFlags a_left, ShortcutFlags a_right) noexcept
-	{
-		return static_cast<ShortcutFlags>(
-			static_cast<uint32_t>(a_left) &
-			static_cast<uint32_t>(a_right));
-	}
-
-	constexpr ShortcutFlags& operator|=(
-		ShortcutFlags& a_left, ShortcutFlags a_right) noexcept
-	{
-		a_left = a_left | a_right;
-		return a_left;
-	}
 
 	namespace checked
 	{
