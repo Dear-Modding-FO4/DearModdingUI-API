@@ -511,10 +511,13 @@ namespace dmui
 				const auto result = ui::checked::Field(this->id, &selected, sizeof(selected), &a_native, &a_result);
 				if (a_result.changed == 0)
 					return result;
-				if (selected >= 0 && static_cast<size_t>(selected) < options.size())
+				// The default may be missing from the options, so Reset sets it by value.
+				if (a_result.reset != 0)
+					this->access.Set(a_object, m_default);
+				else if (selected >= 0 && static_cast<size_t>(selected) < options.size())
 					this->access.Set(a_object, options.data()[selected].value);
 				else
-					a_result.changed = a_result.completed = a_result.reset = 0;
+					a_result.changed = a_result.completed = 0;
 				return result;
 			}
 
