@@ -58,8 +58,6 @@ namespace dmui
 		CStr label;
 		// The row's tooltip.
 		CStr help;
-		// Shows the restart badge beside the label.
-		bool restartRequired{};
 		// For a value with no known default: no changed mark and no Reset.
 		bool noDefault{};
 		// The row is greyed out while this is false.
@@ -343,7 +341,6 @@ namespace dmui
 			const char* label;
 			const char* help;
 			const char* searchWords;
-			bool restartRequired;
 			bool noDefault;
 			Condition<T> enabledIf;
 			Condition<T> visibleIf;
@@ -359,7 +356,6 @@ namespace dmui
 				label(Keep(a_info.label)),
 				help(Keep(a_info.help)),
 				searchWords(Keep(a_info.searchWords)),
-				restartRequired(a_info.restartRequired),
 				noDefault(a_info.noDefault),
 				enabledIf(a_info.enabledIf),
 				visibleIf(a_info.visibleIf)
@@ -814,9 +810,7 @@ namespace dmui
 				declaration.sections = field.section;
 				declaration.sectionCount = field.section ? 1u : 0u;
 				declaration.searchWords = field.searchWords;
-				declaration.flags =
-					(field.restartRequired ? DMUI_FIELD_DECLARATION_RESTART_REQUIRED : 0u) |
-					(field.noDefault ? DMUI_FIELD_DECLARATION_NO_DEFAULT : 0u);
+				declaration.flags = field.noDefault ? DMUI_FIELD_DECLARATION_NO_DEFAULT : 0u;
 				field.Describe(declaration);
 				a_declarations.push_back(declaration);
 			}

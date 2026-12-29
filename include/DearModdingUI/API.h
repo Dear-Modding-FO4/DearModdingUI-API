@@ -486,12 +486,9 @@ typedef uint32_t DMUI_FieldFlags;
 // The value differs from its default: the row shows Reset and passes the
 // changed-only filter.
 #define DMUI_FIELD_CHANGED 0x00000001u
-// Draws the restart badge beside the label.
-#define DMUI_FIELD_RESTART_REQUIRED 0x00000002u
 
 typedef uint32_t DMUI_FieldOptionFlags;
 
-#define DMUI_FIELD_OPTION_RESTART_REQUIRED 0x00000001u
 // Draws the row inert, with no changed mark and no Reset.
 #define DMUI_FIELD_OPTION_VALUE_UNAVAILABLE 0x00000002u
 // For a cell whose label is a table header.
@@ -522,7 +519,6 @@ typedef uint32_t DMUI_FieldKind;
 
 typedef uint32_t DMUI_FieldDeclarationFlags;
 
-#define DMUI_FIELD_DECLARATION_RESTART_REQUIRED 0x00000001u
 #define DMUI_FIELD_DECLARATION_HAS_ACCEPTED_MINIMUM 0x00000002u
 #define DMUI_FIELD_DECLARATION_HAS_ACCEPTED_MAXIMUM 0x00000004u
 // The declared default is a placeholder: no changed mark and no Reset.

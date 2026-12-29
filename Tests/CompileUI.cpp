@@ -214,7 +214,7 @@ namespace
 
 	const dmui::Fields<Weather> kWeatherFields{
 		dmui::Section{ "fog", "Fog" },
-		dmui::Bool{ "fog", &Weather::fog, { .label = "Fog", .help = "Draws fog.", .restartRequired = true } },
+		dmui::Bool{ "fog", &Weather::fog, { .label = "Fog", .help = "Draws fog." } },
 		dmui::Number{ "fogDistance", &Weather::fogDistance, { .label = "Distance", .enabledIf = &Weather::fog },
 			{ .min = 0, .max = 100, .format = "%.0f", .unit = "m" } },
 		dmui::Note{ "Costs frame time." },

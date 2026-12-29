@@ -616,7 +616,6 @@ namespace dmui::ui
 		bool fullSpan{};
 		// The value differs from its default: the row shows Reset.
 		bool changed{};
-		bool restartRequired{};
 		// Run when the player presses the row's Reset.
 		std::function<void()> onReset;
 	};
@@ -633,9 +632,7 @@ namespace dmui::ui
 			native.label = a_options.label.c_str();
 			native.help = a_options.help.c_str();
 			native.layout = a_options.fullSpan ? DMUI_FIELD_LAYOUT_FULL_SPAN : DMUI_FIELD_LAYOUT_LABEL_VALUE;
-			native.flags =
-				(a_options.changed ? DMUI_FIELD_CHANGED : 0u) |
-				(a_options.restartRequired ? DMUI_FIELD_RESTART_REQUIRED : 0u);
+			native.flags = a_options.changed ? DMUI_FIELD_CHANGED : 0u;
 			uint32_t visible{};
 			const auto result = checked::BeginField(&native, &visible);
 			Opened(result, visible, "beginField");

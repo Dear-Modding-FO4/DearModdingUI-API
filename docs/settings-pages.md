@@ -36,7 +36,7 @@ const dmui::Fields<Weather> kWeatherFields{
 		{ .min = 0, .max = 100, .format = "%.0f", .unit = "m" } },
 
 	dmui::Section{ "look", "Look" },
-	dmui::Choice{ "quality", &Weather::quality, { .label = "Quality", .restartRequired = true },
+	dmui::Choice{ "quality", &Weather::quality, { .label = "Quality" },
 		{ { Quality::kLow, "Low" }, { Quality::kHigh, "High" } } },
 	dmui::Color{ "tint", &Weather::tint, { .label = "Tint" } },
 	dmui::Bool{ "advanced", &Weather::advanced, { .label = "Show advanced settings" } },
@@ -63,7 +63,7 @@ Each entry takes an id, the member it edits, what the row says, and the options 
 
 A field's default is the value of that member in a fresh `Weather{}`. The host compares against it to show the changed mark and Reset.
 
-`restartRequired` shows a restart badge. `enabledIf` greys out the row and `visibleIf` leaves it out while the condition is false. Both take a `bool` member or a function of `const Weather&`.
+`enabledIf` greys out the row and `visibleIf` leaves it out while the condition is false. Both take a `bool` member or a function of `const Weather&`.
 
 A number's bounds limit the slider. A typed value can go past them unless `.clamp` is set.
 
@@ -128,6 +128,20 @@ void DrawCompactWeather(bool a_loading)
 ```
 
 `PlaceOptions` changes one placement for one frame. It can replace the label, show a message under the row, disable the row while its value is unavailable, or pick another control style.
+
+A mod that reads a setting only at startup shows the restart message itself. Keep the value the game started with, and compare:
+
+```cpp
+Quality g_startedQuality = g_weather.quality;
+
+void DrawQuality()
+{
+	dmui::PlaceOptions options;
+	if (g_weather.quality != g_startedQuality)
+		options.feedback = { dmui::Severity::kWarning, "Restart the game to apply this change." };
+	kWeatherFields.Place(g_weather, &Weather::quality, options);
+}
+```
 
 ## Edit values outside a struct
 
