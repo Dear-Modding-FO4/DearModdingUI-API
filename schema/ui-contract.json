@@ -50,7 +50,7 @@
       "BeginTable": ["result is required and says which rows to draw."],
       "NextCell": ["Moves to the next cell of the innermost layout or table; call it before each", "cell's content. options may be null."],
       "BeginTooltip": ["With null options or a null placement, visible is set only while the last", "piece drawn is hovered or focused long enough to show a tooltip. With a", "placement, the tooltip shows at once and takes no focus."],
-      "BeginPopup": ["A floating window shown while *open is nonzero; open is required. The host", "writes zero to it when the player dismisses the popup, and on the first call", "after the host closed the popup itself on a page change or menu close."],
+      "BeginPopup": ["A floating window shown while *open is nonzero; open is required. The host", "writes zero to it when the player dismisses the popup, and on the first call", "after the host closed the popup itself on a page change or menu close. The", "contents of an open popup are not filtered."],
       "BeginDisabled": ["Greys out and blocks everything up to end(DISABLED). A zero opens a scope", "that changes nothing, so a condition can be passed as is; it never re-enables", "inside an outer disabled scope."],
       "PushID": ["Scopes the ids of everything up to end(ID), so the same id may repeat in a", "loop. bytes is any length bytes that tell the iterations apart."],
       "PushFont": ["Applies up to end(FONT)."],

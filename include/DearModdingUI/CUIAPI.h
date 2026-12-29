@@ -207,7 +207,8 @@ typedef DMUI_Result (DMUI_CALL *DMUI_UIBeginTooltipFn)(
 	uint32_t* visible) DMUI_NOEXCEPT;
 // A floating window shown while *open is nonzero; open is required. The host
 // writes zero to it when the player dismisses the popup, and on the first call
-// after the host closed the popup itself on a page change or menu close.
+// after the host closed the popup itself on a page change or menu close. The
+// contents of an open popup are not filtered.
 typedef DMUI_Result (DMUI_CALL *DMUI_UIBeginPopupFn)(
 	DMUI_ClientHandle client,
 	const DMUI_PopupDescriptor* popup,
