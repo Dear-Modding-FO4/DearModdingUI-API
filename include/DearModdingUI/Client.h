@@ -235,7 +235,8 @@ namespace dmui
 		float contentScale{ 1.0f };
 		bool background{ true };
 		bool border{ true };
-		// The player may move and resize it while it has focus.
+		// The player may move and resize it while it has focus or the menu is
+		// open. A kScreenPosition overlay only resizes.
 		bool allowArrangement{};
 	};
 

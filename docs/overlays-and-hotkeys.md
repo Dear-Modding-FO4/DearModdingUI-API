@@ -34,7 +34,7 @@ void AddCounter()
 
 `Anchor::kFree` uses `offset` as the window's top-left corner. `Anchor::kScreenPosition` does too, and the player cannot move it.
 
-With `allowArrangement` the player can resize the overlay while it has focus or the menu is open. The player can also move it when its anchor is `kFree`. The host saves that arrangement, and it wins over the mod's defaults. `ResetOverlay` forgets it.
+With `allowArrangement` the player can move and resize the overlay while it has focus or the menu is open. A corner anchor stays the reference, so an overlay dragged from the top right keeps its distance from the top right at every resolution. A `kScreenPosition` overlay can only be resized. The host saves the arrangement, and it wins over the mod's defaults. `ResetOverlay` forgets it.
 
 `OverlayInfo` reports where the overlay is, in pixels, and whether it is visible.
 
