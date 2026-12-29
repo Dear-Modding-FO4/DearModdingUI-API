@@ -27,7 +27,7 @@ static_assert(offsetof(DMUI_TextViewState, events) + sizeof(DMUI_TextViewState::
 static_assert(offsetof(DMUI_FieldDescriptor, help) + sizeof(DMUI_FieldDescriptor::help) == sizeof(DMUI_FieldDescriptor));
 static_assert(offsetof(DMUI_FieldFeedback, message) + sizeof(DMUI_FieldFeedback::message) == sizeof(DMUI_FieldFeedback));
 static_assert(offsetof(DMUI_FieldSection, title) + sizeof(DMUI_FieldSection::title) == sizeof(DMUI_FieldSection));
-static_assert(offsetof(DMUI_FieldDeclaration, acceptedMaximum) + sizeof(DMUI_FieldDeclaration::acceptedMaximum) == sizeof(DMUI_FieldDeclaration));
+static_assert(offsetof(DMUI_FieldDeclaration, flags) + sizeof(DMUI_FieldDeclaration::flags) == sizeof(DMUI_FieldDeclaration));
 static_assert(offsetof(DMUI_FieldOptions, feedback) + sizeof(DMUI_FieldOptions::feedback) == sizeof(DMUI_FieldOptions));
 static_assert(offsetof(DMUI_FieldResult, reset) + sizeof(DMUI_FieldResult::reset) == sizeof(DMUI_FieldResult));
 static_assert(offsetof(DMUI_SectionDescriptor, icon) + sizeof(DMUI_SectionDescriptor::icon) == sizeof(DMUI_SectionDescriptor));

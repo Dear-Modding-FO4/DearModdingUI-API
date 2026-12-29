@@ -303,7 +303,6 @@ typedef uint32_t DMUI_FontRole;
 #define DMUI_FONT_ROLE_SUBHEADING 3u
 #define DMUI_FONT_ROLE_SUBTEXT 4u
 #define DMUI_FONT_ROLE_MONOSPACE 5u
-#define DMUI_FONT_ROLE_COUNT 6u
 
 // A theme color by meaning.
 typedef uint32_t DMUI_Tone;
@@ -318,7 +317,6 @@ typedef uint32_t DMUI_Tone;
 #define DMUI_TONE_WARNING 6u
 #define DMUI_TONE_ERROR 7u
 #define DMUI_TONE_DISABLED 8u
-#define DMUI_TONE_COUNT 9u
 
 typedef uint32_t DMUI_TextSpanFlags;
 
@@ -519,10 +517,8 @@ typedef uint32_t DMUI_FieldKind;
 
 typedef uint32_t DMUI_FieldDeclarationFlags;
 
-#define DMUI_FIELD_DECLARATION_HAS_ACCEPTED_MINIMUM 0x00000002u
-#define DMUI_FIELD_DECLARATION_HAS_ACCEPTED_MAXIMUM 0x00000004u
 // The declared default is a placeholder: no changed mark and no Reset.
-#define DMUI_FIELD_DECLARATION_NO_DEFAULT 0x00000008u
+#define DMUI_FIELD_DECLARATION_NO_DEFAULT 0x00000001u
 
 typedef uint32_t DMUI_LayoutDirection;
 
@@ -1156,10 +1152,6 @@ typedef struct DMUI_FieldDeclaration
 	const char* defaultText;
 	uint32_t sectionCount;
 	DMUI_FieldDeclarationFlags flags;
-	// NUMERIC and VECTOR, with the HAS_ACCEPTED flags: bounds on every value,
-	// typed or dragged.
-	DMUI_NumericValue acceptedMinimum;
-	DMUI_NumericValue acceptedMaximum;
 } DMUI_FieldDeclaration;
 
 // Overrides for one placement of a declared field. In a layout or table cell a

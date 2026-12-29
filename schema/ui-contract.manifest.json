@@ -1144,7 +1144,6 @@
       "DMUI_FONT_ROLE_SUBHEADING": "3u",
       "DMUI_FONT_ROLE_SUBTEXT": "4u",
       "DMUI_FONT_ROLE_MONOSPACE": "5u",
-      "DMUI_FONT_ROLE_COUNT": "6u",
       "DMUI_TONE_INHERIT": "0u",
       "DMUI_TONE_MUTED": "1u",
       "DMUI_TONE_ACCENT": "2u",
@@ -1154,7 +1153,6 @@
       "DMUI_TONE_WARNING": "6u",
       "DMUI_TONE_ERROR": "7u",
       "DMUI_TONE_DISABLED": "8u",
-      "DMUI_TONE_COUNT": "9u",
       "DMUI_TEXT_SPAN_BOLD": "0x00000001u",
       "DMUI_TEXT_SPAN_ITALIC": "0x00000002u",
       "DMUI_TEXT_SPAN_UNDERLINE": "0x00000004u",
@@ -1245,9 +1243,7 @@
       "DMUI_FIELD_KIND_VECTOR": "5u",
       "DMUI_FIELD_KIND_KEY_CAPTURE": "6u",
       "DMUI_FIELD_KIND_TEXT": "7u",
-      "DMUI_FIELD_DECLARATION_HAS_ACCEPTED_MINIMUM": "0x00000002u",
-      "DMUI_FIELD_DECLARATION_HAS_ACCEPTED_MAXIMUM": "0x00000004u",
-      "DMUI_FIELD_DECLARATION_NO_DEFAULT": "0x00000008u",
+      "DMUI_FIELD_DECLARATION_NO_DEFAULT": "0x00000001u",
       "DMUI_LAYOUT_HORIZONTAL": "0u",
       "DMUI_LAYOUT_VERTICAL": "1u",
       "DMUI_LAYOUT_CELL_FIT": "0u",
@@ -1672,9 +1668,7 @@
         "const void* descriptor",
         "const char* defaultText",
         "uint32_t sectionCount",
-        "DMUI_FieldDeclarationFlags flags",
-        "DMUI_NumericValue acceptedMinimum",
-        "DMUI_NumericValue acceptedMaximum"
+        "DMUI_FieldDeclarationFlags flags"
       ],
       "DMUI_FieldOptions": [
         "uint32_t structSize",
