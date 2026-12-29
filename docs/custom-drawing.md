@@ -122,7 +122,7 @@ void DrawBanner(dmui::Client& a_client)
 
 Files decode in the background. `ui::Image` returns false and draws nothing until the image is ready. A file can be up to 64 MiB and 8192 pixels a side, and formats other than DDS must also decode to at most 64 MiB. A DDS file must hold one 2D texture without premultiplied alpha.
 
-A mod can have 4 files loading at a time. A fifth returns an empty image, so try again on a later frame, as the sample does. Drawing an empty image disables the page. `CreateImageFromMemory` is not implemented yet and always fails.
+A mod can have 4 files loading at a time. A fifth returns an empty image, so try again on a later frame, as the sample does. Drawing an empty image disables the page.
 
 ## Popups and tooltips
 

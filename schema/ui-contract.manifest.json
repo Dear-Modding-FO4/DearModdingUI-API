@@ -1311,8 +1311,7 @@
       "DMUI_PAGE_ACTIVITY_DEACTIVATED": "3u",
       "DMUI_IMAGE_KIND_PIXELS": "1u",
       "DMUI_IMAGE_KIND_FILE": "2u",
-      "DMUI_IMAGE_KIND_MEMORY": "3u",
-      "DMUI_IMAGE_KIND_D3D11_VIEW": "4u",
+      "DMUI_IMAGE_KIND_D3D11_VIEW": "3u",
       "DMUI_IMAGE_STATUS_READY": "0u",
       "DMUI_IMAGE_STATUS_INVALIDATED": "1u",
       "DMUI_IMAGE_STATUS_RELEASED": "2u",
@@ -2138,11 +2137,6 @@
       "DMUI_FileImageDescriptor": [
         "uint32_t structSize",
         "const char* utf8Path"
-      ],
-      "DMUI_MemoryImageDescriptor": [
-        "uint32_t structSize",
-        "const void* bytes",
-        "size_t byteCount"
       ],
       "DMUI_D3D11ImageDescriptor": [
         "uint32_t structSize",

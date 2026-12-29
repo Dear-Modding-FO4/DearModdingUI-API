@@ -80,7 +80,6 @@ static_assert(offsetof(DMUI_DialogDescriptor, initialText) + sizeof(DMUI_DialogD
 static_assert(offsetof(DMUI_DialogEvent, submissionId) + sizeof(DMUI_DialogEvent::submissionId) == sizeof(DMUI_DialogEvent));
 static_assert(offsetof(DMUI_ImageDescriptor, pixels) + sizeof(DMUI_ImageDescriptor::pixels) == sizeof(DMUI_ImageDescriptor));
 static_assert(offsetof(DMUI_FileImageDescriptor, utf8Path) + sizeof(DMUI_FileImageDescriptor::utf8Path) == sizeof(DMUI_FileImageDescriptor));
-static_assert(offsetof(DMUI_MemoryImageDescriptor, byteCount) + sizeof(DMUI_MemoryImageDescriptor::byteCount) == sizeof(DMUI_MemoryImageDescriptor));
 static_assert(offsetof(DMUI_D3D11ImageDescriptor, shaderResourceView) + sizeof(DMUI_D3D11ImageDescriptor::shaderResourceView) == sizeof(DMUI_D3D11ImageDescriptor));
 static_assert(offsetof(DMUI_ImageInfo, deviceGeneration) + sizeof(DMUI_ImageInfo::deviceGeneration) == sizeof(DMUI_ImageInfo));
 static_assert(offsetof(DMUI_ManagedOverlayOptions, allowArrangement) + sizeof(DMUI_ManagedOverlayOptions::allowArrangement) == sizeof(DMUI_ManagedOverlayOptions));

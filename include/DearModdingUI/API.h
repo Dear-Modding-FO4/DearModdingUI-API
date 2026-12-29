@@ -652,14 +652,12 @@ typedef uint32_t DMUI_PageActivityKind;
 // Which descriptor createImage reads, and when the image is usable:
 //   PIXELS      DMUI_ImageDescriptor        READY at once
 //   FILE        DMUI_FileImageDescriptor    LOADING until decoded
-//   MEMORY      DMUI_MemoryImageDescriptor  LOADING until decoded
 //   D3D11_VIEW  DMUI_D3D11ImageDescriptor   READY at once
 typedef uint32_t DMUI_ImageKind;
 
 #define DMUI_IMAGE_KIND_PIXELS 1u
 #define DMUI_IMAGE_KIND_FILE 2u
-#define DMUI_IMAGE_KIND_MEMORY 3u
-#define DMUI_IMAGE_KIND_D3D11_VIEW 4u
+#define DMUI_IMAGE_KIND_D3D11_VIEW 3u
 
 typedef uint32_t DMUI_ImageStatus;
 
@@ -1955,15 +1953,6 @@ typedef struct DMUI_FileImageDescriptor
 	// side.
 	const char* utf8Path;
 } DMUI_FileImageDescriptor;
-
-// An encoded image file held in memory.
-typedef struct DMUI_MemoryImageDescriptor
-{
-	uint32_t structSize;
-	// Copied before the call returns.
-	const void* bytes;
-	size_t byteCount;
-} DMUI_MemoryImageDescriptor;
 
 typedef struct DMUI_D3D11ImageDescriptor
 {

@@ -654,16 +654,6 @@ namespace dmui
 			return MakeImage(DMUI_IMAGE_KIND_FILE, &native);
 		}
 
-		// An encoded image file held in memory; copied before this returns and
-		// decoded in the background.
-		[[nodiscard]] Image CreateImageFromMemory(std::span<const std::byte> a_encoded) noexcept
-		{
-			auto native = detail::Sized<DMUI_MemoryImageDescriptor>();
-			native.bytes = a_encoded.data();
-			native.byteCount = a_encoded.size();
-			return MakeImage(DMUI_IMAGE_KIND_MEMORY, &native);
-		}
-
 		// A live ID3D11ShaderResourceView on the game's device; the host takes
 		// its own reference. From a host callback, once the host is ready. A
 		// zero content size is the view's own.
