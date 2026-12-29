@@ -84,7 +84,10 @@
 //
 // Translation. The host translates a whole-string "$key" in any text it draws,
 // from the calling client's translation files and then its own, and draws the
-// text as passed when neither has it.
+// text as passed when neither has it. Text that is data stays as passed: text
+// view and text input contents, and string list items. Byte limits count the
+// key. One span over a whole key styles its whole translation; other spans on a
+// key are dropped.
 //
 // Icons. An icon is a name ("gear"). Null or empty lets the host pick one from
 // the title, "none" draws no icon, and an unknown name falls back to the pick.
@@ -1240,7 +1243,7 @@ typedef struct DMUI_NumericDescriptor
 	// integers); %% is a percent sign. Null is the type's default. At most 63
 	// bytes.
 	const char* format;
-	// Appended as written. At most 31 bytes.
+	// Appended with no space added. At most 31 bytes as passed.
 	const char* unit;
 	DMUI_NumericValue value;
 	// Read with HAS_MINIMUM and HAS_MAXIMUM. A reversed pair is swapped.
@@ -2228,7 +2231,8 @@ typedef DMUI_Result (DMUI_CALL *DMUI_GetOverlayInfoFn)(
 	DMUI_PageHandle page,
 	DMUI_OverlayInfo* info) DMUI_NOEXCEPT;
 // Any thread; it may read translation files. Needs no client. Looks in
-// Interface\Translations\<owner>_<language>.txt, then <owner>_en.txt.
+// Interface\Translations\<owner>_<language>.txt, then <owner>_en.txt, then the
+// host's own files.
 // requiredCapacity counts the terminator and is set whenever the key is found;
 // a null buffer with a zero capacity asks for it and returns BUFFER_TOO_SMALL.
 // HOST_NOT_READY until the game language is known. TEXT_NOT_FOUND.

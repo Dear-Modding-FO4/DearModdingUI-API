@@ -637,6 +637,11 @@ namespace dmui
 			return Call<&DMUI_HostAPI::reportDiagnostic>(&native);
 		}
 
+		// The text the host would draw for a_text: its translation, or a_text
+		// itself. For text with values in it; the host translates a whole "$key"
+		// by itself. Keys stay untranslated until the game data has loaded.
+		[[nodiscard]] std::string Translate(CStr a_text) const;
+
 		// ---- Images ----
 
 		// From a page function or another host callback, once the host is ready.
@@ -915,6 +920,11 @@ namespace dmui
 			return std::unexpected{ result };
 		text.resize(required != 0 ? required - 1 : 0);
 		return text;
+	}
+
+	inline std::string Client::Translate(CStr a_text) const
+	{
+		return ResolveText(m_id, a_text).value_or(std::string{ a_text.c_str() });
 	}
 
 	// An icon's code point in the host's icon font, for a mod that puts one in

@@ -830,7 +830,7 @@ namespace dmui::ui
 		// printf-style with one conversion, such as "%.2f"; empty is the
 		// type's default.
 		CStr format;
-		// Appended as written, such as "m".
+		// Appended with no space added, such as "m".
 		CStr unit;
 		NumericStyle style{ NumericStyle::kAuto };
 		// Keeps typed values inside the bounds too.

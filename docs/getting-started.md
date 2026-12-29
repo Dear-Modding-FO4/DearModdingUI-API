@@ -105,17 +105,23 @@ Text is UTF-8. A `dmui::CStr` parameter takes a literal or a `std::string` and n
 
 Ship `Interface\Translations\<client id>_<language>.txt`, with `<client id>_en.txt` as the fallback. The files hold one `$key`, a tab, and the text per line, in UTF-8, or in UTF-16 LE with a byte order mark.
 
-Pass the key as a label, title, tooltip, option, or plain text, such as `.label = "$MyMod_Enabled"`. The host translates a string that is one whole key and draws any other string as written.
+Pass the key wherever the host shows text, such as `.label = "$MyMod_Enabled"`. That covers names given at registration, labels, titles, tooltips, options, units, plain and drawn text, dialogs, notifications, status lines, and diagnostics. The host translates a string that is one whole key and draws any other string as written. A key without a translation shows as the key.
 
-`dmui::ResolveText` returns a translation as a string. Use it for text the mod builds itself, and for text the host draws as passed: dialogs, notifications, status lines, diagnostics, text with spans, logs, and shapes. It answers from `onReady` on, and returns `HOST_NOT_READY` before the game language is known.
+The host looks in the mod's file for the game's language, then in the mod's English file, then in its own two files. Text that is data stays as passed: text views, text input contents, and string list items. One span over a whole key styles the whole translation, and any other span on a key is dropped.
+
+`Client::Translate` returns the same translation as a string. Use it for text with values in it, so a translator can move the value within the sentence.
 
 ```cpp
-std::string LoadedText(int a_count)
+#include <format>
+
+// $MyMod_Loaded	Loaded {} presets
+std::string LoadedText(const dmui::Client& a_client, int a_count)
 {
-	const auto word = dmui::ResolveText("my_mod", "$MyMod_Loaded");
-	return std::to_string(a_count) + " " + word.value_or("loaded");
+	return std::vformat(a_client.Translate("$MyMod_Loaded"), std::make_format_args(a_count));
 }
 ```
+
+A translation with a broken placeholder makes `std::vformat` throw, and a throw from a page function disables the page. `Translate` returns the key itself until `onReady`. `dmui::ResolveText` takes the owner's id, needs no client, and reports why a lookup failed.
 
 ## Pick icons
 
