@@ -1340,7 +1340,7 @@ typedef struct DMUI_ColorEditDescriptor
 	uint32_t presetCount;
 	const char* id;
 	const DMUI_ColorPreset* presets;
-	// Text above the swatches; null for none.
+	// Added to every swatch's tooltip; null for none.
 	const char* presetsLabel;
 	uint32_t rgba;
 	// Without ALPHA the alpha byte passes through unchanged, also when a swatch
