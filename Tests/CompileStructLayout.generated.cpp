@@ -30,7 +30,7 @@ static_assert(offsetof(DMUI_FieldSection, title) + sizeof(DMUI_FieldSection::tit
 static_assert(offsetof(DMUI_FieldDeclaration, flags) + sizeof(DMUI_FieldDeclaration::flags) == sizeof(DMUI_FieldDeclaration));
 static_assert(offsetof(DMUI_FieldOptions, feedback) + sizeof(DMUI_FieldOptions::feedback) == sizeof(DMUI_FieldOptions));
 static_assert(offsetof(DMUI_FieldResult, reset) + sizeof(DMUI_FieldResult::reset) == sizeof(DMUI_FieldResult));
-static_assert(offsetof(DMUI_SectionDescriptor, icon) + sizeof(DMUI_SectionDescriptor::icon) == sizeof(DMUI_SectionDescriptor));
+static_assert(offsetof(DMUI_SectionDescriptor, detail) + sizeof(DMUI_SectionDescriptor::detail) == sizeof(DMUI_SectionDescriptor));
 static_assert(offsetof(DMUI_ToggleDescriptor, label) + sizeof(DMUI_ToggleDescriptor::label) == sizeof(DMUI_ToggleDescriptor));
 static_assert(offsetof(DMUI_ToggleResult, completed) + sizeof(DMUI_ToggleResult::completed) == sizeof(DMUI_ToggleResult));
 static_assert(offsetof(DMUI_NumericDescriptor, stepOrigin) + sizeof(DMUI_NumericDescriptor::stepOrigin) == sizeof(DMUI_NumericDescriptor));

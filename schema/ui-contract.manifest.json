@@ -1687,7 +1687,8 @@
         "uint32_t count",
         "const char* id",
         "const char* title",
-        "const char* icon"
+        "const char* icon",
+        "const char* detail"
       ],
       "DMUI_ToggleDescriptor": [
         "uint32_t structSize",

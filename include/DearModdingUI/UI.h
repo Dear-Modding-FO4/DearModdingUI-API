@@ -400,8 +400,10 @@ namespace dmui::ui
 		CStr title;
 		// Empty lets the host pick one from the title; "none" draws none.
 		CStr icon;
-		// Appended to the title as "(count)".
+		// Shown after the title.
 		std::optional<uint32_t> count;
+		// Muted text at the right end of the header, such as a date.
+		CStr detail;
 		bool collapsible{};
 		// Starts closed; the host remembers the player's choice after that.
 		bool collapsed{};
@@ -416,6 +418,7 @@ namespace dmui::ui
 			native.id = a_id.c_str();
 			native.title = a_options.title.c_str();
 			native.icon = a_options.icon.c_str();
+			native.detail = a_options.detail.c_str();
 			native.count = a_options.count.value_or(0u);
 			native.flags =
 				(a_options.count ? DMUI_SECTION_HAS_COUNT : 0u) |

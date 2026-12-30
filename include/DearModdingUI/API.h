@@ -1183,12 +1183,14 @@ typedef struct DMUI_SectionDescriptor
 {
 	uint32_t structSize;
 	DMUI_SectionFlags flags;
-	// With HAS_COUNT: appended to the title as "(count)".
+	// With HAS_COUNT: shown after the title.
 	uint32_t count;
 	const char* id;
 	// With no title and no icon the section is a plain rule.
 	const char* title;
 	const char* icon;
+	// Muted text at the right end of the header, such as a date. Null for none.
+	const char* detail;
 } DMUI_SectionDescriptor;
 
 // ---- Controls ----

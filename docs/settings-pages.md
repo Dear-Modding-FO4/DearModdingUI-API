@@ -210,7 +210,7 @@ Call `Next()` before each cell's content. A layout holds up to 8 cells, and `Nex
 
 `ui::kVertical` stacks the cells, and a `Fill` cell then takes the rest of the page's height. A vertical layout has no new line, so an extra `Next()` disables the page.
 
-`ui::Section` groups rows under a header that can collapse. `ui::Panel` is a boxed region with an optional fixed height and scrolling.
+`ui::Section` groups rows under a header that can collapse. `count` adds a number after the title, and `detail` adds muted text at the right end, such as a date. `ui::Panel` is a boxed region with an optional fixed height and scrolling.
 
 A scope is written `if (ui::Section section{ "id", { ... } }) { ... }`. It ends at the closing brace, so the variable needs a name. Ids are unique among siblings, so wrap a loop's body in `const ui::Id id{ index };`.
 
