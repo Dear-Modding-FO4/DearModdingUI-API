@@ -15,49 +15,31 @@ Find these before writing code:
 - The F4SE message handler, and whether another thread reads the settings.
 - Existing user text and translation files.
 
-Check that `DMUI_ABI_MAJOR` in the kit's `API.h` is 3. If the mod already includes `DearModdingUI/Client.h` and was written for ABI 2, use the `move-from-abi-2` skill.
+Check that `DMUI_ABI_MAJOR` in the kit's `API.h` is 3. If it is 2, update CommonLibF4 or the kit. If the mod already has a DearModdingUI menu written for ABI 2, use the `move-from-abi-2` skill.
 
-If the kit is missing, follow "Add the kit" in `docs/getting-started.md`.
+If the kit is missing, add https://github.com/Dear-Modding-FO4/DearModdingUI-API as a submodule. "Add the kit" in its `docs/getting-started.md` shows the build setup.
 
 ## 2. Declare the settings
 
 Read `docs/settings-pages.md`. Put the menu in its own source file, such as `src/Menu.cpp`.
 
-- Reuse the mod's settings struct. Its member initializers are the defaults that Reset restores.
+- Reuse the mod's settings struct. Its member initializers are the defaults that Reset restores, so first move defaults there if the loader sets them.
 - List each setting once in a `dmui::Fields<T>`, grouped by `dmui::Section`. Use `dmui::Bind` for a value behind functions or an atomic.
 - Give each field a `label` in words the player knows, and a `help` line when the label is not enough.
+- The client id, page ids, field ids, and action ids are stable names. Never build one from a label.
 - Give a number `min` and `max` only where the mod has real limits. Add `.clamp = true` when a typed value outside them breaks something.
 - Use `enabledIf` for a setting that depends on another one.
 
 ## 3. Add the page
 
-```cpp
-dmui::Client g_client{ { .id = "my_mod", .name = "My Mod", .version = { 1, 0 }, .icon = "sun" } };
+Follow "Draw and save" in `docs/settings-pages.md` for the page, and "Add a page" and "Know when calls work" in `docs/getting-started.md` for the connection. Then check these:
 
-void DrawSettings()
-{
-	const auto edit = kFields.PlaceAll(g_settings);
-	if (edit.changed)
-		ApplySettings(g_settings);
-	if (edit.completed)
-		SaveSettings(g_settings);
-}
-
-// Call from the F4SE message handler on kPostPostLoad.
-void InitializeMenu()
-{
-	if (!g_client.Connect())
-		return;
-	g_client.AddPage({ .id = "general", .name = "General" }, DrawSettings, kFields);
-}
-```
-
-- The client id, field ids, and action ids are stable names. Never build one from a label.
-- Pass `kFields` to `AddPage`. Placing a field that no page declared disables the page.
-- Save on `completed`. Saving on `changed` writes the file every frame of a drag.
-- `Connect` fails when DearModdingUI is not installed. The mod must work without it.
-- A page function runs on the render thread. When another thread reads the settings, edit a copy and store it back, as `docs/settings-pages.md` shows.
-- Tell the player when a save fails, with `PostNotification`.
+- The connection starts from the mod's `kPostPostLoad` handler. The mod still works when `Connect` fails, because DearModdingUI may not be installed.
+- `AddPage` gets every `Fields` list that the page places. A field that no page declared disables the page.
+- The mod applies on `changed` and saves on `completed`. Saving on `changed` writes the file on every frame of a drag.
+- Code that changes the game goes through `F4SE::GetTaskInterface()->AddTask(...)`, also when it runs from `changed` or a button. A direct call can deadlock, because the page runs while the game holds its menu lock. The task checks that the game object exists, because the menu also opens at the main menu.
+- Settings that another thread reads are edited as a copy and stored back.
+- A failed save tells the player with `PostNotification`.
 
 ## 4. Add the rest only when asked
 

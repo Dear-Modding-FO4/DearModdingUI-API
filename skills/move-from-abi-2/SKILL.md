@@ -48,7 +48,7 @@ Rewrite a page from what it does. A call-by-call translation keeps layout code t
 - A `ChoiceOption` still compiles with its old key, which now shows as a tooltip. Remove the key.
 - Drop the `##` prefix from old control ids.
 - `SetFrameDemand` is a switch. Remove counting around it.
-- A chord such as `Ctrl+Grave` is text with US key names.
+- A mod has one title bar button. A second action with `.titleBar` is refused with `INVALID_DESCRIPTOR`, so give each other toolbar button a `.page`.
 
 ## 5. Check it
 

@@ -5,7 +5,7 @@ A mod built with the ABI 2 kit keeps working on an ABI 3 host without a rebuild.
 ## What works differently
 
 - The host draws rows, sections, and controls. Calls that set widths, positions, colors, or style variables are gone, and `ui::Layout` arranges cells.
-- Settings are declared as one `dmui::Fields` list per page and edit a struct directly. Pages have no Apply or Revert, and a mod saves when an edit reports `completed`.
+- Settings are declared in `dmui::Fields` lists and edit a struct directly. Pages have no Apply or Revert, and a mod saves when an edit reports `completed`.
 - A `Client` call returns its `Result`. `Client::LastResult()` is gone.
 - Hotkeys and toolbar buttons are one thing, an action. A mod has one button in the title bar, and each page has its own. Action ids are dotted and unique across all mods.
 - Action callbacks cannot draw.
@@ -23,7 +23,8 @@ A mod built with the ABI 2 kit keeps working on an ABI 3 host without a rebuild.
 | `AddSettingsPage`, `SettingsPage`, `SettingGroup`, `SettingDescriptor` | `dmui::Fields` with `AddPage` |
 | `PageDescriptor`, `CategoryDescriptor` | `PageInfo`, `CategoryInfo`. `displayName` is `name`, `categoryId` is `category`, and `iconName` is `icon`. |
 | `DMUI_PageHandle` | `dmui::Page` |
-| `AddPage` with the overlay kind, `ConfigureOverlay` | `AddOverlay` |
+| `AddPage` with the overlay kind | `AddOverlay` |
+| `ConfigureOverlay` | The options of `AddOverlay`. `ConfigureOverlay` still changes them later and takes `dmui::OverlayOptions`. |
 | `BindSetting` | A struct member, or `dmui::Bind` |
 | `AddHotkeyAction` | `AddAction` with `.chord` |
 | `AddAction` for a toolbar button | `AddAction` with `.titleBar` or `.page` |

@@ -59,8 +59,6 @@ The kit is header-only C++23. A mod links no DLL and does not compile Dear ImGui
 
 The comments in the headers are the exact reference for each call.
 
-Coding agents start from [`AGENTS.md`](AGENTS.md). [`skills`](skills/) holds two agent skills, [`add-menu`](skills/add-menu/SKILL.md) and [`move-from-abi-2`](skills/move-from-abi-2/SKILL.md). Copy them into the skills folder that your agent reads, or tell it to follow the file.
-
 | Header | Holds |
 |---|---|
 | `Client.h` | The client, declared fields, and `dmui::ui` controls. Most mods include only this. |
@@ -69,6 +67,8 @@ Coding agents start from [`AGENTS.md`](AGENTS.md). [`skills`](skills/) holds two
 | `TextView.h` | The log and the text view |
 | `ImGui.h` | Raw Dear ImGui access |
 | `API.h`, `CUIAPI.h` | The C ABI under the C++ kit |
+
+Coding agents start from [`AGENTS.md`](AGENTS.md). [`skills`](skills/) holds two agent skills, [`add-menu`](skills/add-menu/SKILL.md) and [`move-from-abi-2`](skills/move-from-abi-2/SKILL.md). Copy them into the skills folder that your agent reads, or tell it to follow the file.
 
 ## Changing the ABI
 
@@ -87,6 +87,7 @@ xmake build api-header-checks
 xmake build kit-tests
 xmake run kit-tests
 xmake build example-plugin
+python Tests/test-ui-contract-generator.py
 ```
 
 ## License

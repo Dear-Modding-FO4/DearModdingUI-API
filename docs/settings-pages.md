@@ -124,6 +124,8 @@ void DrawSharedWeather()
 }
 ```
 
+A `Text` field cannot be edited through a copy, because each copy moves the caret to the end. Keep the text in a `std::string` and bind the field to it with `dmui::Bind`.
+
 ## Place fields one at a time
 
 `Place` draws one row wherever the page wants it, so a page can mix fields with its own logic:
