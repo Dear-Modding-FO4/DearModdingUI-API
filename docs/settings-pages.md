@@ -47,14 +47,14 @@ const dmui::Fields<Weather> kWeatherFields{
 };
 ```
 
-Each entry takes an id, the member it edits, what the row says, and the options of its control. Field ids are unique within the mod.
+Each entry takes an id, the member it edits, what the row says, and the options of its control. Field ids are unique within the mod. `Fields.h` and `UI.h` list the options, and C++ needs them in that order. A `.unit` follows the number with no space added.
 
 | Entry | Member type | Control |
 |---|---|---|
 | `Bool` | `bool` | Checkbox |
 | `Number` | Any integer or floating-point type | Slider when both bounds are given, otherwise a typed input |
 | `Choice` | Any type with `==` | Dropdown, buttons, or list |
-| `Color` | `uint32_t`, `0xRRGGBBAA` | Color inputs with a picker and optional swatches |
+| `Color` | `uint32_t`, `0xRRGGBBAA` | Color inputs with a picker, optional swatches, and alpha with `.alpha = true` |
 | `Vector` | `std::array` of 2 to 4 numbers | Equal cells |
 | `Key` | `std::string`, such as `"Ctrl+F5"` | Key capture. It only stores the chord, so use an [action](overlays-and-hotkeys.md#add-an-action) for a hotkey. |
 | `Text` | `dmui::TextInputValue` | Text input. Read it with `Text()` and set it with `Replace()`. |
@@ -99,7 +99,7 @@ void AddWeatherPage()
 
 `PlaceAll` draws every field under its section.
 
-Pass the list to `AddPage` too, and keep it alive as long as the client. This declares the fields, so search finds them before the page is first opened. Placing a field that no page declared fails with `FIELD_NOT_FOUND` and disables the page. An overlay can place fields that one of the mod's pages declared.
+Pass the list to `AddPage` too, and keep it alive as long as the client. A page can take several lists. This declares the fields, so search finds them before the page is first opened. Placing a field that no page declared fails with `FIELD_NOT_FOUND` and disables the page. An overlay can place fields that one of the mod's pages declared.
 
 Every edit reports two events:
 
@@ -110,7 +110,19 @@ A row's Reset sets both. A `Text` field also reports `completed` when it loses f
 
 The host never stores a mod's settings. Load the file into the struct when the plugin loads, and keep the struct's initializers as the defaults.
 
-The page writes the struct on the render thread. When another thread reads it, copy it under a lock on `changed`, or bind to atomics with `dmui::Bind`.
+The page writes the struct on the render thread. When another thread reads it, edit a copy and put it back under the mod's lock, or bind to atomics with `dmui::Bind`:
+
+```cpp
+Weather CopyWeather();
+void StoreWeather(const Weather& a_weather);
+
+void DrawSharedWeather()
+{
+	auto weather = CopyWeather();
+	if (kWeatherFields.PlaceAll(weather).changed)
+		StoreWeather(weather);
+}
+```
 
 ## Place fields one at a time
 
@@ -129,10 +141,13 @@ void DrawCompactWeather(bool a_loading)
 
 `PlaceOptions` changes one placement for one frame. It can replace the label, show a message under the row, disable the row while its value is unavailable, or pick another control style.
 
+`PlaceAll` takes no options. Put a field that needs them in a second list, and place it inside a `ui::Section` that the page writes.
+
 A mod that reads a setting only at startup shows the restart message itself. Keep the value the game started with, and compare:
 
 ```cpp
-Quality g_startedQuality = g_weather.quality;
+// Set once, after the settings file is loaded.
+Quality g_startedQuality{};
 
 void DrawQuality()
 {

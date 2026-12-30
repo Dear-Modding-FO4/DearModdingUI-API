@@ -61,7 +61,7 @@ void DrawConsole()
 }
 ```
 
-Turn frame demand on first, because focus needs it. `SetOverlayFocus` returns `BUSY` while the menu is open or another overlay has focus. That includes an action the player runs from the menu's search.
+Turn frame demand on first, because focus needs it. `OverlayInfo` reports `focused` as soon as `SetOverlayFocus` succeeds, so the check in `DrawConsole` is safe on the first frame. `SetOverlayFocus` returns `BUSY` while the menu is open or another overlay has focus. That includes an action the player runs from the menu's search.
 
 Focus ends when the mod releases it, the player presses Escape, the menu opens, a game load interrupts it, or the overlay fails. `OverlayInfo().focusEndReason` says which. While a text input is active or a popup is open, Escape leaves that first.
 

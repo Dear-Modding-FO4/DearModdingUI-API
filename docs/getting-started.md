@@ -72,7 +72,7 @@ Page functions, action callbacks, and observers run on the render thread. Action
 
 These callbacks run while the game holds its menu lock. Open or close a game menu through the game's UI message queue, because a direct call can deadlock. Queue other changes to the game with F4SE's `TaskInterface`.
 
-The menu also opens at the main menu, before a save is loaded. Check that a game object exists before a page reads it.
+The menu also opens at the main menu, before a save is loaded. Check that a game object exists before a page reads it or a button changes it.
 
 Pages, observers, and clients cannot be removed, so a mod must stay loaded until the game exits.
 
@@ -97,7 +97,7 @@ A throwing action callback disables that action. Other pages and actions keep wo
 | Colors | One `uint32_t`, `0xRRGGBBAA`. |
 | Text limits | Bytes, without the terminator. |
 
-`ui::Metrics().unit` is the size of one unit in pixels.
+`ui::Metrics().unit` is the size of one unit in pixels: 21 at 1080p with the UI scale at 1.
 
 Text is UTF-8. A `dmui::CStr` parameter takes a literal or a `std::string` and never copies it, so the string must outlive the call.
 

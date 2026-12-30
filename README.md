@@ -59,6 +59,8 @@ The kit is header-only C++23. A mod links no DLL and does not compile Dear ImGui
 
 The comments in the headers are the exact reference for each call.
 
+Coding agents start from [`AGENTS.md`](AGENTS.md). [`skills`](skills/) holds two agent skills, [`add-menu`](skills/add-menu/SKILL.md) and [`move-from-abi-2`](skills/move-from-abi-2/SKILL.md). Copy them into the skills folder that your agent reads, or tell it to follow the file.
+
 | Header | Holds |
 |---|---|
 | `Client.h` | The client, declared fields, and `dmui::ui` controls. Most mods include only this. |

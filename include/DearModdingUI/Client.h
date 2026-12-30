@@ -606,8 +606,8 @@ namespace dmui
 
 		// ---- Telling the user ----
 
-		// Replaces the mod's status line. Warnings and errors stay until
-		// dismissed; the rest clear after a few seconds.
+		// Replaces the menu's status line, which every mod shares. Warnings
+		// and errors stay until dismissed; the rest clear after a few seconds.
 		Result SetStatus(Severity a_severity, CStr a_message) noexcept
 		{
 			return Call<&DMUI_HostAPI::setStatus>(static_cast<DMUI_Severity>(a_severity), a_message.c_str());

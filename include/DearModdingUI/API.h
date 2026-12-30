@@ -2119,8 +2119,8 @@ typedef DMUI_Result (DMUI_CALL *DMUI_GetActionBindingFn)(
 	DMUI_ClientHandle client,
 	DMUI_ActionHandle action,
 	DMUI_ActionBindingInfo* binding) DMUI_NOEXCEPT;
-// Any thread. Replaces the client's status line; message is copied and
-// required. WARNING and ERROR stay until dismissed; INFO and SUCCESS clear
+// Any thread. Replaces the status line all clients share; message is copied
+// and required. WARNING and ERROR stay until dismissed; INFO and SUCCESS clear
 // after a few seconds.
 typedef DMUI_Result (DMUI_CALL *DMUI_SetStatusFn)(
 	DMUI_ClientHandle client,
