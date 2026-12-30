@@ -102,6 +102,8 @@ A key sends one press and one release. A toolbar button and search send only a p
 
 A key that also closes a focused overlay needs `kAlways`, the default.
 
+While the player edits a text field, the field gets `Ctrl` with `A`, `C`, `V`, `X`, `Y`, or `Z`, and `Ctrl+Shift+Z`. No action runs.
+
 `ActionBinding` returns the current key, which can differ from the suggested one or be empty. `SetActionEnabled` greys out the action, and `RemoveAction` removes it.
 
 ## Name keys
