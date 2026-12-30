@@ -37,7 +37,7 @@ Follow "Draw and save" in `docs/settings-pages.md` for the page, and "Add a page
 - The connection starts from the mod's `kPostPostLoad` handler. The mod still works when `Connect` fails, because DearModdingUI may not be installed.
 - `AddPage` gets every `Fields` list that the page places. A field that no page declared disables the page.
 - The mod applies on `changed` and saves on `completed`. Saving on `changed` writes the file on every frame of a drag.
-- Code that changes the game goes through `F4SE::GetTaskInterface()->AddTask(...)`, also when it runs from `changed` or a button. A direct call can deadlock, because the page runs while the game holds its menu lock. The task checks that the game object exists, because the menu also opens at the main menu.
+- Code that changes the game goes through a function of the mod, defined outside the menu file, that calls `F4SE::GetTaskInterface()->AddTask(...)`. This also holds for code that runs from `changed` or a button. A direct call can deadlock, because the page runs while the game holds its menu lock. The task checks that the game object exists, because the menu also opens at the main menu.
 - Settings that another thread reads are edited as a copy and stored back.
 - A failed save tells the player with `PostNotification`.
 

@@ -10,7 +10,7 @@ It shows:
 - **A title bar button** that posts a notification, and a button on one page.
 - **A frame observer** that samples frame times while the game runs.
 
-`Preview.cpp` lets the [preview](../../docs/preview.md) show the menu without the game.
+`Preview.cpp` lets the [preview](../../docs/preview.md) show the menu without the game. The example has no game code, so the plugin DLL itself opens in the preview. A real mod builds a second DLL.
 
 Build it with xmake:
 

@@ -18,15 +18,22 @@ extern "C" __declspec(dllexport) void DMUI_LoadPreview()
 }
 ```
 
-Put this in a file that the plugin does not compile, such as `preview/Preview.cpp`. The same file defines a stand-in for each function that the menu calls and that needs the game:
+Put this in a file that the plugin does not compile, such as `preview/Preview.cpp`. The DLL holds only the menu and this file, so the file also defines a stand-in for every other function of the mod that the menu calls. A function that stores settings has to store them, or a change does not show:
 
 ```cpp
 #include <functional>
 
-void QueueOnMainThread(std::function<void()> a_task)
+struct Settings
 {
-	a_task();
-}
+	bool enabled = true;
+};
+
+Settings g_previewSettings;
+
+Settings GetSettings() { return g_previewSettings; }
+void SetSettings(const Settings& a_settings) { g_previewSettings = a_settings; }
+bool SaveSettings(const Settings&) { return true; }
+void QueueOnMainThread(std::function<void()> a_task) { a_task(); }
 ```
 
 This works when the menu's source includes no `RE` or `F4SE` header. Move such code behind functions of the mod, and keep them in another file.
@@ -43,7 +50,7 @@ target("my-mod-preview", function()
 end)
 ```
 
-[`examples/plugin/Preview.cpp`](../examples/plugin/Preview.cpp) does this for the example plugin.
+With another build system, compile the same files as C++23 into a DLL, with `cl /LD` for example. The [example plugin](../examples/plugin/README.md) has no game code, so its own `example-plugin.dll` opens in the preview.
 
 ## Run it
 
@@ -61,15 +68,16 @@ The preview reads its files from the `Data` folder beside it. Copy the mod's tra
 `--screenshot` draws the menu without a window, saves a PNG, and exits. An agent can use it to look at its own work.
 
 ```powershell
-.\dmui-preview.exe my-mod-preview.dll --page my_mod/general --width 1920 --height 1080 --frames 90 --screenshot general.png
+.\dmui-preview.exe my-mod-preview.dll --page my_mod/general --width 1920 --height 1080 --screenshot general.png
 ```
 
 | Option | Does |
 |---|---|
 | `--page <client id>/<page id>` | Opens one page |
 | `--host-page health` | Opens the Health page, which names a call that failed |
-| `--frames <n>` | Waits for `n` frames, so that images load and animations end |
-| `--click <x,y>`, `--type <text>`, `--key <name>` | Uses the menu before the picture, in the order given |
+| `--width <n>`, `--height <n>` | Sets the size of the picture, 3840 by 2160 without them |
+| `--frames <n>` | Draws `n` frames first, 60 to a second. The default of 90 lets animations end, and `--click` and the options after it take 10 each. |
+| `--click <x,y>`, `--type <text>`, `--key <name>` | Uses the menu before the picture, in the order given. The position is in pixels of the picture. |
 | `--press-action <action id>` | Runs an action, such as one that opens an overlay |
 | `--language <code>` | Uses that language's translation files |
 | `--backdrop <image>` | Shows a game screenshot behind the menu |
