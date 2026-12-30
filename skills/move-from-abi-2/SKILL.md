@@ -54,4 +54,6 @@ Rewrite a page from what it does. A call-by-call translation keeps layout code t
 
 Build with the mod's own build command, then go through the list from step 1. Report each line as moved, changed, or dropped, with the reason.
 
-A build does not show that a page draws. Ask the player to open every page in the game and to look at the Health page, which names each failed call.
+Then look at each page with the preview, as `docs/preview.md` shows: build the menu as a DLL, take a picture of the page, and open the picture. A page that fails is disabled, and the Health page names the failed call.
+
+The preview has no game. Ask the user to check in Fallout 4 that the settings, hotkeys, and overlays still work.

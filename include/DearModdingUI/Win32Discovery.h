@@ -18,7 +18,11 @@ namespace dmui::detail
 
 	[[nodiscard]] inline Win32Module HostModule() noexcept
 	{
-		static const auto module = GetModuleHandleW(L"DearModdingUI.dll");
+		// The preview is the host itself, so there it is the main program.
+		static const auto module = [] {
+			const auto host = GetModuleHandleW(L"DearModdingUI.dll");
+			return host ? host : GetModuleHandleW(nullptr);
+		}();
 		return module;
 	}
 

@@ -51,4 +51,6 @@ Follow "Draw and save" in `docs/settings-pages.md` for the page, and "Add a page
 
 Build the mod with its own build command. Look up a name that does not compile in the headers under `include/DearModdingUI`.
 
-A build does not show that a page draws. Ask the player to open the menu (`End` by default) and look at the page. A page that fails is disabled, and the Health page names the failed call.
+Then look at each page with the preview, as `docs/preview.md` shows: build the menu as a DLL, take a picture of the page, and open the picture. A page that fails is disabled, and the Health page names the failed call.
+
+The preview has no game. Ask the user to check in Fallout 4 that the settings do what they say.

@@ -13,6 +13,7 @@ The kit is a dependency here, often at `lib/commonlibf4/lib/dearmoddingui-api`. 
 | A settings page, rows, layout, dialogs | [`docs/settings-pages.md`](docs/settings-pages.md) |
 | Text, tables, plots, images, logs, shapes | [`docs/custom-drawing.md`](docs/custom-drawing.md) |
 | A window over the game, a hotkey, a notification | [`docs/overlays-and-hotkeys.md`](docs/overlays-and-hotkeys.md) |
+| See the menu without the game | [`docs/preview.md`](docs/preview.md) |
 | Threads, failures, units, translation, icons | [`docs/getting-started.md`](docs/getting-started.md) |
 
 [`examples/plugin/PluginExample.cpp`](examples/plugin/PluginExample.cpp) is a whole menu that compiles in CI. The comments in `include/DearModdingUI` are the exact reference. Take names from them, because older examples elsewhere use ABI 2 calls that no longer exist.

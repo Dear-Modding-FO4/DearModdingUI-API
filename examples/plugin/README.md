@@ -10,6 +10,8 @@ It shows:
 - **A title bar button** that posts a notification, and a button on one page.
 - **A frame observer** that samples frame times while the game runs.
 
+`Preview.cpp` lets the [preview](../../docs/preview.md) show the menu without the game.
+
 Build it with xmake:
 
 ```powershell

@@ -53,6 +53,7 @@ The kit is header-only C++23. A mod links no DLL and does not compile Dear ImGui
 | [Settings pages](docs/settings-pages.md) | Declared fields, saving, hand-written rows, layout, dialogs |
 | [Custom drawing](docs/custom-drawing.md) | Text, tables, plots, images, logs, shapes, raw Dear ImGui |
 | [Overlays and hotkeys](docs/overlays-and-hotkeys.md) | Windows over the game, focus, actions, key names, notifications |
+| [Preview a menu](docs/preview.md) | Seeing a menu without the game |
 | [Moving from ABI 2](docs/moving-from-abi-2.md) | What each ABI 2 call became |
 
 [`examples/plugin`](examples/plugin/) is a complete mod menu that compiles in CI.
