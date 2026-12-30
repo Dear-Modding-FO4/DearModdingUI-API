@@ -93,8 +93,6 @@ namespace dmui
 		CStr name;
 		Version version;
 		CStr icon;
-		// Set only by a bridge: names what it bridges.
-		CStr bridgeSource;
 		// The host runs exactly one of these, once, on the render thread.
 		// Neither is a page function, so neither may draw.
 		std::function<void()> onReady;
@@ -376,7 +374,6 @@ namespace dmui
 			m_id(detail::Owned(a_info.id)),
 			m_name(detail::Owned(a_info.name)),
 			m_icon(detail::Owned(a_info.icon)),
-			m_bridgeSource(detail::Owned(a_info.bridgeSource)),
 			m_version(a_info.version),
 			m_onReady(std::move(a_info.onReady)),
 			m_onUnavailable(std::move(a_info.onUnavailable))
@@ -406,8 +403,6 @@ namespace dmui
 			descriptor.onHostUnavailable = &OnHostUnavailable;
 			descriptor.userData = this;
 			descriptor.icon = m_icon.c_str();
-			descriptor.bridgeSourceLabel = m_bridgeSource.c_str();
-			descriptor.origin = m_bridgeSource.empty() ? DMUI_CLIENT_ORIGIN_NATIVE : DMUI_CLIENT_ORIGIN_BRIDGED;
 
 			DMUI_ClientHandle handle{ DMUI_INVALID_CLIENT_HANDLE };
 			if (const auto result = link.api->registerClient(&descriptor, &handle); result != DMUI_RESULT_OK)
@@ -847,7 +842,6 @@ namespace dmui
 		std::string m_id;
 		std::string m_name;
 		std::string m_icon;
-		std::string m_bridgeSource;
 		Version m_version;
 		std::function<void()> m_onReady;
 		std::function<void(DMUI_UnavailableReason)> m_onUnavailable;

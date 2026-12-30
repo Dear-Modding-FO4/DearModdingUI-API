@@ -19,6 +19,7 @@ A mod built with the ABI 2 kit keeps working on an ABI 3 host without a rebuild.
 | ABI 2 | ABI 3 |
 |---|---|
 | `Client{ id, name, version, icon }` | `Client{ { .id, .name, .version, .icon } }` |
+| `ClientOriginKind::kBridged` | Gone. Every mod is listed under Mods. |
 | `AddSettingsPage`, `SettingsPage`, `SettingGroup`, `SettingDescriptor` | `dmui::Fields` with `AddPage` |
 | `AddPage` with the overlay kind | `AddOverlay` |
 | `BindSetting` | A struct member, or `dmui::Bind` |

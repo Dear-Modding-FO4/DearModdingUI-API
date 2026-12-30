@@ -52,8 +52,8 @@ class ABIContractTests(unittest.TestCase):
                 "typedef struct DMUI_HostAPI\n",
             ),
             "grow_sized_struct": self.changed_header(
-                "\tconst char* bridgeSourceLabel;\n} DMUI_ClientDescriptor;",
-                "\tconst char* bridgeSourceLabel;\n\tuint32_t probe;\n} DMUI_ClientDescriptor;",
+                "\tconst char* icon;\n} DMUI_ClientDescriptor;",
+                "\tconst char* icon;\n\tuint32_t probe;\n} DMUI_ClientDescriptor;",
             ),
         }
         for name, manifest in additions.items():

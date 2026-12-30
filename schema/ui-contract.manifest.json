@@ -1290,8 +1290,6 @@
       "DMUI_ACTION_BINDING_UNBOUND_NEVER_SET": "3u",
       "DMUI_ACTION_BINDING_UNBOUND_OVERRIDE_CONFLICT": "4u",
       "DMUI_ACTION_BINDING_UNBOUND_INVALID_OVERRIDE": "5u",
-      "DMUI_CLIENT_ORIGIN_NATIVE": "0u",
-      "DMUI_CLIENT_ORIGIN_BRIDGED": "1u",
       "DMUI_INVALID_CLIENT_HANDLE": "((DMUI_ClientHandle)0u)",
       "DMUI_INVALID_PAGE_HANDLE": "((DMUI_PageHandle)0u)",
       "DMUI_INVALID_ACTION_HANDLE": "((DMUI_ActionHandle)0u)",
@@ -1391,7 +1389,6 @@
       "DMUI_ActionSource": "uint32_t",
       "DMUI_ActionContextPolicy": "uint32_t",
       "DMUI_ActionBindingState": "uint32_t",
-      "DMUI_ClientOrigin": "uint32_t",
       "DMUI_ClientHandle": "uint64_t",
       "DMUI_PageHandle": "uint64_t",
       "DMUI_ActionHandle": "uint64_t",
@@ -1493,14 +1490,12 @@
       "DMUI_ClientDescriptor": [
         "uint32_t structSize",
         "uint32_t version",
-        "DMUI_ClientOrigin origin",
         "const char* id",
         "const char* displayName",
         "DMUI_HostReadyCallback onHostReady",
         "DMUI_HostUnavailableCallback onHostUnavailable",
         "void* userData",
-        "const char* icon",
-        "const char* bridgeSourceLabel"
+        "const char* icon"
       ],
       "DMUI_CategoryDescriptor": [
         "uint32_t structSize",

@@ -618,11 +618,6 @@ typedef uint32_t DMUI_ActionBindingState;
 #define DMUI_ACTION_BINDING_UNBOUND_OVERRIDE_CONFLICT 4u
 #define DMUI_ACTION_BINDING_UNBOUND_INVALID_OVERRIDE 5u
 
-typedef uint32_t DMUI_ClientOrigin;
-
-#define DMUI_CLIENT_ORIGIN_NATIVE 0u
-#define DMUI_CLIENT_ORIGIN_BRIDGED 1u
-
 typedef uint64_t DMUI_ClientHandle;
 typedef uint64_t DMUI_PageHandle;
 typedef uint64_t DMUI_ActionHandle;
@@ -846,7 +841,6 @@ typedef struct DMUI_ClientDescriptor
 	uint32_t structSize;
 	// DMUI_MAKE_VERSION; shown to the player.
 	uint32_t version;
-	DMUI_ClientOrigin origin;
 	// Unique across all clients, and the owner name of its translation files.
 	const char* id;
 	const char* displayName;
@@ -855,9 +849,6 @@ typedef struct DMUI_ClientDescriptor
 	DMUI_HostUnavailableCallback onHostUnavailable;
 	void* userData;
 	const char* icon;
-	// BRIDGED only: names the source being bridged. A NATIVE client leaves it
-	// null.
-	const char* bridgeSourceLabel;
 } DMUI_ClientDescriptor;
 
 // Strings are copied.
