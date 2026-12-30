@@ -67,7 +67,7 @@ static_assert(offsetof(DMUI_TooltipOptions, placement) + sizeof(DMUI_TooltipOpti
 static_assert(offsetof(DMUI_PopupDescriptor, placement) + sizeof(DMUI_PopupDescriptor::placement) == sizeof(DMUI_PopupDescriptor));
 static_assert(offsetof(DMUI_HoverOptions, structSize) + sizeof(DMUI_HoverOptions::structSize) == sizeof(DMUI_HoverOptions));
 static_assert(offsetof(DMUI_StyleMetrics, frameRounding) + sizeof(DMUI_StyleMetrics::frameRounding) == sizeof(DMUI_StyleMetrics));
-static_assert(offsetof(DMUI_ThemeTokens, windowBackground) + sizeof(DMUI_ThemeTokens::windowBackground) == sizeof(DMUI_ThemeTokens));
+static_assert(offsetof(DMUI_ThemeTokens, icon) + sizeof(DMUI_ThemeTokens::icon) == sizeof(DMUI_ThemeTokens));
 static_assert(offsetof(DMUI_PointerState, wheel) + sizeof(DMUI_PointerState::wheel) == sizeof(DMUI_PointerState));
 static_assert(offsetof(DMUI_TimeInfo, seconds) + sizeof(DMUI_TimeInfo::seconds) == sizeof(DMUI_TimeInfo));
 static_assert(offsetof(DMUI_CanvasDescriptor, id) + sizeof(DMUI_CanvasDescriptor::id) == sizeof(DMUI_CanvasDescriptor));

@@ -1958,7 +1958,8 @@
         "uint32_t error",
         "uint32_t disabled",
         "uint32_t rowAlt",
-        "uint32_t windowBackground"
+        "uint32_t windowBackground",
+        "uint32_t icon"
       ],
       "DMUI_PointerState": [
         "uint32_t structSize",

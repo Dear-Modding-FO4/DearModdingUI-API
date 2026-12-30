@@ -1653,6 +1653,8 @@ typedef struct DMUI_ThemeTokens
 	uint32_t disabled;
 	uint32_t rowAlt;
 	uint32_t windowBackground;
+	// The accent, or the text color when the player turns icon color off.
+	uint32_t icon;
 } DMUI_ThemeTokens;
 
 // Pointer input the host did not take. Everything is zero unless the drawing
