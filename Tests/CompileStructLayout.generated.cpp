@@ -12,7 +12,7 @@ static_assert(offsetof(DMUI_ActionEvent, action) + sizeof(DMUI_ActionEvent::acti
 static_assert(offsetof(DMUI_ClientDescriptor, icon) + sizeof(DMUI_ClientDescriptor::icon) == sizeof(DMUI_ClientDescriptor));
 static_assert(offsetof(DMUI_CategoryDescriptor, icon) + sizeof(DMUI_CategoryDescriptor::icon) == sizeof(DMUI_CategoryDescriptor));
 static_assert(offsetof(DMUI_PageDescriptor, userData) + sizeof(DMUI_PageDescriptor::userData) == sizeof(DMUI_PageDescriptor));
-static_assert(offsetof(DMUI_ActionDescriptor, contextPolicy) + sizeof(DMUI_ActionDescriptor::contextPolicy) == sizeof(DMUI_ActionDescriptor));
+static_assert(offsetof(DMUI_ActionDescriptor, page) + sizeof(DMUI_ActionDescriptor::page) == sizeof(DMUI_ActionDescriptor));
 static_assert(offsetof(DMUI_ActionBindingInfo, chord) + sizeof(DMUI_ActionBindingInfo::chord) == sizeof(DMUI_ActionBindingInfo));
 static_assert(offsetof(DMUI_FrameObserverDescriptor, userData) + sizeof(DMUI_FrameObserverDescriptor::userData) == sizeof(DMUI_FrameObserverDescriptor));
 static_assert(offsetof(DMUI_PageActivityObserverDescriptor, userData) + sizeof(DMUI_PageActivityObserverDescriptor::userData) == sizeof(DMUI_PageActivityObserverDescriptor));

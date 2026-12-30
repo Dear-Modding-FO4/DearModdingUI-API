@@ -1275,7 +1275,7 @@
       "DMUI_DRAW_POP_CLIP": "14u",
       "DMUI_DRAW_MAX_BYTES": "1048576u",
       "DMUI_DRAW_MAX_POINTS": "8192u",
-      "DMUI_ACTION_TOOLBAR": "0x00000001u",
+      "DMUI_ACTION_TITLE_BAR": "0x00000001u",
       "DMUI_ACTION_BINDABLE": "0x00000002u",
       "DMUI_ACTION_EVENT_PRESSED": "1u",
       "DMUI_ACTION_EVENT_RELEASED": "2u",
@@ -1527,7 +1527,8 @@
         "DMUI_ActionCallback callback",
         "void* userData",
         "int32_t sortKey",
-        "DMUI_ActionContextPolicy contextPolicy"
+        "DMUI_ActionContextPolicy contextPolicy",
+        "DMUI_PageHandle page"
       ],
       "DMUI_ActionBindingInfo": [
         "uint32_t structSize",

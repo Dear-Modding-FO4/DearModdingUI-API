@@ -131,7 +131,7 @@ namespace dmui
 		kGameplayUnobstructed = DMUI_ACTION_CONTEXT_GAMEPLAY_UNOBSTRUCTED
 	};
 
-	// One command a player can run from search, the toolbar, or a key.
+	// One command a player can run from search, a button, or a key.
 	struct ActionInfo
 	{
 		// Dotted and unique across all mods ("mymod.reload"): saved bindings
@@ -140,10 +140,12 @@ namespace dmui
 		CStr name;
 		CStr icon;
 		CStr tooltip;
-		// Shown as a button on the mod's toolbar.
-		bool toolbar{};
+		// A button in the menu's title bar while the mod is open. One per mod.
+		bool titleBar{};
+		// A button beside the title of this page. Any number per page.
+		Page page;
 		// A default chord such as "Ctrl+F5", or kUnbound, lets the player bind
-		// it. Empty leaves it to search and the toolbar.
+		// it. Empty leaves it to search and buttons.
 		CStr chord;
 		ActionContext context{ ActionContext::kAlways };
 		int32_t sortKey{};
@@ -151,7 +153,7 @@ namespace dmui
 
 	struct ActionEvent
 	{
-		// False is a key's release. A toolbar button sends only a press.
+		// False is a key's release. A button in the menu sends only a press.
 		bool pressed{};
 		bool fromKey{};
 		Action action;
@@ -529,7 +531,7 @@ namespace dmui
 
 			auto native = detail::Sized<DMUI_ActionDescriptor>();
 			native.flags =
-				(a_info.toolbar ? DMUI_ACTION_TOOLBAR : 0u) |
+				(a_info.titleBar ? DMUI_ACTION_TITLE_BAR : 0u) |
 				(a_info.chord.empty() ? 0u : DMUI_ACTION_BINDABLE);
 			native.id = a_info.id.c_str();
 			native.displayName = a_info.name.c_str();
@@ -540,6 +542,7 @@ namespace dmui
 			native.userData = state.get();
 			native.sortKey = a_info.sortKey;
 			native.contextPolicy = static_cast<DMUI_ActionContextPolicy>(a_info.context);
+			native.page = a_info.page.value;
 
 			const std::scoped_lock lock{ m_mutex };
 			if (Call<&DMUI_HostAPI::registerAction>(&native, &state->handle) != DMUI_RESULT_OK)
@@ -552,7 +555,7 @@ namespace dmui
 		// itself is kept until the game exits, since one may still be running.
 		Result RemoveAction(Action a_action) noexcept { return Call<&DMUI_HostAPI::unregisterAction>(a_action.value); }
 
-		// Disabling stops new presses; a toolbar button stays, greyed.
+		// Disabling stops new presses; a button stays, greyed.
 		Result SetActionEnabled(Action a_action, bool a_enabled) noexcept
 		{
 			return Call<&DMUI_HostAPI::setActionEnabled>(a_action.value, a_enabled ? 1u : 0u);

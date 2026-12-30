@@ -1,6 +1,6 @@
 # Overlays and hotkeys
 
-An overlay is a window over the game, such as a frame counter or a console. An action is a command the player runs from a key, the toolbar, or search.
+An overlay is a window over the game, such as a frame counter or a console. An action is a command the player runs from a key, a button, or search.
 
 ## Add an overlay
 
@@ -79,18 +79,18 @@ void AddActions()
 			if (a_event.pressed)
 				SetConsoleOpen(!g_consoleOpen);
 		});
-	g_client.AddAction({ .id = "my_mod.reload", .name = "Reload presets", .icon = "arrow-clockwise", .toolbar = true },
+	g_client.AddAction({ .id = "my_mod.reload", .name = "Reload presets", .icon = "arrow-clockwise", .titleBar = true },
 		[](const dmui::ActionEvent&) {
 			g_client.PostNotification({ .message = "Presets reloaded.", .severity = dmui::Severity::kSuccess });
 		});
 }
 ```
 
-Every action appears in the menu's search. `.toolbar` adds a button to the mod's pages. `.chord` adds a key the player can rebind on the host's Settings page. Pass `dmui::kUnbound` to allow a binding without a default key.
+Every action appears in the menu's search. `.titleBar` adds a button to the menu's title bar while the mod is open. A mod has one, for what matters on all its pages. `.page` adds a button beside that page's title, and a page can have several. `.chord` adds a key the player can rebind on the host's Settings page. Pass `dmui::kUnbound` to allow a binding without a default key.
 
 An action id has at least two parts joined by dots, and it is unique across all mods. The player's binding is saved under that id, so keep it stable.
 
-A key sends one press and one release. A toolbar button and search send only a press. The callback runs on the render thread and must not draw.
+A key sends one press and one release. Buttons and search send only a press. The callback runs on the render thread and must not draw.
 
 `context` limits when the key works:
 

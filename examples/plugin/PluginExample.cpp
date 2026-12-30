@@ -7,7 +7,8 @@
 #include <string>
 
 // A whole mod's menu: a settings page made of declared fields, a page drawn by
-// hand, a console overlay opened by a key, and a toolbar command.
+// hand, a console overlay opened by a key, and a button for the mod and
+// for one page.
 namespace
 {
 	namespace ui = dmui::ui;
@@ -155,7 +156,7 @@ void InitializeDearModdingUI()
 	g_client.AddCategory({ .id = "tools", .name = "Tools", .icon = "wrench" });
 	g_client.AddPage({ .id = "lighting", .name = "Lighting", .summary = "Sun, shadows, and color.", .icon = "sun" },
 		DrawLighting, kLightingFields);
-	g_client.AddPage({ .id = "telemetry", .name = "Telemetry", .category = "tools", .icon = "chart-line" }, DrawTelemetry);
+	const auto telemetry = g_client.AddPage({ .id = "telemetry", .name = "Telemetry", .category = "tools", .icon = "chart-line" }, DrawTelemetry);
 	g_console.page = g_client.AddOverlay({ .id = "console", .name = "Console" }, DrawConsole,
 		{ .anchor = dmui::Anchor::kFree, .offset = { 1.5f, 1.5f }, .size = { 34, 15 }, .minimumSize = { 17, 7.5f },
 			.opacity = 0.94f, .allowArrangement = true });
@@ -167,10 +168,14 @@ void InitializeDearModdingUI()
 				SetConsoleOpen(!g_console.open);
 		});
 	g_client.AddAction({ .id = "demo_lighting.reload", .name = "Reload presets", .icon = "arrow-clockwise",
-		.tooltip = "Reads the preset files again.", .toolbar = true },
+		.tooltip = "Reads the preset files again.", .titleBar = true },
 		[](const dmui::ActionEvent&) {
 			g_client.PostNotification({ .message = "Lighting presets reloaded.", .severity = dmui::Severity::kSuccess });
 		});
+
+	g_client.AddAction({ .id = "demo_lighting.clear_graph", .name = "Clear graph", .icon = "eraser",
+		.page = telemetry },
+		[](const dmui::ActionEvent&) { g_frameMilliseconds.fill(0); });
 
 	// Once per frame, menu open or closed.
 	g_client.AddFrameObserver([] {

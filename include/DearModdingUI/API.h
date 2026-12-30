@@ -585,8 +585,9 @@ typedef uint32_t DMUI_DrawCommandKind;
 
 typedef uint32_t DMUI_ActionFlags;
 
-// Shown as a button on the client's toolbar.
-#define DMUI_ACTION_TOOLBAR 0x00000001u
+// A button in the menu's title bar while one of the client's pages is open. One
+// per client.
+#define DMUI_ACTION_TITLE_BAR 0x00000001u
 // Listed in the host's key bindings and fired by its chord.
 #define DMUI_ACTION_BINDABLE 0x00000002u
 
@@ -816,7 +817,7 @@ typedef void (DMUI_CALL *DMUI_PageActivityCallback)(
 typedef void (DMUI_CALL *DMUI_FrameCallback)(void* userData);
 // Beside frame observers; return promptly, and do not draw. Events arrive in
 // order and are never merged: one physical press is one PRESSED and one
-// RELEASED, and a toolbar button sends PRESSED only. When 512 events wait, a
+// RELEASED, and a button in the menu sends PRESSED only. When 512 events wait, a
 // new press is dropped together with its release. Any result but OK quarantines
 // the action.
 typedef DMUI_Result (DMUI_CALL *DMUI_ActionCallback)(
@@ -877,12 +878,12 @@ typedef struct DMUI_PageDescriptor
 	void* userData;
 } DMUI_PageDescriptor;
 
-// One command a player can trigger from search, a toolbar, or a key. Strings
+// One command a player can trigger from search, a button, or a key. Strings
 // are copied.
 typedef struct DMUI_ActionDescriptor
 {
 	uint32_t structSize;
-	// Zero leaves the action reachable from search only.
+	// Every action is in search; a flag or a page adds more ways to run it.
 	DMUI_ActionFlags flags;
 	// Unique across all clients, since saved bindings key on it. Dotted
 	// ("mymod.toggle"): two or more segments, each a letter followed by
@@ -900,6 +901,9 @@ typedef struct DMUI_ActionDescriptor
 	int32_t sortKey;
 	// BINDABLE only: when the chord may fire.
 	DMUI_ActionContextPolicy contextPolicy;
+	// One of this client's SETTINGS pages, for a button beside its title. Zero
+	// for none.
+	DMUI_PageHandle page;
 } DMUI_ActionDescriptor;
 
 typedef struct DMUI_ActionBindingInfo
@@ -2089,7 +2093,8 @@ typedef DMUI_Result (DMUI_CALL *DMUI_RevealFieldFn)(
 	DMUI_PageHandle page,
 	const char* fieldId) DMUI_NOEXCEPT;
 // Any thread, any time. DUPLICATE_ACTION_ID for an id any client holds;
-// MALFORMED_ACTION_ID; UNKNOWN_CHORD.
+// MALFORMED_ACTION_ID; UNKNOWN_CHORD; PAGE_NOT_FOUND; INVALID_PAGE_KIND;
+// INVALID_DESCRIPTOR for a second TITLE_BAR action.
 typedef DMUI_Result (DMUI_CALL *DMUI_RegisterActionFn)(
 	DMUI_ClientHandle client,
 	const DMUI_ActionDescriptor* descriptor,
@@ -2103,7 +2108,7 @@ typedef DMUI_Result (DMUI_CALL *DMUI_UnregisterActionFn)(
 	DMUI_ClientHandle client,
 	DMUI_ActionHandle action) DMUI_NOEXCEPT;
 // Any thread. Actions start enabled. Disabling stops new presses only: a key
-// already held still gets its release, and a toolbar button stays, greyed.
+// already held still gets its release, and a button stays, greyed.
 // ACTION_NOT_FOUND.
 typedef DMUI_Result (DMUI_CALL *DMUI_SetActionEnabledFn)(
 	DMUI_ClientHandle client,

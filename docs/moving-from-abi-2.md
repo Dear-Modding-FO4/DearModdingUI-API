@@ -7,7 +7,7 @@ A mod built with the ABI 2 kit keeps working on an ABI 3 host without a rebuild.
 - The host draws rows, sections, and controls. Calls that set widths, positions, colors, or style variables are gone, and `ui::Layout` arranges cells.
 - Settings are declared once as `dmui::Fields` and edit a struct directly. Pages have no Apply or Revert, and a mod saves when an edit reports `completed`.
 - A `Client` call returns its `Result`. `Client::LastResult()` is gone.
-- Hotkeys and toolbar buttons are one thing, an action. Action ids are dotted and unique across all mods.
+- Hotkeys and toolbar buttons are one thing, an action. A mod has one button in the title bar, and each page has its own. Action ids are dotted and unique across all mods.
 - Action callbacks cannot draw.
 - Frame demand is a switch. Calling it twice with `true` needs only one `false`.
 - Overlay sizes are in units. `.measure = dmui::Measure::kPixels` keeps pixels.

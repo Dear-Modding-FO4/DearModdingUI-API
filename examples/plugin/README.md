@@ -7,7 +7,7 @@ It shows:
 - **A settings page from declared fields.** `Fields<Lighting>` lists the settings once; `PlaceAll` draws them under their sections, and `Reset` writes the defaults.
 - **A page drawn by hand**, with a plot and a table.
 - **A console overlay**: a `TextLog`, a `TextView`, and a `TextInput`, opened by a key the player can rebind.
-- **A toolbar command** that posts a notification.
+- **A title bar button** that posts a notification, and a button on one page.
 - **A frame observer** that samples frame times while the game runs.
 
 Build it with xmake:
