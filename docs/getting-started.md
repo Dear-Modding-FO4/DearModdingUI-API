@@ -129,7 +129,7 @@ std::string LoadedText(const dmui::Client& a_client, int a_count)
 
 ## Pick icons
 
-An icon is a [Phosphor](https://phosphoricons.com) name, such as `"gear"` or `"sun-horizon"`. An empty name lets the host pick one from the title, and `"none"` draws no icon.
+An icon is a [Phosphor](https://phosphoricons.com) name, such as `"gear"` or `"sun-horizon"`. An empty name lets the host pick one from the title, and `"none"` draws no icon. The host adds one logo that Phosphor lacks, `"nexus-mods-logo"`.
 
 `dmui::ResolveIconGlyph` returns an icon's code point for a mod that puts one in its own text or drawing.
 

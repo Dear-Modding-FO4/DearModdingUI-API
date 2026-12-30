@@ -349,8 +349,7 @@ namespace dmui
 		[[nodiscard]] explicit operator bool() const noexcept { return m_handle != DMUI_INVALID_IMAGE_HANDLE; }
 		[[nodiscard]] operator ImageHandle() const noexcept { return { m_handle }; }
 
-		// A file image is LOADING until decoded, then READY or FAILED with
-		// the reason in failure.
+		// LOADING until a file image is decoded, then READY or FAILED.
 		[[nodiscard]] DMUI_ImageInfo Info() const noexcept;
 
 		// Replaces the whole image, and its size may change. Only for an image
