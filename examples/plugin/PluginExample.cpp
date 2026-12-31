@@ -124,7 +124,7 @@ namespace
 
 	void DrawConsole()
 	{
-		// Escape, a game menu, or the host's menu took focus away.
+		// A game menu or the host's menu took focus away.
 		if (g_console.open && !g_client.OverlayInfo(g_console.page).focused)
 			SetConsoleOpen(false);
 
@@ -135,7 +135,10 @@ namespace
 
 			page.Next();
 			const auto edit = ui::TextInput("command", g_console.input,
-				{ .hint = "Command", .keepFocusOnSubmit = true, .requestFocus = true });
+				{ .hint = "Command", .captureCancel = true, .keepFocusOnSubmit = true, .requestFocus = true });
+			// The input always has focus, so Escape reaches it and not the overlay.
+			if (edit.canceled)
+				SetConsoleOpen(false);
 			if (edit.submitted && !g_console.input.Empty())
 			{
 				g_console.log.Add("> " + g_console.input.Text(), ui::Tone::kAccent);
