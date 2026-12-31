@@ -42,6 +42,8 @@ void AddCounter()
 
 An overlay takes no input until it has focus. Focus blocks the game's input and shows the cursor. It also pauses the game unless the player turned on FallSouls mode.
 
+Set `.keepGameRunning` on an overlay that needs the game to move, such as a weather editor. The game's controls stay blocked, so the player can be attacked meanwhile. A host older than ABI 3.1 still pauses.
+
 ```cpp
 dmui::Page g_console;
 bool g_consoleOpen = false;

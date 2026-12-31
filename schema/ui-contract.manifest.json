@@ -2151,7 +2151,8 @@
         "float contentScale",
         "uint32_t backgroundVisible",
         "uint32_t borderVisible",
-        "uint32_t allowArrangement"
+        "uint32_t allowArrangement",
+        "uint32_t keepGameRunning"
       ],
       "DMUI_OverlayInfo": [
         "uint32_t structSize",

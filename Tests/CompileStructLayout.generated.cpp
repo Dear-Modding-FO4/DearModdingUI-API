@@ -82,6 +82,6 @@ static_assert(offsetof(DMUI_ImageDescriptor, pixels) + sizeof(DMUI_ImageDescript
 static_assert(offsetof(DMUI_FileImageDescriptor, utf8Path) + sizeof(DMUI_FileImageDescriptor::utf8Path) == sizeof(DMUI_FileImageDescriptor));
 static_assert(offsetof(DMUI_D3D11ImageDescriptor, shaderResourceView) + sizeof(DMUI_D3D11ImageDescriptor::shaderResourceView) == sizeof(DMUI_D3D11ImageDescriptor));
 static_assert(offsetof(DMUI_ImageInfo, contentHeight) + sizeof(DMUI_ImageInfo::contentHeight) == sizeof(DMUI_ImageInfo));
-static_assert(offsetof(DMUI_ManagedOverlayOptions, allowArrangement) + sizeof(DMUI_ManagedOverlayOptions::allowArrangement) == sizeof(DMUI_ManagedOverlayOptions));
+static_assert(offsetof(DMUI_ManagedOverlayOptions, keepGameRunning) + sizeof(DMUI_ManagedOverlayOptions::keepGameRunning) == sizeof(DMUI_ManagedOverlayOptions));
 static_assert(offsetof(DMUI_OverlayInfo, focusGeneration) + sizeof(DMUI_OverlayInfo::focusGeneration) == sizeof(DMUI_OverlayInfo));
 static_assert(offsetof(DMUI_IconResolutionRequest, secondaryMetadata) + sizeof(DMUI_IconResolutionRequest::secondaryMetadata) == sizeof(DMUI_IconResolutionRequest));

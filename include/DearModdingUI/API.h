@@ -1994,6 +1994,8 @@ typedef struct DMUI_ManagedOverlayOptions
 	// The player may move and resize it while it holds focus or the shell is
 	// open. SCREEN_POSITION cannot move, and no border means no resizing.
 	uint32_t allowArrangement;
+	// Since minor 1. The game does not pause while the overlay holds focus.
+	uint32_t keepGameRunning;
 } DMUI_ManagedOverlayOptions;
 
 // position and size are screen pixels.

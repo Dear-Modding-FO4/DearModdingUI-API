@@ -238,6 +238,8 @@ namespace dmui
 		// The player may move and resize it while it has focus or the menu is
 		// open. kScreenPosition cannot move, and no border means no resizing.
 		bool allowArrangement{};
+		// The game does not pause while the overlay has focus.
+		bool keepGameRunning{};
 	};
 
 	// Uncompressed pixels: RGBA, 8 bits each, straight alpha.
@@ -498,6 +500,7 @@ namespace dmui
 			native.backgroundVisible = a_options.background;
 			native.borderVisible = a_options.border;
 			native.allowArrangement = a_options.allowArrangement;
+			native.keepGameRunning = a_options.keepGameRunning;
 			return Call<&DMUI_HostAPI::configureOverlay>(a_page.value, &native);
 		}
 
