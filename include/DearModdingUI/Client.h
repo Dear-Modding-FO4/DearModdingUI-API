@@ -470,6 +470,11 @@ namespace dmui
 		// Opens the menu on one of this client's pages, on the next frame.
 		Result SelectPage(Page a_page) noexcept { return Call<&DMUI_HostAPI::selectPage>(a_page.value); }
 
+		// Closes the menu while it shows one of this client's pages, so
+		// SetOverlayFocus can follow at once. BUSY on any other page;
+		// UNSUPPORTED_ABI from a host older than ABI 3.1.
+		Result CloseMenu() noexcept { return Call<&DMUI_HostAPI::closeMenu>(); }
+
 		// Opens the page and the sections around the row, scrolls to it, and
 		// highlights it. a_fieldId is a declared field's id or a ui::Field's.
 		Result RevealField(Page a_page, CStr a_fieldId) noexcept
@@ -506,8 +511,9 @@ namespace dmui
 			return Call<&DMUI_HostAPI::setFrameDemand>(a_overlay.value, a_demanded ? 1u : 0u);
 		}
 
-		// Takes effect on the next frame. BUSY while the menu is open or
-		// another overlay has focus; NO_FRAME_DEMAND without SetFrameDemand.
+		// Takes effect on the next frame. BUSY while the menu is open, which
+		// CloseMenu ends, or another overlay has focus; NO_FRAME_DEMAND without
+		// SetFrameDemand.
 		Result SetOverlayFocus(Page a_overlay, bool a_focused) noexcept
 		{
 			return Call<&DMUI_HostAPI::setOverlayFocus>(a_overlay.value, a_focused ? 1u : 0u);

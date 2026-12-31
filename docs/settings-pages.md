@@ -264,4 +264,4 @@ Return an error from the submit function to keep the dialog open with that messa
 
 ## Open the menu on a page
 
-`Client::SelectPage` opens the menu on one of the mod's settings pages. `Client::RevealField` also scrolls to a field and highlights it. Both work from any thread.
+`Client::SelectPage` opens the menu on one of the mod's settings pages. `Client::RevealField` also scrolls to a field and highlights it. Both work from any thread. `Client::CloseMenu` closes the menu from one of the mod's own pages, for example to [open an overlay](overlays-and-hotkeys.md#take-the-keyboard-and-mouse) from a button.

@@ -12,6 +12,6 @@ static_assert(std::is_same_v<
 	const DMUI_HostAPI* (DMUI_CALL*)(uint32_t) noexcept>);
 #if UINTPTR_MAX == UINT64_MAX
 // The tables are slots with no padding, whatever the build's packing.
-static_assert(sizeof(DMUI_HostAPI) == 16 + 32 * sizeof(void*));
+static_assert(sizeof(DMUI_HostAPI) == 16 + 33 * sizeof(void*));
 static_assert(sizeof(DMUI_UIAPI) == 47 * sizeof(void*));
 #endif

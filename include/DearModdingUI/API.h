@@ -28,7 +28,7 @@
 #define DMUI_VERSION_MINOR(version) ((uint32_t)(version) & 0xFFFFu)
 
 #define DMUI_ABI_MAJOR 3u
-#define DMUI_ABI_MINOR 0u
+#define DMUI_ABI_MINOR 1u
 // Major in the low half, as every earlier major asked, so any client can be
 // answered.
 #define DMUI_MAKE_ABI_VERSION(major, minor) ((((uint32_t)(major)) & 0xFFFFu) | (((uint32_t)(minor)) << 16u))
@@ -2205,9 +2205,10 @@ typedef DMUI_Result (DMUI_CALL *DMUI_ResetOverlayFn)(
 	DMUI_PageHandle page) DMUI_NOEXCEPT;
 // Any thread; it takes effect on the next frame. Focus lets a configured
 // overlay with frame demand take the keyboard and mouse while the menu is
-// closed. One page holds it: BUSY while the menu is open or another page has
-// it. NO_FRAME_DEMAND; PAGE_NOT_FOUND for an overlay never configured;
-// CALLBACK_FAILED for a disabled page. Turning it off always succeeds.
+// closed. One page holds it: BUSY while the menu is open, which closeMenu ends,
+// or another page has it. NO_FRAME_DEMAND; PAGE_NOT_FOUND for an overlay never
+// configured; CALLBACK_FAILED for a disabled page. Turning it off always
+// succeeds.
 typedef DMUI_Result (DMUI_CALL *DMUI_SetOverlayFocusFn)(
 	DMUI_ClientHandle client,
 	DMUI_PageHandle page,
@@ -2244,6 +2245,12 @@ typedef DMUI_Result (DMUI_CALL *DMUI_OpenExternalFn)(
 	DMUI_ClientHandle client,
 	const DMUI_ExternalOpenDescriptor* descriptor,
 	uint32_t* nativeError) DMUI_NOEXCEPT;
+// Since minor 1. Any thread. Closes the menu while it shows one of the client's
+// pages, as when the player closes it; BUSY on any other page. setOverlayFocus
+// can follow in the same callback, and selectPage opens the menu again. OK when
+// the menu is already closed.
+typedef DMUI_Result (DMUI_CALL *DMUI_CloseMenuFn)(
+	DMUI_ClientHandle client) DMUI_NOEXCEPT;
 
 // Slots are appended in minor versions; the table never shrinks within a major.
 typedef struct DMUI_HostAPI
@@ -2282,6 +2289,7 @@ typedef struct DMUI_HostAPI
 	DMUI_ResolveTextFn resolveText;
 	DMUI_ResolveIconGlyphFn resolveIconGlyph;
 	DMUI_OpenExternalFn openExternal;
+	DMUI_CloseMenuFn closeMenu;
 } DMUI_HostAPI;
 
 #if defined(_MSC_VER)

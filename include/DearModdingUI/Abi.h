@@ -7,6 +7,8 @@ namespace dmui::detail
 	// The minor that introduced a table slot; specialized as minors append.
 	template <auto Slot>
 	inline constexpr uint32_t SlotAbiMinor{ 0u };
+	template <>
+	inline constexpr uint32_t SlotAbiMinor<&DMUI_HostAPI::closeMenu>{ 1u };
 
 	template <class GetAPI>
 	[[nodiscard]] constexpr const DMUI_HostAPI* NegotiateAPI(

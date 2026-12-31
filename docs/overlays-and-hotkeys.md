@@ -48,6 +48,8 @@ bool g_consoleOpen = false;
 
 void SetConsoleOpen(bool a_open)
 {
+	if (a_open)
+		g_client.CloseMenu();
 	g_consoleOpen = a_open && g_client.SetFrameDemand(g_console, true) && g_client.SetOverlayFocus(g_console, true);
 	if (!g_consoleOpen)
 		g_client.SetFrameDemand(g_console, false);
@@ -61,7 +63,9 @@ void DrawConsole()
 }
 ```
 
-Turn frame demand on first, because focus needs it. `OverlayInfo` reports `focused` as soon as `SetOverlayFocus` succeeds, so the check in `DrawConsole` is safe on the first frame. `SetOverlayFocus` returns `BUSY` while the menu is open or another overlay has focus. That includes an action the player runs from the menu's search.
+Turn frame demand on first, because focus needs it. `OverlayInfo` reports `focused` as soon as `SetOverlayFocus` succeeds, so the check in `DrawConsole` is safe on the first frame. `SetOverlayFocus` returns `BUSY` while the menu is open or another overlay has focus.
+
+`CloseMenu` closes the menu while one of the mod's own pages is open, so a button there can open the overlay at once. On any other page it returns `BUSY`, and the menu stays open. To go back when the overlay closes, call `SelectPage` with the page the player came from. Go back only when the mod or the player closed the overlay, which is `focusEndReason` `RELEASED` or `CANCELED`. On a host older than ABI 3.1, `CloseMenu` returns `UNSUPPORTED_ABI`.
 
 Focus ends when the mod releases it, the player presses Escape, the menu opens, a game load interrupts it, or the overlay fails. `OverlayInfo().focusEndReason` says which. While a text input is active or a popup is open, Escape leaves that first. An input that sets `.requestFocus` every frame also needs `.captureCancel`, and the mod closes the overlay when the input reports `canceled`.
 

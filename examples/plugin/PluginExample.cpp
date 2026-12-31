@@ -105,7 +105,9 @@ namespace
 	void SetConsoleOpen(bool a_open)
 	{
 		// An overlay draws while it is demanded and takes input while focused.
-		// Focus is refused while the menu is open, as from its search.
+		// Focus needs the menu closed; CloseMenu works on this mod's pages.
+		if (a_open)
+			g_client.CloseMenu();
 		g_console.open = a_open && g_client.SetFrameDemand(g_console.page, true) &&
 			g_client.SetOverlayFocus(g_console.page, true);
 		if (!g_console.open)

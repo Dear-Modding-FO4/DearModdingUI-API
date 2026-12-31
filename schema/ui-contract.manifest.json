@@ -2,7 +2,7 @@
   "contract": {
     "name": "DearModdingUI stable UI",
     "abiMajor": 3,
-    "abiMinor": 0,
+    "abiMinor": 1,
     "namespace": "dmui::ui",
     "packedColor": "RRGGBBAA"
   },
@@ -1451,7 +1451,8 @@
       "DMUI_GetOverlayInfoFn": "DMUI_Result (DMUI_ClientHandle client, DMUI_PageHandle page, DMUI_OverlayInfo* info) DMUI_NOEXCEPT",
       "DMUI_ResolveTextFn": "DMUI_Result (const char* owner, const char* key, char* buffer, uint32_t capacity, uint32_t* requiredCapacity) DMUI_NOEXCEPT",
       "DMUI_ResolveIconGlyphFn": "DMUI_Result (const DMUI_IconResolutionRequest* request, uint32_t* glyph) DMUI_NOEXCEPT",
-      "DMUI_OpenExternalFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_ExternalOpenDescriptor* descriptor, uint32_t* nativeError) DMUI_NOEXCEPT"
+      "DMUI_OpenExternalFn": "DMUI_Result (DMUI_ClientHandle client, const DMUI_ExternalOpenDescriptor* descriptor, uint32_t* nativeError) DMUI_NOEXCEPT",
+      "DMUI_CloseMenuFn": "DMUI_Result (DMUI_ClientHandle client) DMUI_NOEXCEPT"
     },
     "structs": {
       "DMUI_Vec2": [
@@ -2205,7 +2206,8 @@
         "DMUI_GetOverlayInfoFn getOverlayInfo",
         "DMUI_ResolveTextFn resolveText",
         "DMUI_ResolveIconGlyphFn resolveIconGlyph",
-        "DMUI_OpenExternalFn openExternal"
+        "DMUI_OpenExternalFn openExternal",
+        "DMUI_CloseMenuFn closeMenu"
       ]
     }
   }

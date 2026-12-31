@@ -120,7 +120,8 @@ namespace
 			table.cancelDialog = &CancelDialog;
 			return table;
 		}();
-		return a_version == DMUI_ABI_VERSION ? &api : nullptr;
+		// A host from the major's first minor: later slots are past its table.
+		return a_version == DMUI_MAKE_ABI_VERSION(DMUI_ABI_MAJOR, 0) ? &api : nullptr;
 	}
 
 	void WhatTheModThrowsStaysInTheClient()
@@ -129,6 +130,7 @@ namespace
 		g_host = &host;
 		dmui::Client client{ { .id = "test", .name = "Test" } };
 		CHECK(client.Connect(&GetAPI));
+		CHECK(client.CloseMenu() == DMUI_RESULT_UNSUPPORTED_ABI);
 
 		CHECK(client.AddPage({ .id = "throws", .name = "Throws" }, [] { throw std::runtime_error{ "page" }; }));
 		CHECK(client.AddPage({ .id = "fails", .name = "Fails" }, [] { ui::Text("x"); }));

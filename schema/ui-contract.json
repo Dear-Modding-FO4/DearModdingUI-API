@@ -2,7 +2,7 @@
   "contract": {
     "name": "DearModdingUI stable UI",
     "abiMajor": 3,
-    "abiMinor": 0,
+    "abiMinor": 1,
     "namespace": "dmui::ui",
     "packedColor": "RRGGBBAA"
   },
